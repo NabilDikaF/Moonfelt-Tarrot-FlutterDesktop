@@ -24,9 +24,10 @@ Baca semuanya di awal setiap sesi, sesuai urutan ini:
 | 2 | `docs/PRD.md` | Fitur, ruang lingkup, perilaku, kriteria akseptansi |
 | 3 | `docs/SCHEMA.md` | Struktur folder, skema data, state, kontrak acak, konfigurasi animasi |
 | 4 | `docs/IMPLEMENTATION_PLAN.md` | Urutan tahap, ID tugas, gerbang verifikasi |
+| 5 | `docs/VISUAL_SPEC.md` | Revisi visual (Tahap 1B): tema "Midnight Velvet", tipografi, komponen custom, animasi kocok & sebar v2 |
 
 Aturan konflik:
-* Perilaku: **PRD menang**. Struktur data dan kontrak teknis: **SCHEMA menang**.
+* Perilaku: **PRD menang**. Struktur data dan kontrak teknis: **SCHEMA menang**. Tampilan dan urutan animasi: **`VISUAL_SPEC.md` menang** atas `SCHEMA.md` bagian 11–12 dan `ANTIGRAVITY.md` bagian 11 (warna meja).
 * Jika sebuah hal tidak tertulis di mana pun atau dua dokumen bertentangan, **berhenti dan tanya**. Jangan memilih sendiri.
 * Fitur di luar cakupan versi yang sedang dikerjakan (lihat `PRD.md` Lampiran A) **tidak dibuat**, walau terlihat mudah.
 

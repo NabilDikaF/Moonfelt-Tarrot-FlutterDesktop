@@ -249,7 +249,7 @@ Semua angka animasi **harus** berada di satu kelas konstanta ini, supaya mudah d
 | Konstanta | Nilai awal |
 |---|---|
 | `shuffleDurationMs` | 1800 |
-| `shuffleAnimatedCards` | 14 (hanya kartu teratas dianimasikan, sisanya diam) |
+| `shuffleAnimatedCards` | 14 per sisi (hanya kartu teratas dianimasikan, sisanya diam) |
 | `dealStaggerMs` | 12 per kartu, jeda tambahan per baris |
 | `hoverLiftPx` | 10 |
 | `hoverScale` | 1.05 |
