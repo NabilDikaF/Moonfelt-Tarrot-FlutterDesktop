@@ -82,57 +82,91 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: AppTheme.spaceMd),
                   Expanded(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 620),
-                        child: GlassPanel(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final settingsPanel = ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 600),
+                          child: GlassPanel(
+                            padding: const EdgeInsets.all(AppTheme.spaceLg),
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _SettingToggleRow(
+                                    title: 'Tampilkan Arti Kartu',
+                                    subtitle: 'Teks arti tersedia mulai v0.2',
+                                    value: settings.showMeaning,
+                                    onChanged: notifier.setShowMeaning,
+                                  ),
+                                  const _SubtleSeparator(),
+                                  const Text(
+                                    'Jumlah Kartu Dipilih',
+                                    style: AppTheme.bodyStyle,
+                                  ),
+                                  const SizedBox(height: AppTheme.spaceXs),
+                                  const Text(
+                                    'Berlaku pada pembacaan berikutnya',
+                                    style: AppTheme.captionStyle,
+                                  ),
+                                  const SizedBox(height: AppTheme.spaceSm + 2),
+                                  AppChoiceChips<int>(
+                                    options: countOptions,
+                                    selected: settings.cardCount,
+                                    labelBuilder: (n) => '$n',
+                                    onSelected: notifier.setCardCount,
+                                  ),
+                                  const _SubtleSeparator(),
+                                  _SettingToggleRow(
+                                    title: 'Tampilkan Nama Kartu',
+                                    subtitle:
+                                        'Menampilkan caption nama di bawah kartu saat arti mati',
+                                    value: settings.showCardName,
+                                    onChanged: notifier.setShowCardName,
+                                  ),
+                                  const SizedBox(height: AppTheme.spaceLg),
+                                  const Text(
+                                    'Tekan Esc untuk kembali ke menu utama.',
+                                    style: AppTheme.captionStyle,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+
+                        final keybindsPanel = ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: const _KeybindsPanel(),
+                        );
+
+                        if (constraints.maxWidth >= 920) {
+                          return Center(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Flexible(child: settingsPanel),
+                                const SizedBox(width: AppTheme.spaceLg),
+                                keybindsPanel,
+                              ],
+                            ),
+                          );
+                        }
+
+                        return Center(
                           child: SingleChildScrollView(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _SettingToggleRow(
-                                  title: 'Tampilkan Arti Kartu',
-                                  subtitle: 'Teks arti tersedia mulai v0.2',
-                                  value: settings.showMeaning,
-                                  onChanged: notifier.setShowMeaning,
-                                ),
-                                const _SubtleSeparator(),
-                                const Text(
-                                  'Jumlah Kartu Dipilih',
-                                  style: AppTheme.bodyStyle,
-                                ),
-                                const SizedBox(height: AppTheme.spaceXs),
-                                const Text(
-                                  'Berlaku pada pembacaan berikutnya',
-                                  style: AppTheme.captionStyle,
-                                ),
-                                const SizedBox(height: AppTheme.spaceSm + 2),
-                                AppChoiceChips<int>(
-                                  options: countOptions,
-                                  selected: settings.cardCount,
-                                  labelBuilder: (n) => '$n',
-                                  onSelected: notifier.setCardCount,
-                                ),
-                                const _SubtleSeparator(),
-                                _SettingToggleRow(
-                                  title: 'Tampilkan Nama Kartu',
-                                  subtitle:
-                                      'Menampilkan caption nama di bawah kartu saat arti mati',
-                                  value: settings.showCardName,
-                                  onChanged: notifier.setShowCardName,
-                                ),
+                                settingsPanel,
                                 const SizedBox(height: AppTheme.spaceLg),
-                                const Text(
-                                  'Tekan Esc untuk kembali ke menu utama.',
-                                  style: AppTheme.captionStyle,
-                                ),
+                                keybindsPanel,
                               ],
                             ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -188,6 +222,72 @@ class _SubtleSeparator extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceMd),
       height: 1,
       color: AppTheme.glassHighlight,
+    );
+  }
+}
+
+class _KeybindsPanel extends StatelessWidget {
+  const _KeybindsPanel();
+
+  static const _bindings = <({String keys, String action})>[
+    (keys: 'Space', action: 'Buka kartu berikutnya / lewati sebar'),
+    (keys: 'R', action: 'Kocok ulang'),
+    (keys: 'Esc', action: 'Kembali ke menu'),
+    (keys: 'F11', action: 'Layar penuh (fullscreen)'),
+    (keys: 'Roda / ↑ ↓ / PgUp–Dn', action: 'Scroll meja'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassPanel(
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'KEYBINDS',
+              style: AppTheme.labelStyle.copyWith(color: AppTheme.accent),
+            ),
+            const SizedBox(height: AppTheme.spaceMd),
+            for (var i = 0; i < _bindings.length; i++) ...[
+              if (i > 0) const SizedBox(height: AppTheme.spaceSm + 4),
+              Row(
+                children: [
+                  Flexible(
+                    flex: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.spaceSm + 2,
+                        vertical: AppTheme.spaceXs + 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.keycapFill,
+                        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                        border: Border.all(color: AppTheme.keycapBorder),
+                      ),
+                      child: Text(
+                        _bindings[i].keys,
+                        style: AppTheme.keycapStyle,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.spaceMd),
+                  Expanded(
+                    child: Text(
+                      _bindings[i].action,
+                      style: AppTheme.captionStyle.copyWith(
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
