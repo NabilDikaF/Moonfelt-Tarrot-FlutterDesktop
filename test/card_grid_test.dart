@@ -73,7 +73,7 @@ void main() {
       expect(tappedPositions, isEmpty);
     });
 
-    testWidgets('locks card taps while dealAnimation is active and isInputLocked is true', (
+    testWidgets('locks card taps while isDealing is active and calls onDealComplete', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1280, 720);
@@ -81,11 +81,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       var taps = 0;
-      final controller = AnimationController(
-        vsync: const TestVSync(),
-        duration: const Duration(milliseconds: 500),
-      )..value = 0.5;
-      addTearDown(controller.dispose);
+      var dealCompleted = 0;
 
       await tester.pumpWidget(
         MaterialApp(
@@ -94,17 +90,22 @@ void main() {
               deck: deck78,
               tableTilts: tilts78,
               pickedPositions: const {},
-              isInputLocked: true,
-              dealAnimation: controller,
+              isDealing: true,
+              onDealComplete: () => dealCompleted++,
               onCardTap: (_, _) => taps++,
             ),
           ),
         ),
       );
 
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.tapAt(const Offset(200, 150));
       await tester.pump();
       expect(taps, 0);
+      expect(dealCompleted, 0);
+
+      await tester.pumpAndSettle();
+      expect(dealCompleted, 1);
       expect(deck78.length, AppConstants.totalCards);
     });
   });
