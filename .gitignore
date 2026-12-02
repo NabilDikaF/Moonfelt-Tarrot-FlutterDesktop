@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Agent reference docs (kept on disk, untracked in git)
+Docs/
+docs/
+ANTIGRAVITY.md
+ASSETS.md
