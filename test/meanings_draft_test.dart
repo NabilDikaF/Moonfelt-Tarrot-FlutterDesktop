@@ -44,10 +44,27 @@ void main() {
             .map((s) => s.trim())
             .where((s) => s.isNotEmpty)
             .toList();
-        expect(sentences.length, inInclusiveRange(2, 3));
+        final words = upright
+            .trim()
+            .split(RegExp(r'\s+'))
+            .where((w) => w.isNotEmpty)
+            .toList();
+        expect(sentences.length, inInclusiveRange(1, 3));
+        expect(
+          words.length,
+          inInclusiveRange(25, 45),
+          reason: '${entry.key} has ${words.length} words',
+        );
+        expect(upright.startsWith('Kartu ini'), isFalse);
         expect(forbiddenPronouns.hasMatch(upright), isFalse);
         expect(item['reversed'], isNull);
       }
+
+      final tower = cardsMap['major_16'] as Map<String, dynamic>;
+      expect(
+        List<String>.from(tower['keywords'] as List<dynamic>),
+        contains('pengungkapan'),
+      );
     });
   });
 }
