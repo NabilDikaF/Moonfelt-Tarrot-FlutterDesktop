@@ -1,0 +1,370 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../config/animation_config.dart';
+import '../config/app_constants.dart';
+import '../config/app_theme.dart';
+import '../logic/reading_controller.dart';
+import '../providers/app_providers.dart';
+import '../widgets/card_grid.dart';
+import '../widgets/shuffle_animation.dart';
+import '../widgets/slot_bar.dart';
+import '../widgets/tarot_card_view.dart';
+
+/// Layar meja tarot: kocok, sebar grid 78 kartu, pilih ke slot bar, fokus, dan buka.
+class TableScreen extends ConsumerStatefulWidget {
+  const TableScreen({super.key});
+
+  @override
+  ConsumerState<TableScreen> createState() => _TableScreenState();
+}
+
+class _TableScreenState extends ConsumerState<TableScreen>
+    with TickerProviderStateMixin {
+  final FocusNode _focusNode = FocusNode();
+  final ScrollController _gridScrollController = ScrollController();
+  final GlobalKey _stackKey = GlobalKey();
+  final List<GlobalKey> _slotKeys = List<GlobalKey>.generate(
+    AppConstants.maxCardCount,
+    (_) => GlobalKey(),
+  );
+  final ImageProvider _sharedBackProvider = const AssetImage(
+    AppConstants.cardBackAsset,
+  );
+
+  final List<_FlyingCardEntry> _flights = [];
+  bool _startedInitialReading = false;
+  int _lastGeneration = -1;
+
+  @override
+  void dispose() {
+    _cancelAllFlights();
+    _gridScrollController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _cancelAllFlights() {
+    for (final flight in _flights) {
+      flight.staggerTimer?.cancel();
+      flight.controller.dispose();
+    }
+    _flights.clear();
+  }
+
+  Rect? _rectInStack(GlobalKey key) {
+    final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    final targetBox = key.currentContext?.findRenderObject() as RenderBox?;
+    if (stackBox == null ||
+        targetBox == null ||
+        !stackBox.hasSize ||
+        !targetBox.hasSize) {
+      return null;
+    }
+    final topLeft = stackBox.globalToLocal(
+      targetBox.localToGlobal(Offset.zero),
+    );
+    return topLeft & targetBox.size;
+  }
+
+  Rect _globalRectToStack(Rect globalRect) {
+    final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    if (stackBox == null || !stackBox.hasSize) {
+      return globalRect;
+    }
+    final topLeft = stackBox.globalToLocal(globalRect.topLeft);
+    return topLeft & globalRect.size;
+  }
+
+  void _launchFlight({
+    required int slotIndex,
+    required Rect startRectInStack,
+    required int generation,
+    Duration delay = Duration.zero,
+  }) {
+    final targetRect = _rectInStack(_slotKeys[slotIndex]);
+    if (targetRect == null) {
+      _maybeEnterFocusing();
+      return;
+    }
+
+    final controller = AnimationController(
+      vsync: this,
+      duration: AnimationConfig.flightDuration,
+    );
+    final entry = _FlyingCardEntry(
+      slotIndex: slotIndex,
+      startRect: startRectInStack,
+      endRect: targetRect,
+      controller: controller,
+    );
+
+    setState(() {
+      _flights.add(entry);
+    });
+
+    void finishFlight() {
+      if (!mounted) return;
+      final current = ref.read(readingProvider);
+      if (current.readingGeneration != generation) return;
+      setState(() {
+        _flights.remove(entry);
+      });
+      entry.controller.dispose();
+      _maybeEnterFocusing();
+    }
+
+    controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        finishFlight();
+      }
+    });
+
+    if (delay == Duration.zero) {
+      controller.forward();
+    } else {
+      entry.staggerTimer = Timer(delay, () {
+        if (!mounted) return;
+        final current = ref.read(readingProvider);
+        if (current.readingGeneration != generation) return;
+        controller.forward();
+      });
+    }
+  }
+
+  void _maybeEnterFocusing() {
+    final state = ref.read(readingProvider);
+    if (state.phase == ReadingPhase.picking &&
+        state.isSlotFull &&
+        _flights.isEmpty) {
+      ref.read(readingProvider.notifier).beginFocusing();
+    }
+  }
+
+  void _handleCardTap(int tablePosition, Rect cardGlobalRect) {
+    final before = ref.read(readingProvider);
+    if (before.phase != ReadingPhase.picking ||
+        before.isSlotFull ||
+        before.pickedPositions.contains(tablePosition)) {
+      return;
+    }
+
+    ref.read(readingProvider.notifier).pickCard(tablePosition);
+    final after = ref.read(readingProvider);
+    if (after.pickedCards.length <= before.pickedCards.length) return;
+
+    final slotIndex = after.pickedCards.length - 1;
+    _launchFlight(
+      slotIndex: slotIndex,
+      startRectInStack: _globalRectToStack(cardGlobalRect),
+      generation: after.readingGeneration,
+    );
+  }
+
+  void _handlePickRandom() {
+    final before = ref.read(readingProvider);
+    if (before.phase != ReadingPhase.picking || before.isSlotFull) {
+      return;
+    }
+
+    ref.read(readingProvider.notifier).pickRandomRemaining();
+    final after = ref.read(readingProvider);
+    final addedCount = after.pickedCards.length - before.pickedCards.length;
+    if (addedCount <= 0) return;
+
+    final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    final stackSize = stackBox?.size ?? const Size(1280, 720);
+    final fallbackOrigin = Rect.fromCenter(
+      center: Offset(stackSize.width / 2, stackSize.height * 0.35),
+      width: 96,
+      height: 96 / AppConstants.cardAspectRatio,
+    );
+
+    for (var i = 0; i < addedCount; i++) {
+      final slotIndex = before.pickedCards.length + i;
+      _launchFlight(
+        slotIndex: slotIndex,
+        startRectInStack: fallbackOrigin,
+        generation: after.readingGeneration,
+        delay: Duration(milliseconds: i * AnimationConfig.dealRowDelayMs),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final deckLoad = ref.watch(deckLoadProvider);
+    final readingState = ref.watch(readingProvider);
+
+    if (readingState.readingGeneration != _lastGeneration) {
+      _lastGeneration = readingState.readingGeneration;
+      _cancelAllFlights();
+    }
+
+    deckLoad.whenData((result) {
+      if (!_startedInitialReading) {
+        _startedInitialReading = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            ref.read(readingProvider.notifier).startNewReading(result.cards);
+          }
+        });
+      }
+    });
+
+    final incomingSlots = {for (final f in _flights) f.slotIndex};
+
+    return Focus(
+      focusNode: _focusNode,
+      autofocus: true,
+      onKeyEvent: (_, event) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.escape) {
+          ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Scaffold(
+        body: DecoratedBox(
+          decoration: AppTheme.tableBackgroundDecoration,
+          child: SafeArea(
+            child: deckLoad.when(
+              loading: () => const Center(
+                child: CircularProgressIndicator(color: AppTheme.accent),
+              ),
+              error: (error, _) => Center(
+                child: Text(
+                  'Gagal memuat meja: $error',
+                  style: AppTheme.bodyStyle.copyWith(color: AppTheme.error),
+                ),
+              ),
+              data: (_) {
+                if (readingState.deck.isEmpty) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppTheme.accent),
+                  );
+                }
+
+                return Stack(
+                  key: _stackKey,
+                  children: [
+                    if (readingState.phase == ReadingPhase.shuffling)
+                      ShuffleAnimation(
+                        key: ValueKey('shuffle_${readingState.readingGeneration}'),
+                        backImageProvider: _sharedBackProvider,
+                        onComplete: () {
+                          ref.read(readingProvider.notifier).onShuffleComplete();
+                        },
+                      )
+                    else
+                      Column(
+                        children: [
+                          Expanded(
+                            child: CardGrid(
+                              key: ValueKey(
+                                'grid_${readingState.readingGeneration}',
+                              ),
+                              deck: readingState.deck,
+                              tableTilts: readingState.tableTilts,
+                              pickedPositions: readingState.pickedPositions,
+                              scrollController: _gridScrollController,
+                              backImageProvider: _sharedBackProvider,
+                              isInputLocked: readingState.isInputLocked,
+                              isDealing:
+                                  readingState.phase == ReadingPhase.dealing,
+                              onDealComplete: () {
+                                ref
+                                    .read(readingProvider.notifier)
+                                    .onDealComplete();
+                              },
+                              onCardTap: _handleCardTap,
+                            ),
+                          ),
+                          SlotBar(
+                            targetCount: readingState.targetCount,
+                            pickedCount: readingState.pickedCards.length,
+                            slotKeys: _slotKeys,
+                            incomingSlotIndices: incomingSlots,
+                            isInputLocked: readingState.isInputLocked,
+                            backImageProvider: _sharedBackProvider,
+                            onPickRandom: _handlePickRandom,
+                          ),
+                        ],
+                      ),
+                    for (final flight in _flights)
+                      _FlyingCardOverlay(
+                        entry: flight,
+                        backImageProvider: _sharedBackProvider,
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FlyingCardEntry {
+  _FlyingCardEntry({
+    required this.slotIndex,
+    required this.startRect,
+    required this.endRect,
+    required this.controller,
+  });
+
+  final int slotIndex;
+  final Rect startRect;
+  final Rect endRect;
+  final AnimationController controller;
+  Timer? staggerTimer;
+}
+
+class _FlyingCardOverlay extends StatelessWidget {
+  const _FlyingCardOverlay({
+    required this.entry,
+    required this.backImageProvider,
+  });
+
+  final _FlyingCardEntry entry;
+  final ImageProvider backImageProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    final curved = CurvedAnimation(
+      parent: entry.controller,
+      curve: AnimationConfig.curve,
+    );
+
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: curved,
+        builder: (context, child) {
+          final t = curved.value;
+          final rect = Rect.lerp(entry.startRect, entry.endRect, t)!;
+          final arcY = -math.sin(t * math.pi) * AnimationConfig.flightArcHeightPx;
+
+          return Positioned(
+            left: rect.left,
+            top: rect.top + arcY,
+            width: rect.width,
+            height: rect.height,
+            child: child!,
+          );
+        },
+        child: TarotCardView(
+          isFaceUp: false,
+          backImageProvider: backImageProvider,
+          backCacheWidth: 160,
+        ),
+      ),
+    );
+  }
+}
