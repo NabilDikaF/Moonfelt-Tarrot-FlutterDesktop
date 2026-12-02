@@ -1,0 +1,72 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:arcana_table/app.dart';
+import 'package:arcana_table/logic/card_repository.dart';
+import 'package:arcana_table/providers/app_providers.dart';
+import 'package:arcana_table/services/settings_service.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Widget createTestApp() {
+    return ProviderScope(
+      overrides: [
+        deckLoadProvider.overrideWith(
+          (_) async => CardLoadResult(cards: CardRepository.buildFallbackDeck()),
+        ),
+      ],
+      child: const ArcanaTableApp(),
+    );
+  }
+
+  group('MainMenuScreen and SettingsScreen', () {
+    testWidgets('shows Play, Setting, Exit on main menu', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(createTestApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('ARCANA TABLE'), findsOneWidget);
+      expect(find.text('Play'), findsOneWidget);
+      expect(find.text('Setting'), findsOneWidget);
+      expect(find.text('Exit'), findsOneWidget);
+    });
+
+    testWidgets('navigates to Setting, saves changes, and returns via Esc', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(createTestApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Setting'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('SETTING'), findsOneWidget);
+      expect(find.text('Teks arti tersedia mulai v0.2'), findsOneWidget);
+
+      final switches = find.byType(Switch);
+      expect(switches, findsNWidgets(2));
+      // Nyalakan toggle showMeaning (Switch pertama).
+      await tester.tap(switches.first);
+      await tester.pumpAndSettle();
+
+      // Pilih jumlah kartu = 3.
+      await tester.tap(find.text('3'));
+      await tester.pumpAndSettle();
+
+      final service = SettingsService();
+      final saved = await service.load();
+      expect(saved.showMeaning, isTrue);
+      expect(saved.cardCount, 3);
+      expect(saved.showCardName, isTrue);
+
+      // Esc kembali ke menu utama.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Play'), findsOneWidget);
+    });
+  });
+}
