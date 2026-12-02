@@ -84,5 +84,22 @@ void main() {
       expect(state.revealedSlotIndices, isEmpty);
       expect(state.readingGeneration, 2);
     });
+
+    test('trims question on startReading and clears it on reshuffle', () {
+      final controller = ReadingController();
+      var state = controller.startReading(
+        baseDeck,
+        targetCount: 3,
+        question: '  Arah karier?  ',
+      );
+      expect(state.question, 'Arah karier?');
+
+      state = controller.onShuffleComplete(state);
+      state = controller.onDealComplete(state);
+      state = controller.reshuffle(state, baseDeck, targetCount: 3);
+
+      expect(state.phase, ReadingPhase.shuffling);
+      expect(state.question, isEmpty);
+    });
   });
 }

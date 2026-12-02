@@ -69,8 +69,10 @@ void main() {
           ),
         );
 
-        // Masuk dari Menu -> Play.
+        // Masuk dari Menu -> Play -> lewati layar pertanyaan -> meja.
         await tester.tap(find.text('Play'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lewati'));
         await tester.pump();
         await tester.pump();
 
@@ -220,6 +222,8 @@ void main() {
         );
 
         await tester.tap(find.text('Play'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lewati'));
         await tester.pump();
         await tester.pump();
         await tester.pump(AnimationConfig.shuffleDuration);
@@ -244,6 +248,8 @@ void main() {
         final container = await pumpApp(tester);
 
         await tester.tap(find.text('Play'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lewati'));
         await tester.pump();
         await tester.pump();
         await tester.pump(AnimationConfig.shuffleDuration);
@@ -275,6 +281,8 @@ void main() {
         final container = await pumpApp(tester);
 
         await tester.tap(find.text('Play'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lewati'));
         await tester.pump();
         await tester.pump();
         await tester.pump(AnimationConfig.shuffleDuration);

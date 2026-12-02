@@ -17,6 +17,7 @@ class ReadingState {
     required this.pickedPositions,
     required this.revealedSlotIndices,
     required this.readingGeneration,
+    this.question = '',
   });
 
   factory ReadingState.initial({int targetCount = AppConstants.defaultCardCount}) {
@@ -29,6 +30,7 @@ class ReadingState {
       pickedPositions: const {},
       revealedSlotIndices: const {},
       readingGeneration: 0,
+      question: '',
     );
   }
 
@@ -40,6 +42,7 @@ class ReadingState {
   final Set<int> pickedPositions;
   final Set<int> revealedSlotIndices;
   final int readingGeneration;
+  final String question;
 
   bool get isInputLocked =>
       phase == ReadingPhase.shuffling || phase == ReadingPhase.dealing;
@@ -70,6 +73,7 @@ class ReadingState {
     Set<int>? pickedPositions,
     Set<int>? revealedSlotIndices,
     int? readingGeneration,
+    String? question,
   }) {
     return ReadingState(
       phase: phase ?? this.phase,
@@ -80,6 +84,7 @@ class ReadingState {
       pickedPositions: pickedPositions ?? this.pickedPositions,
       revealedSlotIndices: revealedSlotIndices ?? this.revealedSlotIndices,
       readingGeneration: readingGeneration ?? this.readingGeneration,
+      question: question ?? this.question,
     );
   }
 }
@@ -97,6 +102,7 @@ class ReadingController {
     required int targetCount,
     int previousGeneration = 0,
     double maxTiltDeg = 1.5,
+    String question = '',
   }) {
     final shuffled = _deckService.shuffle(baseDeck);
     final tilts = _deckService.generateTableTilts(
@@ -113,6 +119,7 @@ class ReadingController {
       pickedPositions: const {},
       revealedSlotIndices: const {},
       readingGeneration: previousGeneration + 1,
+      question: question.trim(),
     );
   }
 
@@ -225,6 +232,7 @@ class ReadingController {
       targetCount: targetCount,
       previousGeneration: state.readingGeneration,
       maxTiltDeg: maxTiltDeg,
+      question: '',
     );
   }
 }

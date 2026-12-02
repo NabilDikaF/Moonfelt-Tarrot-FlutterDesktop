@@ -162,6 +162,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       await tester.tap(find.text('Play'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lewati'));
       await tester.pump();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.f11);

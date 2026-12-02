@@ -594,19 +594,29 @@ class _TableScreenState extends ConsumerState<TableScreen>
                           const SizedBox(width: 42),
                           Expanded(
                             child: Center(
-                              child: AnimatedOpacity(
-                                key: const Key('picking_hint_opacity'),
-                                opacity: (!effectiveCleanHidden &&
-                                        pickingHint != null)
-                                    ? 1.0
-                                    : 0.0,
-                                duration: AnimationConfig.captionFadeDuration,
-                                curve: AnimationConfig.curve,
-                                child: Text(
-                                  pickingHint ?? '',
-                                  style: AppTheme.pickingHintStyle,
-                                ),
-                              ),
+                              child: isFocusOrReveal &&
+                                      readingState.question.isNotEmpty
+                                  ? Text(
+                                      '"${readingState.question}"',
+                                      key: const Key('reading_question_banner'),
+                                      style: AppTheme.questionBannerStyle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    )
+                                  : AnimatedOpacity(
+                                      key: const Key('picking_hint_opacity'),
+                                      opacity: (!effectiveCleanHidden &&
+                                              pickingHint != null)
+                                          ? 1.0
+                                          : 0.0,
+                                      duration:
+                                          AnimationConfig.captionFadeDuration,
+                                      curve: AnimationConfig.curve,
+                                      child: Text(
+                                        pickingHint ?? '',
+                                        style: AppTheme.pickingHintStyle,
+                                      ),
+                                    ),
                             ),
                           ),
                           // Ikon mata arti cepat di 2.7 nanti ikut memakai effectiveCleanHidden.
