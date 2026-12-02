@@ -17,15 +17,19 @@ abstract final class AppTheme {
 
   static const Color cardBackBase = Color(0xFF14121F);
   static const Color accent = Color(0xFFE8A860);
+  static const Color accentHover = Color(0xFFF0B774);
   static const Color accentGlow = Color(0x4DE8A860);
   static const Color accentMuted = Color(0x59E8A860);
   static const Color accentSubtle = Color(0x29E8A860);
+  static const Color accentTransparent = Color(0x00E8A860);
+  static const Color transparent = Color(0x00000000);
 
   // Permukaan kaca: #15181F pada 70% opasitas + blur.
   static const Color glassFill = Color(0xB315181F);
   static const Color glassHighlight = Color(0x14FFFFFF);
   static const double glassBlurSigma = 16.0;
   static const Color slotRecessedFill = Color(0x73090C11);
+  static const Color slotRecessedDeep = Color(0x9905070A);
 
   static const Color surface = Color(0xFF15181F);
   static const Color surfaceElevated = Color(0xFF1E232D);

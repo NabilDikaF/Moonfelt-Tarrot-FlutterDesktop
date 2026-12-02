@@ -42,7 +42,7 @@ class GlassPanel extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppTheme.glassHighlight, Color(0x00000000)],
+                colors: [AppTheme.glassHighlight, AppTheme.transparent],
                 stops: [0.0, 0.35],
               ),
             ),
