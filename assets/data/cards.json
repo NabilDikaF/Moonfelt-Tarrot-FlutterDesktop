@@ -1,0 +1,548 @@
+[
+  {
+    "id": "major_00",
+    "suit": "major",
+    "number": 0,
+    "name_en": "The Fool",
+    "image": "assets/cards/front/major_00.webp"
+  },
+  {
+    "id": "major_01",
+    "suit": "major",
+    "number": 1,
+    "name_en": "The Magician",
+    "image": "assets/cards/front/major_01.webp"
+  },
+  {
+    "id": "major_02",
+    "suit": "major",
+    "number": 2,
+    "name_en": "The High Priestess",
+    "image": "assets/cards/front/major_02.webp"
+  },
+  {
+    "id": "major_03",
+    "suit": "major",
+    "number": 3,
+    "name_en": "The Empress",
+    "image": "assets/cards/front/major_03.webp"
+  },
+  {
+    "id": "major_04",
+    "suit": "major",
+    "number": 4,
+    "name_en": "The Emperor",
+    "image": "assets/cards/front/major_04.webp"
+  },
+  {
+    "id": "major_05",
+    "suit": "major",
+    "number": 5,
+    "name_en": "The Hierophant",
+    "image": "assets/cards/front/major_05.webp"
+  },
+  {
+    "id": "major_06",
+    "suit": "major",
+    "number": 6,
+    "name_en": "The Lovers",
+    "image": "assets/cards/front/major_06.webp"
+  },
+  {
+    "id": "major_07",
+    "suit": "major",
+    "number": 7,
+    "name_en": "The Chariot",
+    "image": "assets/cards/front/major_07.webp"
+  },
+  {
+    "id": "major_08",
+    "suit": "major",
+    "number": 8,
+    "name_en": "Strength",
+    "image": "assets/cards/front/major_08.webp"
+  },
+  {
+    "id": "major_09",
+    "suit": "major",
+    "number": 9,
+    "name_en": "The Hermit",
+    "image": "assets/cards/front/major_09.webp"
+  },
+  {
+    "id": "major_10",
+    "suit": "major",
+    "number": 10,
+    "name_en": "Wheel of Fortune",
+    "image": "assets/cards/front/major_10.webp"
+  },
+  {
+    "id": "major_11",
+    "suit": "major",
+    "number": 11,
+    "name_en": "Justice",
+    "image": "assets/cards/front/major_11.webp"
+  },
+  {
+    "id": "major_12",
+    "suit": "major",
+    "number": 12,
+    "name_en": "The Hanged Man",
+    "image": "assets/cards/front/major_12.webp"
+  },
+  {
+    "id": "major_13",
+    "suit": "major",
+    "number": 13,
+    "name_en": "Death",
+    "image": "assets/cards/front/major_13.webp"
+  },
+  {
+    "id": "major_14",
+    "suit": "major",
+    "number": 14,
+    "name_en": "Temperance",
+    "image": "assets/cards/front/major_14.webp"
+  },
+  {
+    "id": "major_15",
+    "suit": "major",
+    "number": 15,
+    "name_en": "The Devil",
+    "image": "assets/cards/front/major_15.webp"
+  },
+  {
+    "id": "major_16",
+    "suit": "major",
+    "number": 16,
+    "name_en": "The Tower",
+    "image": "assets/cards/front/major_16.webp"
+  },
+  {
+    "id": "major_17",
+    "suit": "major",
+    "number": 17,
+    "name_en": "The Star",
+    "image": "assets/cards/front/major_17.webp"
+  },
+  {
+    "id": "major_18",
+    "suit": "major",
+    "number": 18,
+    "name_en": "The Moon",
+    "image": "assets/cards/front/major_18.webp"
+  },
+  {
+    "id": "major_19",
+    "suit": "major",
+    "number": 19,
+    "name_en": "The Sun",
+    "image": "assets/cards/front/major_19.webp"
+  },
+  {
+    "id": "major_20",
+    "suit": "major",
+    "number": 20,
+    "name_en": "Judgement",
+    "image": "assets/cards/front/major_20.webp"
+  },
+  {
+    "id": "major_21",
+    "suit": "major",
+    "number": 21,
+    "name_en": "The World",
+    "image": "assets/cards/front/major_21.webp"
+  },
+  {
+    "id": "wands_01",
+    "suit": "wands",
+    "number": 1,
+    "name_en": "Ace of Wands",
+    "image": "assets/cards/front/wands_01.webp"
+  },
+  {
+    "id": "wands_02",
+    "suit": "wands",
+    "number": 2,
+    "name_en": "Two of Wands",
+    "image": "assets/cards/front/wands_02.webp"
+  },
+  {
+    "id": "wands_03",
+    "suit": "wands",
+    "number": 3,
+    "name_en": "Three of Wands",
+    "image": "assets/cards/front/wands_03.webp"
+  },
+  {
+    "id": "wands_04",
+    "suit": "wands",
+    "number": 4,
+    "name_en": "Four of Wands",
+    "image": "assets/cards/front/wands_04.webp"
+  },
+  {
+    "id": "wands_05",
+    "suit": "wands",
+    "number": 5,
+    "name_en": "Five of Wands",
+    "image": "assets/cards/front/wands_05.webp"
+  },
+  {
+    "id": "wands_06",
+    "suit": "wands",
+    "number": 6,
+    "name_en": "Six of Wands",
+    "image": "assets/cards/front/wands_06.webp"
+  },
+  {
+    "id": "wands_07",
+    "suit": "wands",
+    "number": 7,
+    "name_en": "Seven of Wands",
+    "image": "assets/cards/front/wands_07.webp"
+  },
+  {
+    "id": "wands_08",
+    "suit": "wands",
+    "number": 8,
+    "name_en": "Eight of Wands",
+    "image": "assets/cards/front/wands_08.webp"
+  },
+  {
+    "id": "wands_09",
+    "suit": "wands",
+    "number": 9,
+    "name_en": "Nine of Wands",
+    "image": "assets/cards/front/wands_09.webp"
+  },
+  {
+    "id": "wands_10",
+    "suit": "wands",
+    "number": 10,
+    "name_en": "Ten of Wands",
+    "image": "assets/cards/front/wands_10.webp"
+  },
+  {
+    "id": "wands_11",
+    "suit": "wands",
+    "number": 11,
+    "name_en": "Page of Wands",
+    "image": "assets/cards/front/wands_11.webp"
+  },
+  {
+    "id": "wands_12",
+    "suit": "wands",
+    "number": 12,
+    "name_en": "Knight of Wands",
+    "image": "assets/cards/front/wands_12.webp"
+  },
+  {
+    "id": "wands_13",
+    "suit": "wands",
+    "number": 13,
+    "name_en": "Queen of Wands",
+    "image": "assets/cards/front/wands_13.webp"
+  },
+  {
+    "id": "wands_14",
+    "suit": "wands",
+    "number": 14,
+    "name_en": "King of Wands",
+    "image": "assets/cards/front/wands_14.webp"
+  },
+  {
+    "id": "cups_01",
+    "suit": "cups",
+    "number": 1,
+    "name_en": "Ace of Cups",
+    "image": "assets/cards/front/cups_01.webp"
+  },
+  {
+    "id": "cups_02",
+    "suit": "cups",
+    "number": 2,
+    "name_en": "Two of Cups",
+    "image": "assets/cards/front/cups_02.webp"
+  },
+  {
+    "id": "cups_03",
+    "suit": "cups",
+    "number": 3,
+    "name_en": "Three of Cups",
+    "image": "assets/cards/front/cups_03.webp"
+  },
+  {
+    "id": "cups_04",
+    "suit": "cups",
+    "number": 4,
+    "name_en": "Four of Cups",
+    "image": "assets/cards/front/cups_04.webp"
+  },
+  {
+    "id": "cups_05",
+    "suit": "cups",
+    "number": 5,
+    "name_en": "Five of Cups",
+    "image": "assets/cards/front/cups_05.webp"
+  },
+  {
+    "id": "cups_06",
+    "suit": "cups",
+    "number": 6,
+    "name_en": "Six of Cups",
+    "image": "assets/cards/front/cups_06.webp"
+  },
+  {
+    "id": "cups_07",
+    "suit": "cups",
+    "number": 7,
+    "name_en": "Seven of Cups",
+    "image": "assets/cards/front/cups_07.webp"
+  },
+  {
+    "id": "cups_08",
+    "suit": "cups",
+    "number": 8,
+    "name_en": "Eight of Cups",
+    "image": "assets/cards/front/cups_08.webp"
+  },
+  {
+    "id": "cups_09",
+    "suit": "cups",
+    "number": 9,
+    "name_en": "Nine of Cups",
+    "image": "assets/cards/front/cups_09.webp"
+  },
+  {
+    "id": "cups_10",
+    "suit": "cups",
+    "number": 10,
+    "name_en": "Ten of Cups",
+    "image": "assets/cards/front/cups_10.webp"
+  },
+  {
+    "id": "cups_11",
+    "suit": "cups",
+    "number": 11,
+    "name_en": "Page of Cups",
+    "image": "assets/cards/front/cups_11.webp"
+  },
+  {
+    "id": "cups_12",
+    "suit": "cups",
+    "number": 12,
+    "name_en": "Knight of Cups",
+    "image": "assets/cards/front/cups_12.webp"
+  },
+  {
+    "id": "cups_13",
+    "suit": "cups",
+    "number": 13,
+    "name_en": "Queen of Cups",
+    "image": "assets/cards/front/cups_13.webp"
+  },
+  {
+    "id": "cups_14",
+    "suit": "cups",
+    "number": 14,
+    "name_en": "King of Cups",
+    "image": "assets/cards/front/cups_14.webp"
+  },
+  {
+    "id": "swords_01",
+    "suit": "swords",
+    "number": 1,
+    "name_en": "Ace of Swords",
+    "image": "assets/cards/front/swords_01.webp"
+  },
+  {
+    "id": "swords_02",
+    "suit": "swords",
+    "number": 2,
+    "name_en": "Two of Swords",
+    "image": "assets/cards/front/swords_02.webp"
+  },
+  {
+    "id": "swords_03",
+    "suit": "swords",
+    "number": 3,
+    "name_en": "Three of Swords",
+    "image": "assets/cards/front/swords_03.webp"
+  },
+  {
+    "id": "swords_04",
+    "suit": "swords",
+    "number": 4,
+    "name_en": "Four of Swords",
+    "image": "assets/cards/front/swords_04.webp"
+  },
+  {
+    "id": "swords_05",
+    "suit": "swords",
+    "number": 5,
+    "name_en": "Five of Swords",
+    "image": "assets/cards/front/swords_05.webp"
+  },
+  {
+    "id": "swords_06",
+    "suit": "swords",
+    "number": 6,
+    "name_en": "Six of Swords",
+    "image": "assets/cards/front/swords_06.webp"
+  },
+  {
+    "id": "swords_07",
+    "suit": "swords",
+    "number": 7,
+    "name_en": "Seven of Swords",
+    "image": "assets/cards/front/swords_07.webp"
+  },
+  {
+    "id": "swords_08",
+    "suit": "swords",
+    "number": 8,
+    "name_en": "Eight of Swords",
+    "image": "assets/cards/front/swords_08.webp"
+  },
+  {
+    "id": "swords_09",
+    "suit": "swords",
+    "number": 9,
+    "name_en": "Nine of Swords",
+    "image": "assets/cards/front/swords_09.webp"
+  },
+  {
+    "id": "swords_10",
+    "suit": "swords",
+    "number": 10,
+    "name_en": "Ten of Swords",
+    "image": "assets/cards/front/swords_10.webp"
+  },
+  {
+    "id": "swords_11",
+    "suit": "swords",
+    "number": 11,
+    "name_en": "Page of Swords",
+    "image": "assets/cards/front/swords_11.webp"
+  },
+  {
+    "id": "swords_12",
+    "suit": "swords",
+    "number": 12,
+    "name_en": "Knight of Swords",
+    "image": "assets/cards/front/swords_12.webp"
+  },
+  {
+    "id": "swords_13",
+    "suit": "swords",
+    "number": 13,
+    "name_en": "Queen of Swords",
+    "image": "assets/cards/front/swords_13.webp"
+  },
+  {
+    "id": "swords_14",
+    "suit": "swords",
+    "number": 14,
+    "name_en": "King of Swords",
+    "image": "assets/cards/front/swords_14.webp"
+  },
+  {
+    "id": "pentacles_01",
+    "suit": "pentacles",
+    "number": 1,
+    "name_en": "Ace of Pentacles",
+    "image": "assets/cards/front/pentacles_01.webp"
+  },
+  {
+    "id": "pentacles_02",
+    "suit": "pentacles",
+    "number": 2,
+    "name_en": "Two of Pentacles",
+    "image": "assets/cards/front/pentacles_02.webp"
+  },
+  {
+    "id": "pentacles_03",
+    "suit": "pentacles",
+    "number": 3,
+    "name_en": "Three of Pentacles",
+    "image": "assets/cards/front/pentacles_03.webp"
+  },
+  {
+    "id": "pentacles_04",
+    "suit": "pentacles",
+    "number": 4,
+    "name_en": "Four of Pentacles",
+    "image": "assets/cards/front/pentacles_04.webp"
+  },
+  {
+    "id": "pentacles_05",
+    "suit": "pentacles",
+    "number": 5,
+    "name_en": "Five of Pentacles",
+    "image": "assets/cards/front/pentacles_05.webp"
+  },
+  {
+    "id": "pentacles_06",
+    "suit": "pentacles",
+    "number": 6,
+    "name_en": "Six of Pentacles",
+    "image": "assets/cards/front/pentacles_06.webp"
+  },
+  {
+    "id": "pentacles_07",
+    "suit": "pentacles",
+    "number": 7,
+    "name_en": "Seven of Pentacles",
+    "image": "assets/cards/front/pentacles_07.webp"
+  },
+  {
+    "id": "pentacles_08",
+    "suit": "pentacles",
+    "number": 8,
+    "name_en": "Eight of Pentacles",
+    "image": "assets/cards/front/pentacles_08.webp"
+  },
+  {
+    "id": "pentacles_09",
+    "suit": "pentacles",
+    "number": 9,
+    "name_en": "Nine of Pentacles",
+    "image": "assets/cards/front/pentacles_09.webp"
+  },
+  {
+    "id": "pentacles_10",
+    "suit": "pentacles",
+    "number": 10,
+    "name_en": "Ten of Pentacles",
+    "image": "assets/cards/front/pentacles_10.webp"
+  },
+  {
+    "id": "pentacles_11",
+    "suit": "pentacles",
+    "number": 11,
+    "name_en": "Page of Pentacles",
+    "image": "assets/cards/front/pentacles_11.webp"
+  },
+  {
+    "id": "pentacles_12",
+    "suit": "pentacles",
+    "number": 12,
+    "name_en": "Knight of Pentacles",
+    "image": "assets/cards/front/pentacles_12.webp"
+  },
+  {
+    "id": "pentacles_13",
+    "suit": "pentacles",
+    "number": 13,
+    "name_en": "Queen of Pentacles",
+    "image": "assets/cards/front/pentacles_13.webp"
+  },
+  {
+    "id": "pentacles_14",
+    "suit": "pentacles",
+    "number": 14,
+    "name_en": "King of Pentacles",
+    "image": "assets/cards/front/pentacles_14.webp"
+  }
+]
