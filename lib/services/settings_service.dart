@@ -13,6 +13,8 @@ class SettingsService {
   static const String keyShowMeaning = 'showMeaning';
   static const String keyCardCount = 'cardCount';
   static const String keyShowCardName = 'showCardName';
+  static const String keyCleanMode = 'cleanMode';
+  static const String keyCleanModeDelaySec = 'cleanModeDelaySec';
 
   final Future<SharedPreferences> Function() _prefsFactory;
 
@@ -22,6 +24,8 @@ class SettingsService {
       final rawShowMeaning = prefs.get(keyShowMeaning);
       final rawCardCount = prefs.get(keyCardCount);
       final rawShowCardName = prefs.get(keyShowCardName);
+      final rawCleanMode = prefs.get(keyCleanMode);
+      final rawCleanDelay = prefs.get(keyCleanModeDelaySec);
 
       final showMeaning = rawShowMeaning is bool ? rawShowMeaning : false;
       final cardCount = rawCardCount is int &&
@@ -30,11 +34,21 @@ class SettingsService {
           ? rawCardCount
           : AppConstants.defaultCardCount;
       final showCardName = rawShowCardName is bool ? rawShowCardName : true;
+      final cleanMode = rawCleanMode is bool
+          ? rawCleanMode
+          : AppConstants.defaultCleanMode;
+      final cleanModeDelaySec = rawCleanDelay is int &&
+              rawCleanDelay >= AppConstants.minCleanModeDelaySec &&
+              rawCleanDelay <= AppConstants.maxCleanModeDelaySec
+          ? rawCleanDelay
+          : AppConstants.defaultCleanModeDelaySec;
 
       return AppSettings(
         showMeaning: showMeaning,
         cardCount: cardCount,
         showCardName: showCardName,
+        cleanMode: cleanMode,
+        cleanModeDelaySec: cleanModeDelaySec,
       );
     } catch (error) {
       debugPrint('SettingsService load fallback to defaults: $error');
@@ -51,6 +65,11 @@ class SettingsService {
         AppSettings.clampCardCount(settings.cardCount),
       );
       await prefs.setBool(keyShowCardName, settings.showCardName);
+      await prefs.setBool(keyCleanMode, settings.cleanMode);
+      await prefs.setInt(
+        keyCleanModeDelaySec,
+        AppSettings.clampCleanModeDelaySec(settings.cleanModeDelaySec),
+      );
     } catch (error) {
       debugPrint('SettingsService save warning: $error');
     }

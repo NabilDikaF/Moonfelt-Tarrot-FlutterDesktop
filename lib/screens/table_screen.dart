@@ -9,6 +9,7 @@ import '../config/animation_config.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../logic/reading_controller.dart';
+import '../models/app_settings.dart';
 import '../providers/app_providers.dart';
 import '../widgets/card_grid.dart';
 import '../widgets/circular_reshuffle_button.dart';
@@ -62,13 +63,48 @@ class _TableScreenState extends ConsumerState<TableScreen>
   bool _startedInitialReading = false;
   int _lastGeneration = -1;
   int _dealSetupGeneration = -1;
+  Timer? _cleanModeTimer;
+  bool _isCleanHidden = false;
+  bool _cleanModeConfigured = false;
+  int _lastCleanDelaySec = -1;
 
   @override
   void dispose() {
+    _cleanModeTimer?.cancel();
     _cancelAllFlights();
     _gridScrollController.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _resetCleanModeTimer(AppSettings settings) {
+    _cleanModeTimer?.cancel();
+    _cleanModeTimer = null;
+    if (!settings.cleanMode) {
+      return;
+    }
+    _cleanModeTimer = Timer(
+      Duration(seconds: settings.cleanModeDelaySec),
+      () {
+        if (mounted && ref.read(settingsProvider).cleanMode) {
+          setState(() {
+            _isCleanHidden = true;
+          });
+        }
+      },
+    );
+  }
+
+  void _onUserActivity(AppSettings settings) {
+    if (!settings.cleanMode) {
+      return;
+    }
+    if (_isCleanHidden && mounted) {
+      setState(() {
+        _isCleanHidden = false;
+      });
+    }
+    _resetCleanModeTimer(settings);
   }
 
   void _cancelAllFlights() {
@@ -265,6 +301,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     if (event is! KeyDownEvent) {
       return KeyEventResult.ignored;
     }
+    _onUserActivity(ref.read(settingsProvider));
     final key = event.logicalKey;
     final readingState = ref.read(readingProvider);
 
@@ -320,6 +357,21 @@ class _TableScreenState extends ConsumerState<TableScreen>
     final readingState = ref.watch(readingProvider);
     final settings = ref.watch(settingsProvider);
 
+    if (settings.cleanMode != _cleanModeConfigured ||
+        settings.cleanModeDelaySec != _lastCleanDelaySec) {
+      _cleanModeConfigured = settings.cleanMode;
+      _lastCleanDelaySec = settings.cleanModeDelaySec;
+      if (!settings.cleanMode) {
+        _cleanModeTimer?.cancel();
+        _cleanModeTimer = null;
+        _isCleanHidden = false;
+      } else {
+        _resetCleanModeTimer(settings);
+      }
+    }
+
+    final effectiveCleanHidden = settings.cleanMode && _isCleanHidden;
+
     if (readingState.readingGeneration != _lastGeneration) {
       _lastGeneration = readingState.readingGeneration;
       _cancelAllFlights();
@@ -361,11 +413,22 @@ class _TableScreenState extends ConsumerState<TableScreen>
       focusNode: _focusNode,
       autofocus: true,
       onKeyEvent: (_, event) => _handleKeyEvent(event),
-      child: Scaffold(
-        body: TableBackdrop(
-          showCornerOrnaments: true,
-          child: SafeArea(
-            child: deckLoad.when(
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerHover: (_) => _onUserActivity(settings),
+        onPointerMove: (_) => _onUserActivity(settings),
+        onPointerDown: (_) => _onUserActivity(settings),
+        onPointerSignal: (_) => _onUserActivity(settings),
+        child: MouseRegion(
+          key: const Key('table_clean_cursor_region'),
+          cursor: effectiveCleanHidden
+              ? SystemMouseCursors.none
+              : MouseCursor.defer,
+          child: Scaffold(
+            body: TableBackdrop(
+              showCornerOrnaments: true,
+              child: SafeArea(
+                child: deckLoad.when(
               loading: () => const Center(
                 child: CircularProgressIndicator(color: AppTheme.accent),
               ),
@@ -463,6 +526,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                 incomingSlotIndices: incomingSlots,
                                 isInputLocked: readingState.isInputLocked,
                                 backImageProvider: _sharedBackProvider,
+                                hideChrome: effectiveCleanHidden,
                                 onPickRandom: _handlePickRandom,
                               ),
                             ],
@@ -532,7 +596,10 @@ class _TableScreenState extends ConsumerState<TableScreen>
                             child: Center(
                               child: AnimatedOpacity(
                                 key: const Key('picking_hint_opacity'),
-                                opacity: pickingHint != null ? 1.0 : 0.0,
+                                opacity: (!effectiveCleanHidden &&
+                                        pickingHint != null)
+                                    ? 1.0
+                                    : 0.0,
                                 duration: AnimationConfig.captionFadeDuration,
                                 curve: AnimationConfig.curve,
                                 child: Text(
@@ -542,9 +609,19 @@ class _TableScreenState extends ConsumerState<TableScreen>
                               ),
                             ),
                           ),
-                          CircularReshuffleButton(
-                            enabled: readingState.canReshuffle,
-                            onPressed: _handleReshuffle,
+                          // Ikon mata arti cepat di 2.7 nanti ikut memakai effectiveCleanHidden.
+                          IgnorePointer(
+                            ignoring: effectiveCleanHidden,
+                            child: AnimatedOpacity(
+                              key: const Key('reshuffle_opacity'),
+                              opacity: effectiveCleanHidden ? 0.0 : 1.0,
+                              duration: AnimationConfig.captionFadeDuration,
+                              curve: AnimationConfig.curve,
+                              child: CircularReshuffleButton(
+                                enabled: readingState.canReshuffle,
+                                onPressed: _handleReshuffle,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -554,6 +631,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
               },
             ),
           ),
+        ),
+      ),
         ),
       ),
     );

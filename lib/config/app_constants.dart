@@ -6,6 +6,10 @@ abstract final class AppConstants {
   static const int minCardCount = 1;
   static const int maxCardCount = 7;
   static const int defaultCardCount = 7;
+  static const bool defaultCleanMode = false;
+  static const int defaultCleanModeDelaySec = 5;
+  static const int minCleanModeDelaySec = 2;
+  static const int maxCleanModeDelaySec = 30;
 
   static const double minWindowWidth = 1280.0;
   static const double minWindowHeight = 720.0;

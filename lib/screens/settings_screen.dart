@@ -124,7 +124,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     value: settings.showCardName,
                                     onChanged: notifier.setShowCardName,
                                   ),
-                                  const SizedBox(height: AppTheme.spaceLg),
+                                  const _SubtleSeparator(),
+                                  _SettingToggleRow(
+                                    title: 'Mode Bersih',
+                                    subtitle:
+                                        'Sembunyikan UI dan kursor di meja saat diam',
+                                    value: settings.cleanMode,
+                                    onChanged: notifier.setCleanMode,
+                                  ),
+                                  const _SubtleSeparator(),
+                                  _DelayStepperRow(
+                                    delaySec: settings.cleanModeDelaySec,
+                                    onChanged: notifier.setCleanModeDelaySec,
+                                  ),
+                                  const SizedBox(height: AppTheme.spaceMd),
                                   const Text(
                                     'Tekan Esc untuk kembali ke menu utama.',
                                     style: AppTheme.captionStyle,
@@ -219,9 +232,104 @@ class _SubtleSeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceMd),
+      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceSm + 4),
       height: 1,
       color: AppTheme.glassHighlight,
+    );
+  }
+}
+
+class _DelayStepperRow extends StatelessWidget {
+  const _DelayStepperRow({
+    required this.delaySec,
+    required this.onChanged,
+  });
+
+  final int delaySec;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final canDecrease = delaySec > AppConstants.minCleanModeDelaySec;
+    final canIncrease = delaySec < AppConstants.maxCleanModeDelaySec;
+
+    return Row(
+      children: [
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Jeda Mode Bersih', style: AppTheme.bodyStyle),
+              SizedBox(height: AppTheme.spaceXs),
+              Text(
+                'Detik tanpa aktivitas sebelum menyembunyikan UI (2–30)',
+                style: AppTheme.captionStyle,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppTheme.spaceLg),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _StepperButton(
+              icon: Icons.remove,
+              enabled: canDecrease,
+              onTap: canDecrease ? () => onChanged(delaySec - 1) : null,
+            ),
+            SizedBox(
+              width: 68,
+              child: Text(
+                '$delaySec dtk',
+                textAlign: TextAlign.center,
+                style: AppTheme.bodyStyle,
+              ),
+            ),
+            _StepperButton(
+              icon: Icons.add,
+              enabled: canIncrease,
+              onTap: canIncrease ? () => onChanged(delaySec + 1) : null,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _StepperButton extends StatelessWidget {
+  const _StepperButton({
+    required this.icon,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final bool enabled;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppTheme.choiceChipFill,
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            border: Border.all(color: AppTheme.choiceChipBorder),
+          ),
+          child: Icon(
+            icon,
+            size: 18,
+            color: enabled ? AppTheme.textPrimary : AppTheme.textDisabled,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -17,6 +17,8 @@ void main() {
       expect(settings.showMeaning, isFalse);
       expect(settings.cardCount, 7);
       expect(settings.showCardName, isTrue);
+      expect(settings.cleanMode, isFalse);
+      expect(settings.cleanModeDelaySec, 5);
     });
 
     test('persists and reloads valid settings', () async {
@@ -28,6 +30,8 @@ void main() {
           showMeaning: true,
           cardCount: 3,
           showCardName: false,
+          cleanMode: true,
+          cleanModeDelaySec: 12,
         ),
       );
 
@@ -36,6 +40,8 @@ void main() {
       expect(reloaded.showMeaning, isTrue);
       expect(reloaded.cardCount, 3);
       expect(reloaded.showCardName, isFalse);
+      expect(reloaded.cleanMode, isTrue);
+      expect(reloaded.cleanModeDelaySec, 12);
     });
 
     test('falls back to defaults when stored types are corrupted', () async {
@@ -43,6 +49,8 @@ void main() {
         SettingsService.keyShowMeaning: 'bukan_bool',
         SettingsService.keyCardCount: 'tujuh',
         SettingsService.keyShowCardName: 123,
+        SettingsService.keyCleanMode: 'ya',
+        SettingsService.keyCleanModeDelaySec: 'lima',
       });
       final service = SettingsService();
 
@@ -51,9 +59,11 @@ void main() {
       expect(settings.showMeaning, isFalse);
       expect(settings.cardCount, 7);
       expect(settings.showCardName, isTrue);
+      expect(settings.cleanMode, isFalse);
+      expect(settings.cleanModeDelaySec, 5);
     });
 
-    test('falls back to default cardCount when stored value is out of range', () async {
+    test('falls back to default cardCount and cleanModeDelaySec when out of range', () async {
       for (final invalid in [0, -1, 8, 99]) {
         SharedPreferences.setMockInitialValues({
           SettingsService.keyCardCount: invalid,
@@ -61,6 +71,18 @@ void main() {
         final service = SettingsService();
         final settings = await service.load();
         expect(settings.cardCount, 7, reason: 'Failed for invalid=$invalid');
+      }
+      for (final invalidDelay in [-5, 0, 1, 31, 99]) {
+        SharedPreferences.setMockInitialValues({
+          SettingsService.keyCleanModeDelaySec: invalidDelay,
+        });
+        final service = SettingsService();
+        final settings = await service.load();
+        expect(
+          settings.cleanModeDelaySec,
+          5,
+          reason: 'Failed for invalidDelay=$invalidDelay',
+        );
       }
     });
 
