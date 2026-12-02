@@ -5,9 +5,25 @@ import 'app_theme.dart';
 /// Seluruh angka durasi, jarak, skala, dan kurva animasi berada di sini
 /// agar mudah dituning tanpa menyentuh logika atau widget.
 abstract final class AnimationConfig {
-  static const int shuffleDurationMs = 1800;
-  static const int shuffleAnimatedCards = 14;
+  static const int shuffleDurationMs = 2400;
   static const int shuffleCardsPerSide = 14;
+  static const int shuffleAnimatedCards = shuffleCardsPerSide * 2;
+  static const double shufflePhaseMasukEnd = 0.125;
+  static const double shufflePhaseCutEnd = 0.292;
+  static const double shufflePhaseRiffleEnd = 0.667;
+  static const double shufflePhaseSquareEnd = 0.833;
+  static const double shuffleEntryOffsetY = -48.0;
+  static const double shuffleEntryScale = 1.06;
+  static const double shuffleCutSpreadFactor = 0.76;
+  static const double shuffleCutAngleDeg = 6.0;
+  static const double shuffleRiffleArcHeightPx = 30.0;
+  static const double shuffleJitterMaxDeg = 1.5;
+  static const double shuffleJitterMaxPx = 2.0;
+  static const double shuffleSquareScale = 0.98;
+  static const double shuffleFinalCutSpreadFactor = 0.72;
+  static const double shuffleFinalCutLiftPx = -24.0;
+  static const double shuffleFinalCutAngleDeg = 4.0;
+  static const double shufflePerspectiveDepth = 0.0012;
 
   static const int dealStaggerMs = 12;
   static const int dealRowDelayMs = 45;
