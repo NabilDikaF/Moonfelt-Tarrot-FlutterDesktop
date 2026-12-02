@@ -1,12 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../providers/app_providers.dart';
-import '../widgets/menu_button.dart';
+import '../widgets/app_button.dart';
+import '../widgets/glass_panel.dart';
+import '../widgets/menu_ornament.dart';
+import '../widgets/table_backdrop.dart';
 
-/// Layar menu utama dengan tombol Play, Setting, dan Exit.
+/// Layar menu utama asimetris "Midnight Velvet":
+/// kiri judul Cinzel dan daftar tombol rata kiri; kanan ornamen selestial berputar pelan.
 class MainMenuScreen extends ConsumerWidget {
   const MainMenuScreen({super.key});
 
@@ -16,64 +22,119 @@ class MainMenuScreen extends ConsumerWidget {
     final warningMessage = deckLoad.asData?.value.errorMessage;
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: AppTheme.tableBackgroundDecoration,
+      body: TableBackdrop(
+        showCornerOrnaments: true,
         child: SafeArea(
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  AppConstants.appTitle.toUpperCase(),
-                  style: AppTheme.titleStyle,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isCompact = constraints.maxWidth < 1050;
+              final horizontalPadding = isCompact
+                  ? AppTheme.spaceXl
+                  : AppTheme.space2xl * 1.5;
+              final titleStyle = isCompact
+                  ? AppTheme.displayStyle.copyWith(fontSize: 40)
+                  : AppTheme.displayStyle;
+              final ornamentSize = math
+                  .min(
+                    constraints.maxWidth * 0.40,
+                    constraints.maxHeight * 0.72,
+                  )
+                  .clamp(220.0, 480.0);
+
+              return Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: AppTheme.spaceXl,
                 ),
-                const SizedBox(height: AppTheme.spaceSm),
-                Container(
-                  width: 96,
-                  height: 1.5,
-                  color: AppTheme.accent,
-                ),
-                const SizedBox(height: AppTheme.spaceXl),
-                MenuButton(
-                  label: 'Play',
-                  isPrimary: true,
-                  onPressed: () {
-                    ref.read(activeScreenProvider.notifier).goTo(AppScreen.table);
-                  },
-                ),
-                const SizedBox(height: AppTheme.spaceMd),
-                MenuButton(
-                  label: 'Setting',
-                  onPressed: () {
-                    ref.read(activeScreenProvider.notifier).goTo(AppScreen.settings);
-                  },
-                ),
-                const SizedBox(height: AppTheme.spaceMd),
-                MenuButton(
-                  label: 'Exit',
-                  onPressed: () {
-                    ref.read(windowServiceProvider).close();
-                  },
-                ),
-                if (warningMessage != null) ...[
-                  const SizedBox(height: AppTheme.spaceLg),
-                  Container(
-                    constraints: const BoxConstraints(maxWidth: 460),
-                    padding: const EdgeInsets.all(AppTheme.spaceMd),
-                    decoration: BoxDecoration(
-                      color: AppTheme.surface,
-                      borderRadius: BorderRadius.circular(AppTheme.panelRadius),
-                      border: Border.all(color: AppTheme.error),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 56,
+                                height: 2,
+                                color: AppTheme.accent,
+                              ),
+                              const SizedBox(height: AppTheme.spaceMd),
+                              Text(
+                                AppConstants.appTitle.toUpperCase(),
+                                style: titleStyle,
+                              ),
+                              const SizedBox(height: AppTheme.spaceXl),
+                              AppButton(
+                                label: 'Play',
+                                variant: AppButtonVariant.primary,
+                                width: 240,
+                                onPressed: () {
+                                  ref
+                                      .read(activeScreenProvider.notifier)
+                                      .goTo(AppScreen.table);
+                                },
+                              ),
+                              const SizedBox(height: AppTheme.spaceMd),
+                              AppButton(
+                                label: 'Setting',
+                                variant: AppButtonVariant.secondary,
+                                width: 240,
+                                alignment: Alignment.centerLeft,
+                                onPressed: () {
+                                  ref
+                                      .read(activeScreenProvider.notifier)
+                                      .goTo(AppScreen.settings);
+                                },
+                              ),
+                              const SizedBox(height: AppTheme.spaceSm),
+                              AppButton(
+                                label: 'Exit',
+                                variant: AppButtonVariant.secondary,
+                                width: 240,
+                                alignment: Alignment.centerLeft,
+                                onPressed: () {
+                                  ref.read(windowServiceProvider).close();
+                                },
+                              ),
+                              if (warningMessage != null) ...[
+                                const SizedBox(height: AppTheme.spaceLg),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 420,
+                                  ),
+                                  child: GlassPanel(
+                                    padding: const EdgeInsets.all(
+                                      AppTheme.spaceMd,
+                                    ),
+                                    child: Text(
+                                      warningMessage,
+                                      style: AppTheme.captionStyle.copyWith(
+                                        color: AppTheme.error,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                    child: Text(
-                      warningMessage,
-                      style: AppTheme.captionStyle.copyWith(color: AppTheme.error),
-                      textAlign: TextAlign.center,
+                    const SizedBox(width: AppTheme.spaceLg),
+                    Expanded(
+                      flex: 5,
+                      child: Center(
+                        child: MenuOrnament(size: ornamentSize),
+                      ),
                     ),
-                  ),
-                ],
-              ],
-            ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),

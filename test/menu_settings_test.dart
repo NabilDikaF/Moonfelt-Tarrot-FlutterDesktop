@@ -27,7 +27,7 @@ void main() {
     testWidgets('shows Play, Setting, Exit on main menu', (tester) async {
       SharedPreferences.setMockInitialValues({});
       await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text('ARCANA TABLE'), findsOneWidget);
       expect(find.text('Play'), findsOneWidget);
@@ -38,7 +38,7 @@ void main() {
     testWidgets('navigates to Setting, saves changes, and returns via Esc', (tester) async {
       SharedPreferences.setMockInitialValues({});
       await tester.pumpWidget(createTestApp());
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 200));
 
       await tester.tap(find.text('Setting'));
       await tester.pumpAndSettle();
@@ -64,7 +64,7 @@ void main() {
 
       // Esc kembali ke menu utama.
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text('Play'), findsOneWidget);
     });
