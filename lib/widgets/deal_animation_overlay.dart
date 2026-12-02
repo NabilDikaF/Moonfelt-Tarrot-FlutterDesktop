@@ -262,8 +262,8 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
     final targetDuration = Duration(milliseconds: math.max(1, built.totalMs));
     if (_controller.duration != targetDuration) {
       _controller.duration = targetDuration;
-      if (!_finished && !_controller.isAnimating) {
-        _controller.forward();
+      if (!_finished) {
+        _controller.forward(from: _controller.value);
       }
     }
   }
