@@ -24,17 +24,29 @@ abstract final class AppTheme {
   static const Color accentTransparent = Color(0x00E8A860);
   static const Color transparent = Color(0x00000000);
 
-  // Permukaan kaca: #15181F pada 70% opasitas + blur.
-  static const Color glassFill = Color(0xB315181F);
-  static const Color glassHighlight = Color(0x14FFFFFF);
+  // Permukaan kaca: sedikit lebih terang dari meja agar terbaca jelas sebagai panel.
+  static const Color glassFill = Color(0xBA202631);
+  static const Color glassHighlight = Color(0x1CFFFFFF);
+  static const Color glassTopHighlight = Color(0x2EFFFFFF);
   static const double glassBlurSigma = 16.0;
   static const Color slotRecessedFill = Color(0x73090C11);
   static const Color slotRecessedDeep = Color(0x9905070A);
 
   static const Color surface = Color(0xFF15181F);
-  static const Color surfaceElevated = Color(0xFF1E232D);
-  static const Color secondaryButtonHover = Color(0x22F3EFE6);
-  static const Color toggleTrackOff = Color(0xFF232833);
+  static const Color surfaceElevated = Color(0xFF28303E);
+  static const Color secondaryButtonHover = Color(0x2EF3EFE6);
+  static const Color toggleTrackOff = Color(0xFF333B4A);
+  static const Color toggleBorderOff = Color(0x4DF3EFE6);
+
+  static const double choiceChipWidth = 44.0;
+  static const double choiceChipHeight = 40.0;
+  static const Color choiceChipFill = Color(0x9912161E);
+  static const Color choiceChipBorder = Color(0x2EFFFFFF);
+
+  static const Color ornamentPrimary = Color(0xB3E8A860);
+  static const Color ornamentSecondary = Color(0x73E8A860);
+  static const double focusMaxCardWidth = 240.0;
+  static const double tableCornerClearance = 72.0;
 
   static const Color textPrimary = Color(0xFFF3EFE6);
   static const Color textSecondary = Color(0xFFA7ADB5);

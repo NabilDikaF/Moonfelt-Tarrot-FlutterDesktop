@@ -110,8 +110,8 @@ class _MenuOrnamentPainter extends CustomPainter {
     canvas.rotate(rotationTurns * math.pi * 2);
 
     final rayPaint = Paint()
-      ..color = AppTheme.accentSubtle
-      ..strokeWidth = 0.9;
+      ..color = AppTheme.ornamentSecondary
+      ..strokeWidth = 1.15;
     const rayCount = 24;
     for (var i = 0; i < rayCount; i++) {
       final angle = (i / rayCount) * math.pi * 2;
@@ -127,13 +127,13 @@ class _MenuOrnamentPainter extends CustomPainter {
 
     // Lingkaran konsentris tipis.
     final outerRing = Paint()
-      ..color = AppTheme.accentMuted
+      ..color = AppTheme.ornamentPrimary
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1.5;
     final innerRing = Paint()
-      ..color = AppTheme.accentSubtle
+      ..color = AppTheme.ornamentSecondary
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9;
+      ..strokeWidth = 1.15;
     canvas.drawCircle(center, radius * 0.92, outerRing);
     canvas.drawCircle(center, radius * 0.70, innerRing);
     canvas.drawCircle(center, radius * 0.42, outerRing);

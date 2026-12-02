@@ -36,10 +36,10 @@ class MainMenuScreen extends ConsumerWidget {
                   : AppTheme.displayStyle;
               final ornamentSize = math
                   .min(
-                    constraints.maxWidth * 0.40,
-                    constraints.maxHeight * 0.72,
+                    constraints.maxWidth * 0.44,
+                    constraints.maxHeight * 0.78,
                   )
-                  .clamp(220.0, 480.0);
+                  .clamp(240.0, 520.0);
 
               return Padding(
                 padding: EdgeInsets.symmetric(
@@ -47,6 +47,7 @@ class MainMenuScreen extends ConsumerWidget {
                   vertical: AppTheme.spaceXl,
                 ),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
                       flex: 5,
