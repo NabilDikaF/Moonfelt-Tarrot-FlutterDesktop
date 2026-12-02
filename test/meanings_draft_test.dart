@@ -30,6 +30,14 @@ void main() {
         caseSensitive: false,
       );
 
+      const sampleIds = {
+        'major_00',
+        'major_06',
+        'major_13',
+        'major_15',
+        'major_16',
+      };
+
       for (final entry in cardsMap.entries) {
         final item = entry.value as Map<String, dynamic>;
         final card = majorCards[entry.key]!;
@@ -44,10 +52,27 @@ void main() {
             .map((s) => s.trim())
             .where((s) => s.isNotEmpty)
             .toList();
-        expect(sentences.length, inInclusiveRange(2, 3));
+        expect(sentences.length, inInclusiveRange(1, 3));
         expect(forbiddenPronouns.hasMatch(upright), isFalse);
         expect(item['reversed'], isNull);
+
+        if (sampleIds.contains(entry.key)) {
+          final words = upright
+              .trim()
+              .split(RegExp(r'\s+'))
+              .where((w) => w.isNotEmpty)
+              .toList();
+          expect(sentences.length, inInclusiveRange(1, 2));
+          expect(words.length, inInclusiveRange(30, 40));
+          expect(upright.startsWith('Kartu ini'), isFalse);
+        }
       }
+
+      final tower = cardsMap['major_16'] as Map<String, dynamic>;
+      expect(
+        List<String>.from(tower['keywords'] as List<dynamic>),
+        contains('pengungkapan'),
+      );
     });
   });
 }

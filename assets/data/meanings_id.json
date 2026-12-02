@@ -3,8 +3,8 @@
   "cards": {
     "major_00": {
       "name": "The Fool",
-      "keywords": ["awal baru", "keterbukaan", "spontanitas"],
-      "upright": "Kartu ini sering dikaitkan dengan langkah awal yang segar dan keberanian mencoba hal yang belum dikenal. Sisi menantangnya bisa muncul sebagai ketidaksiapan atau kurangnya perhitungan terhadap risiko. Di sisi suportifnya, energi ini mengajak merenungkan pentingnya rasa ingin tahu dan kepercayaan untuk mulai bergerak.",
+      "keywords": ["awal baru", "spontanitas", "keberanian"],
+      "upright": "Langkah ringan di bibir tebing menggambarkan awal baru yang diambil dengan rasa percaya sebelum seluruh jalannya terlihat. Ada semangat spontan yang menyegarkan, sekaligus pengingat lembut agar tetap peka pada pijakan di bawah kaki.",
       "reversed": null
     },
     "major_01": {
@@ -40,7 +40,7 @@
     "major_06": {
       "name": "The Lovers",
       "keywords": ["pilihan", "keselarasan", "komitmen"],
-      "upright": "Kartu ini sering menggambarkan momen penentuan sikap dan pencarian keselarasan dengan nilai pribadi maupun relasi. Sisi menantangnya dapat muncul sebagai kebimbangan saat harus melepaskan satu opsi demi opsi lain. Di sisi suportifnya, keputusan yang diambil dengan jujur membuka ruang keterhubungan yang lebih utuh.",
+      "upright": "Dua sosok yang berdiri terbuka di bawah cahaya hangat menyoroti momen pilihan yang menyentuh nilai terdalam. Bukan sekadar soal ketertarikan atau hubungan, melainkan keberanian memilih satu arah secara jujur dan selaras dengan hati.",
       "reversed": null
     },
     "major_07": {
@@ -82,7 +82,7 @@
     "major_13": {
       "name": "Death",
       "keywords": ["akhir fase", "transformasi", "pembaruan"],
-      "upright": "Kartu ini melambangkan berakhirnya satu bab lama agar ruang bagi pertumbuhan berikutnya bisa terbuka. Tantangannya sering hadir dalam bentuk rasa berat melepaskan kebiasaan, peran, atau pola yang sudah selesai masanya. Di sisi suportifnya, proses transisi ini menawarkan pembaruan yang lebih ringan dan segar.",
+      "upright": "Di balik sosok berkuda putih yang menandai berakhirnya sebuah babak, matahari mulai terbit di cakrawala. Melepaskan hal lama yang sudah habis masanya memang bisa terasa berat, tetapi ruang baru sulit terbuka selama genggaman belum dilonggarkan.",
       "reversed": null
     },
     "major_14": {
@@ -94,13 +94,13 @@
     "major_15": {
       "name": "The Devil",
       "keywords": ["keterikatan", "pola lama", "kesadaran"],
-      "upright": "Kartu ini mengajak mengenali kebiasaan, godaan, atau rasa takut yang diam-diam membatasi kebebasan memilih. Tantangannya dapat terasa berat ketika pola lama terasa terlalu akrab untuk ditinggalkan. Di sisi suportifnya, melihat ikatan itu secara jujur justru menjadi langkah pertama untuk mengambil kembali ruang kendali.",
+      "upright": "Rantai pada ilustrasi ini sebenarnya melingkar longgar, seolah menggambarkan kebiasaan, rasa takut, atau dorongan impulsif yang diam-diam mengikat dari dalam. Bisa jadi ada kenyamanan semu atau pola berulang yang perlu dilihat secara jernih sebelum dilepaskan.",
       "reversed": null
     },
     "major_16": {
       "name": "The Tower",
-      "keywords": ["guncangan", "keterbukaan", "penataan ulang"],
-      "upright": "Kartu ini sering dikaitkan dengan perubahan mendadak yang menggoyahkan struktur atau anggapan yang sudah tidak lagi kokoh. Sisi menantangnya bisa terasa mengejutkan dan memicu kegelisahan saat rencana lama terganggu. Di sisi suportifnya, runtuhnya hal yang rapuh membuka kesempatan membangun fondasi yang jauh lebih jujur.",
+      "keywords": ["guncangan", "pengungkapan", "penataan ulang"],
+      "upright": "Sambaran petir yang memecah puncak menara menyiratkan guncangan mendadak terhadap rencana atau keyakinan yang dasarnya sudah rapuh. Situasi seperti ini bisa terasa mengagetkan, namun sering menyingkap kebenaran yang sebelumnya tertutup agar fondasi dapat ditata ulang.",
       "reversed": null
     },
     "major_17": {
