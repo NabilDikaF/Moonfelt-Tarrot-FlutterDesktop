@@ -4,7 +4,7 @@ import '../config/animation_config.dart';
 import '../config/app_theme.dart';
 
 /// Tombol kocok ulang berbentuk lingkaran di pojok kanan atas meja.
-/// Tidak meminta fokus keyboard agar tombol Space tidak terperangkap.
+/// Tidak meminta fokus keyboard agar tombol `Space` tidak terperangkap.
 class CircularReshuffleButton extends StatefulWidget {
   const CircularReshuffleButton({
     super.key,
@@ -26,15 +26,14 @@ class _CircularReshuffleButtonState extends State<CircularReshuffleButton> {
   @override
   Widget build(BuildContext context) {
     final active = widget.enabled;
-    final borderColor = !active
-        ? AppTheme.textDisabled
-        : (_hovered ? AppTheme.accent : AppTheme.accentMuted);
+    final hovered = active && _hovered;
+
     final iconColor = !active
         ? AppTheme.textDisabled
-        : (_hovered ? AppTheme.cardBackBase : AppTheme.accent);
+        : (hovered ? AppTheme.cardBackBase : AppTheme.accent);
     final bgColor = !active
-        ? AppTheme.surface
-        : (_hovered ? AppTheme.accent : AppTheme.surfaceElevated);
+        ? AppTheme.slotRecessedFill
+        : (hovered ? AppTheme.accent : AppTheme.glassFill);
 
     return Tooltip(
       message: 'Kocok Ulang (R)',
@@ -52,14 +51,12 @@ class _CircularReshuffleButtonState extends State<CircularReshuffleButton> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: bgColor,
-              border: Border.all(color: borderColor, width: 1.2),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppTheme.cardShadow,
-                  blurRadius: 10,
-                  offset: Offset(0, 4),
-                ),
-              ],
+              boxShadow: hovered
+                  ? [
+                      ...AppTheme.panelShadows,
+                      ...AppTheme.slotOccupiedShadows,
+                    ]
+                  : AppTheme.panelShadows,
             ),
             child: Icon(
               Icons.refresh_rounded,
