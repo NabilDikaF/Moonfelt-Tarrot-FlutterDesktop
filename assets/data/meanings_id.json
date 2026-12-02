@@ -1,0 +1,137 @@
+{
+  "language": "id",
+  "cards": {
+    "major_00": {
+      "name": "The Fool",
+      "keywords": ["awal baru", "keterbukaan", "spontanitas"],
+      "upright": "Kartu ini sering dikaitkan dengan langkah awal yang segar dan keberanian mencoba hal yang belum dikenal. Sisi menantangnya bisa muncul sebagai ketidaksiapan atau kurangnya perhitungan terhadap risiko. Di sisi suportifnya, energi ini mengajak merenungkan pentingnya rasa ingin tahu dan kepercayaan untuk mulai bergerak.",
+      "reversed": null
+    },
+    "major_01": {
+      "name": "The Magician",
+      "keywords": ["inisiatif", "keterampilan", "fokus"],
+      "upright": "Kartu ini mencerminkan adanya daya cipta, sumber daya, dan kemampuan untuk mewujudkan gagasan secara nyata. Tantangannya dapat muncul saat perhatian terpecah atau niat kurang selaras dengan tindakan. Secara suportif, simbol ini mengajak menyatukan kejelasan pikiran dan langkah konkret secara sadar.",
+      "reversed": null
+    },
+    "major_02": {
+      "name": "The High Priestess",
+      "keywords": ["intuisi", "keheningan", "refleksi"],
+      "upright": "Kartu ini mengajak merenungkan sisi batin yang tenang serta informasi yang mungkin belum seluruhnya tampak di permukaan. Sisi menantangnya bisa berupa rasa ragu atau terlalu lama menahan diri untuk bertindak. Di sisi suportifnya, jeda sejenak memberi ruang untuk mendengarkan kepekaan diri dengan lebih jernih.",
+      "reversed": null
+    },
+    "major_03": {
+      "name": "The Empress",
+      "keywords": ["pertumbuhan", "kreativitas", "kepedulian"],
+      "upright": "Kartu ini sering dikaitkan dengan proses merawat ide, kehangatan, dan pertumbuhan yang berjalan perlahan. Tantangannya bisa muncul ketika perhatian pada hal lain membuat kebutuhan diri terabaikan atau rasa nyaman menjadi stagnasi. Secara suportif, energi ini mendorong kesuburan karya dan kelapangan dalam menikmati proses.",
+      "reversed": null
+    },
+    "major_04": {
+      "name": "The Emperor",
+      "keywords": ["struktur", "ketegasan", "tanggung jawab"],
+      "upright": "Kartu ini dapat menandakan perlunya batas yang jelas, keteraturan, dan sikap mantap dalam mengelola situasi. Sisi menantangnya dapat terasa sebagai kekakuan atau keinginan mengendalikan segala hal terlalu ketat. Di sisi suportifnya, fondasi yang rapi membantu menjaga kestabilan dan ketenangan dalam mengambil keputusan.",
+      "reversed": null
+    },
+    "major_05": {
+      "name": "The Hierophant",
+      "keywords": ["tradisi", "pembelajaran", "nilai"],
+      "upright": "Kartu ini mencerminkan hubungan dengan nilai bersama, kebiasaan lama, atau proses belajar dari sumber yang tepercaya. Tantangannya bisa hadir ketika aturan terasa membatasi ruang gerak dan pembaruan. Secara suportif, simbol ini mengajak memilah kearifan yang masih relevan sebagai pijakan yang kokoh.",
+      "reversed": null
+    },
+    "major_06": {
+      "name": "The Lovers",
+      "keywords": ["pilihan", "keselarasan", "komitmen"],
+      "upright": "Kartu ini sering menggambarkan momen penentuan sikap dan pencarian keselarasan dengan nilai pribadi maupun relasi. Sisi menantangnya dapat muncul sebagai kebimbangan saat harus melepaskan satu opsi demi opsi lain. Di sisi suportifnya, keputusan yang diambil dengan jujur membuka ruang keterhubungan yang lebih utuh.",
+      "reversed": null
+    },
+    "major_07": {
+      "name": "The Chariot",
+      "keywords": ["arah", "tekad", "kendali"],
+      "upright": "Kartu ini bisa menandakan dorongan kuat untuk maju dengan fokus dan disiplin menghadapi berbagai tarikan arah. Tantangannya dapat muncul ketika ambisi terburu-buru membuat detail penting terlewat atau memicu kelelahan. Secara suportif, keteguhan kendali membantu menjaga laju tetap terarah di tengah dinamika.",
+      "reversed": null
+    },
+    "major_08": {
+      "name": "Strength",
+      "keywords": ["ketabahan", "kelembutan", "keberanian"],
+      "upright": "Kartu ini mengajak melihat kekuatan bukan sebagai paksaan, melainkan ketenangan hati dan kesabaran dalam menghadapi gejolak. Sisi menantangnya bisa terasa saat emosi atau rasa ragu menguji batas ketahanan diri. Di sisi suportifnya, pendekatan yang lembut namun teguh justru memberi daya tahan yang paling stabil.",
+      "reversed": null
+    },
+    "major_09": {
+      "name": "The Hermit",
+      "keywords": ["perenungan", "kemandirian", "kejernihan"],
+      "upright": "Kartu ini mencerminkan kebutuhan untuk menepi sejenak dari kebisingan demi mencari pemahaman yang lebih jujur. Tantangannya bisa muncul bila jarak yang diambil berubah menjadi rasa terasing atau enggan menerima masukan. Secara suportif, waktu hening ini memberi cahaya kecil untuk menata ulang langkah berikutnya.",
+      "reversed": null
+    },
+    "major_10": {
+      "name": "Wheel of Fortune",
+      "keywords": ["perubahan", "siklus", "momentum"],
+      "upright": "Kartu ini sering dikaitkan dengan perputaran keadaan dan perubahan tempo yang tidak selalu berada dalam kendali penuh. Sisi menantangnya dapat terasa sebagai ketidakpastian saat ritme lama bergeser secara tiba-tiba. Di sisi suportifnya, kesadaran atas sifat siklus mengajak bersikap lebih lentur dalam membaca peluang.",
+      "reversed": null
+    },
+    "major_11": {
+      "name": "Justice",
+      "keywords": ["keseimbangan", "kejujuran", "objektivitas"],
+      "upright": "Kartu ini mengajak menimbang situasi secara jernih, proporsional, dan selaras antara tindakan serta konsekuensinya. Tantangannya bisa muncul saat perlu mengakui fakta yang kurang nyaman atau bersikap terlalu keras menilai diri sendiri. Di sisi suportifnya, keterbukaan terhadap kebenaran membantu memulihkan rasa adil dan tenang.",
+      "reversed": null
+    },
+    "major_12": {
+      "name": "The Hanged Man",
+      "keywords": ["jeda", "sudut pandang", "pelepasan"],
+      "upright": "Kartu ini dapat menandakan fase tertahan yang mengundang perubahan cara pandang alih-alih memaksakan hasil secepatnya. Sisi menantangnya bisa terasa sebagai rasa buntu atau ketidaksabaran menunggu keadaan bergerak. Secara suportif, jeda yang diterima dengan sadar sering membuka wawasan baru yang sebelumnya luput terlihat.",
+      "reversed": null
+    },
+    "major_13": {
+      "name": "Death",
+      "keywords": ["akhir fase", "transformasi", "pembaruan"],
+      "upright": "Kartu ini melambangkan berakhirnya satu bab lama agar ruang bagi pertumbuhan berikutnya bisa terbuka. Tantangannya sering hadir dalam bentuk rasa berat melepaskan kebiasaan, peran, atau pola yang sudah selesai masanya. Di sisi suportifnya, proses transisi ini menawarkan pembaruan yang lebih ringan dan segar.",
+      "reversed": null
+    },
+    "major_14": {
+      "name": "Temperance",
+      "keywords": ["keselarasan", "kesabaran", "keseimbangan"],
+      "upright": "Kartu ini mencerminkan proses memadukan berbagai unsur yang berbeda secara perlahan hingga menemukan ritme yang pas. Sisi menantangnya dapat muncul sebagai ketidaksabaran saat hasil belum langsung terlihat atau kecenderungan menuju sisi ekstrem. Secara suportif, pendekatan yang tenang dan terukur membantu menjaga keteduhan jangka panjang.",
+      "reversed": null
+    },
+    "major_15": {
+      "name": "The Devil",
+      "keywords": ["keterikatan", "pola lama", "kesadaran"],
+      "upright": "Kartu ini mengajak mengenali kebiasaan, godaan, atau rasa takut yang diam-diam membatasi kebebasan memilih. Tantangannya dapat terasa berat ketika pola lama terasa terlalu akrab untuk ditinggalkan. Di sisi suportifnya, melihat ikatan itu secara jujur justru menjadi langkah pertama untuk mengambil kembali ruang kendali.",
+      "reversed": null
+    },
+    "major_16": {
+      "name": "The Tower",
+      "keywords": ["guncangan", "keterbukaan", "penataan ulang"],
+      "upright": "Kartu ini sering dikaitkan dengan perubahan mendadak yang menggoyahkan struktur atau anggapan yang sudah tidak lagi kokoh. Sisi menantangnya bisa terasa mengejutkan dan memicu kegelisahan saat rencana lama terganggu. Di sisi suportifnya, runtuhnya hal yang rapuh membuka kesempatan membangun fondasi yang jauh lebih jujur.",
+      "reversed": null
+    },
+    "major_17": {
+      "name": "The Star",
+      "keywords": ["harapan", "pemulihan", "ketenangan"],
+      "upright": "Kartu ini membawa suasana lega setelah masa yang melelahkan, sekaligus mengajak menjaga rasa percaya pada arah ke depan. Tantangannya bisa muncul ketika harapan terasa terlalu jauh atau pemulihan berjalan lebih lambat dari perkiraan. Secara suportif, simbol ini mengingatkan bahwa ketenangan batin dapat tumbuh bertahap.",
+      "reversed": null
+    },
+    "major_18": {
+      "name": "The Moon",
+      "keywords": ["ketidakpastian", "imajinasi", "kepekaan"],
+      "upright": "Kartu ini mencerminkan situasi yang masih samar, tempat perasaan, asumsi, dan kenyataan mudah saling bercampur. Sisi menantangnya dapat hadir sebagai kecemasan berlebih atau keraguan terhadap arah yang belum jelas. Di sisi suportifnya, melangkah pelan sambil menguji persepsi membantu melewati kabut dengan lebih aman.",
+      "reversed": null
+    },
+    "major_19": {
+      "name": "The Sun",
+      "keywords": ["kejelasan", "kehangatan", "optimisme"],
+      "upright": "Kartu ini sering dikaitkan dengan keterbukaan, rasa syukur, dan kejelasan setelah periode yang terasa rumit. Tantangannya bisa muncul bila semangat berlebih membuat hal kecil diabaikan atau ekspektasi menjadi terlalu tinggi. Di sisi suportifnya, cahaya yang hangat ini mendukung rasa percaya diri dan kebersamaan yang tulus.",
+      "reversed": null
+    },
+    "major_20": {
+      "name": "Judgement",
+      "keywords": ["evaluasi", "panggilan", "kebangkitan"],
+      "upright": "Kartu ini mengajak meninjau ulang perjalanan sebelumnya untuk memetik pelajaran penting sebelum melangkah ke tahap baru. Sisi menantangnya dapat berupa rasa ragu atau penyesalan yang menahan keputusan untuk berubah. Secara suportif, refleksi yang lapang membuka kesadaran baru untuk bergerak dengan tujuan lebih jelas.",
+      "reversed": null
+    },
+    "major_21": {
+      "name": "The World",
+      "keywords": ["penyelesaian", "keutuhan", "pencapaian"],
+      "upright": "Kartu ini melambangkan tuntasnya sebuah siklus panjang beserta pengalaman berharga yang terkumpul di dalamnya. Tantangannya bisa muncul sebagai rasa enggan menutup bab yang akrab atau kebingungan menentukan arah setelah tujuan tercapai. Di sisi suportifnya, momen ini layak dirayakan sebagai pijakan utuh menuju babak berikutnya.",
+      "reversed": null
+    }
+  }
+}
