@@ -1,0 +1,27 @@
+name: arcana_table
+description: "Aplikasi pembacaan tarot bergaya game untuk Windows."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: 3.5.0
+  material_ui: 1.12.0
+  shared_preferences: 2.5.6
+  window_manager: 0.7.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/cards/back.webp
+    - assets/cards/front/
+    - assets/data/cards.json
