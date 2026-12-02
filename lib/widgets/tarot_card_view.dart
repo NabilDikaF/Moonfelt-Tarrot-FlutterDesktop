@@ -1,0 +1,254 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../config/animation_config.dart';
+import '../config/app_constants.dart';
+import '../config/app_theme.dart';
+import '../models/tarot_card.dart';
+
+/// Komponen kartu tarot dengan sisi belakang, sisi depan, dan animasi flip 3D sumbu Y.
+class TarotCardView extends StatefulWidget {
+  const TarotCardView({
+    super.key,
+    this.card,
+    this.isFaceUp = false,
+    this.backImageProvider,
+    this.frontCacheWidth,
+    this.backCacheWidth,
+    this.onTap,
+    this.onFlipComplete,
+    this.isHighlighted = false,
+  });
+
+  final TarotCard? card;
+  final bool isFaceUp;
+  final ImageProvider? backImageProvider;
+  final int? frontCacheWidth;
+  final int? backCacheWidth;
+  final VoidCallback? onTap;
+  final VoidCallback? onFlipComplete;
+  final bool isHighlighted;
+
+  @override
+  State<TarotCardView> createState() => _TarotCardViewState();
+}
+
+class _TarotCardViewState extends State<TarotCardView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _flipController;
+  late final Animation<double> _curvedFlip;
+  bool _reportedFlipComplete = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _flipController = AnimationController(
+      vsync: this,
+      duration: AnimationConfig.flipDuration,
+      value: widget.isFaceUp ? 1.0 : 0.0,
+    );
+    _curvedFlip = CurvedAnimation(
+      parent: _flipController,
+      curve: AnimationConfig.curve,
+    );
+    _flipController.addStatusListener(_handleStatusChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant TarotCardView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isFaceUp != oldWidget.isFaceUp) {
+      if (widget.isFaceUp) {
+        _reportedFlipComplete = false;
+        _flipController.forward();
+      } else {
+        _reportedFlipComplete = false;
+        _flipController.reverse();
+      }
+    }
+  }
+
+  void _handleStatusChanged(AnimationStatus status) {
+    if (status == AnimationStatus.completed &&
+        widget.isFaceUp &&
+        !_reportedFlipComplete) {
+      _reportedFlipComplete = true;
+      widget.onFlipComplete?.call();
+    }
+  }
+
+  @override
+  void dispose() {
+    _flipController.removeStatusListener(_handleStatusChanged);
+    _flipController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: AnimatedBuilder(
+        animation: _curvedFlip,
+        builder: (context, _) {
+          final t = _curvedFlip.value;
+          final angle = t * math.pi;
+          // Angkat kartu sedikit di pertengahan flip agar gerak terasa hidup dan fisik.
+          final liftY = -math.sin(t * math.pi) * AnimationConfig.flipLiftPx;
+          final showFront = t >= 0.5 && widget.card != null;
+
+          final transform = Matrix4.identity()
+            ..translateByDouble(0.0, liftY, 0.0, 1.0)
+            ..setEntry(3, 2, 0.0012)
+            ..rotateY(angle);
+
+          return Transform(
+            alignment: Alignment.center,
+            transform: transform,
+            child: showFront
+                ? Transform(
+                    alignment: Alignment.center,
+                    // Balik kembali sumbu Y agar gambar depan tidak bercermin saat > 90 derajat.
+                    transform: Matrix4.rotationY(math.pi),
+                    child: _buildCardFrame(
+                      child: _FrontFace(
+                        card: widget.card!,
+                        cacheWidth: widget.frontCacheWidth,
+                      ),
+                    ),
+                  )
+                : _buildCardFrame(
+                    child: _BackFace(
+                      imageProvider: widget.backImageProvider,
+                      cacheWidth: widget.backCacheWidth,
+                    ),
+                  ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCardFrame({required Widget child}) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: widget.isHighlighted
+            ? Border.all(color: AppTheme.accent, width: 1.5)
+            : null,
+        boxShadow: const [
+          BoxShadow(
+            color: AppTheme.cardShadow,
+            blurRadius: 12,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        child: AspectRatio(
+          aspectRatio: AppConstants.cardAspectRatio,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _BackFace extends StatelessWidget {
+  const _BackFace({this.imageProvider, this.cacheWidth});
+
+  final ImageProvider? imageProvider;
+  final int? cacheWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final baseProvider =
+        imageProvider ?? const AssetImage(AppConstants.cardBackAsset);
+    final effectiveProvider = cacheWidth != null
+        ? ResizeImage(baseProvider, width: cacheWidth)
+        : baseProvider;
+
+    return Image(
+      image: effectiveProvider,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      errorBuilder: (context, error, stackTrace) {
+        debugPrint('Card back image fallback: $error');
+        return const _BackPlaceholder();
+      },
+    );
+  }
+}
+
+class _BackPlaceholder extends StatelessWidget {
+  const _BackPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTheme.cardBackBase,
+        border: Border.all(color: AppTheme.accent, width: 1.5),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      ),
+      child: Center(
+        child: Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: AppTheme.accentMuted, width: 1.2),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FrontFace extends StatelessWidget {
+  const _FrontFace({required this.card, this.cacheWidth});
+
+  final TarotCard card;
+  final int? cacheWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      card.image,
+      fit: BoxFit.cover,
+      cacheWidth: cacheWidth,
+      gaplessPlayback: true,
+      errorBuilder: (context, error, stackTrace) {
+        debugPrint('Missing front image for ${card.id} (${card.image}): $error');
+        return _MissingFrontPlaceholder(card: card);
+      },
+    );
+  }
+}
+
+class _MissingFrontPlaceholder extends StatelessWidget {
+  const _MissingFrontPlaceholder({required this.card});
+
+  final TarotCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        border: Border.all(color: AppTheme.accent, width: 1.2),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      ),
+      child: Center(
+        child: Text(
+          card.nameEn,
+          style: AppTheme.cardCaptionStyle,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+}
