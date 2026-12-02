@@ -1,0 +1,88 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:arcana_table/logic/card_repository.dart';
+import 'package:arcana_table/logic/reading_controller.dart';
+
+void main() {
+  final baseDeck = CardRepository.buildFallbackDeck();
+
+  group('ReadingController', () {
+    test('follows state machine shuffling -> dealing -> picking -> focusing -> revealing', () {
+      final controller = ReadingController();
+      var state = controller.startReading(baseDeck, targetCount: 3);
+
+      expect(state.phase, ReadingPhase.shuffling);
+      expect(state.isInputLocked, isTrue);
+      expect(state.canReshuffle, isFalse);
+
+      // Input dikunci saat shuffling: pickCard dan reshuffle diabaikan.
+      state = controller.pickCard(state, 0);
+      expect(state.pickedCards, isEmpty);
+      final ignoredReshuffle = controller.reshuffle(state, baseDeck, targetCount: 3);
+      expect(ignoredReshuffle.readingGeneration, state.readingGeneration);
+
+      state = controller.onShuffleComplete(state);
+      expect(state.phase, ReadingPhase.dealing);
+      expect(state.isInputLocked, isTrue);
+
+      // Input dikunci saat dealing.
+      state = controller.pickCard(state, 0);
+      expect(state.pickedCards, isEmpty);
+
+      state = controller.onDealComplete(state);
+      expect(state.phase, ReadingPhase.picking);
+      expect(state.isInputLocked, isFalse);
+      expect(state.canReshuffle, isTrue);
+
+      // Pilih 2 kartu manual, tidak bisa duplikat.
+      state = controller.pickCard(state, 5);
+      state = controller.pickCard(state, 5);
+      state = controller.pickCard(state, 12);
+      expect(state.pickedCards.length, 2);
+      expect(state.isSlotFull, isFalse);
+
+      // Pilih acak hanya mengisi sisa slot (1 kartu).
+      state = controller.pickRandomRemaining(state);
+      expect(state.pickedCards.length, 3);
+      expect(state.isSlotFull, isTrue);
+      expect(state.pickedPositions.length, 3);
+
+      // Tidak bisa memilih melebihi targetCount.
+      state = controller.pickCard(state, 20);
+      expect(state.pickedCards.length, 3);
+
+      state = controller.beginFocusing(state);
+      expect(state.phase, ReadingPhase.focusing);
+
+      state = controller.onFocusComplete(state);
+      expect(state.phase, ReadingPhase.revealing);
+
+      // Campur buka dengan klik bebas (index 1) dan Space (index 0, lalu 2).
+      state = controller.revealAt(state, 1);
+      expect(state.nextUnrevealedSlotIndex, 0);
+      state = controller.revealNext(state);
+      expect(state.revealedSlotIndices, {1, 0});
+      expect(state.nextUnrevealedSlotIndex, 2);
+      state = controller.revealNext(state);
+      expect(state.allRevealed, isTrue);
+      expect(state.nextUnrevealedSlotIndex, isNull);
+    });
+
+    test('reshuffle resets picks, reveals, and applies updated targetCount', () {
+      final controller = ReadingController();
+      var state = controller.startReading(baseDeck, targetCount: 7);
+      state = controller.onShuffleComplete(state);
+      state = controller.onDealComplete(state);
+      state = controller.pickCard(state, 0);
+
+      state = controller.reshuffle(state, baseDeck, targetCount: 4);
+
+      expect(state.phase, ReadingPhase.shuffling);
+      expect(state.targetCount, 4);
+      expect(state.pickedCards, isEmpty);
+      expect(state.pickedPositions, isEmpty);
+      expect(state.revealedSlotIndices, isEmpty);
+      expect(state.readingGeneration, 2);
+    });
+  });
+}

@@ -1,9 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config/animation_config.dart';
 import '../logic/card_repository.dart';
 import '../logic/deck_service.dart';
+import '../logic/reading_controller.dart';
 import '../models/app_settings.dart';
+import '../models/tarot_card.dart';
 import '../services/settings_service.dart';
 import '../services/window_service.dart';
 
@@ -69,3 +72,74 @@ class ActiveScreenNotifier extends Notifier<AppScreen> {
 final activeScreenProvider = NotifierProvider<ActiveScreenNotifier, AppScreen>(
   ActiveScreenNotifier.new,
 );
+
+final readingControllerProvider = Provider<ReadingController>(
+  (ref) => ReadingController(deckService: ref.watch(deckServiceProvider)),
+);
+
+class ReadingNotifier extends Notifier<ReadingState> {
+  ReadingController get _controller => ref.read(readingControllerProvider);
+
+  @override
+  ReadingState build() {
+    final settings = ref.read(settingsProvider);
+    return ReadingState.initial(targetCount: settings.cardCount);
+  }
+
+  void startNewReading(List<TarotCard> baseDeck) {
+    final settings = ref.read(settingsProvider);
+    state = _controller.startReading(
+      baseDeck,
+      targetCount: settings.cardCount,
+      previousGeneration: state.readingGeneration,
+      maxTiltDeg: AnimationConfig.tableTiltDegMax,
+    );
+  }
+
+  void onShuffleComplete() {
+    state = _controller.onShuffleComplete(state);
+  }
+
+  void onDealComplete() {
+    state = _controller.onDealComplete(state);
+  }
+
+  void pickCard(int tablePosition) {
+    state = _controller.pickCard(state, tablePosition);
+  }
+
+  void pickRandomRemaining() {
+    state = _controller.pickRandomRemaining(state);
+  }
+
+  void beginFocusing() {
+    state = _controller.beginFocusing(state);
+  }
+
+  void onFocusComplete() {
+    state = _controller.onFocusComplete(state);
+  }
+
+  void revealNext() {
+    state = _controller.revealNext(state);
+  }
+
+  void revealAt(int slotIndex) {
+    state = _controller.revealAt(state, slotIndex);
+  }
+
+  void reshuffle(List<TarotCard> baseDeck) {
+    final settings = ref.read(settingsProvider);
+    state = _controller.reshuffle(
+      state,
+      baseDeck,
+      targetCount: settings.cardCount,
+      maxTiltDeg: AnimationConfig.tableTiltDegMax,
+    );
+  }
+}
+
+final readingProvider = NotifierProvider<ReadingNotifier, ReadingState>(
+  ReadingNotifier.new,
+);
+
