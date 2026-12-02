@@ -19,6 +19,7 @@ class TarotCardView extends StatefulWidget {
     this.onTap,
     this.onFlipComplete,
     this.isHighlighted = false,
+    this.elevation = 0.0,
   });
 
   final TarotCard? card;
@@ -29,6 +30,9 @@ class TarotCardView extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onFlipComplete;
   final bool isHighlighted;
+
+  /// Ketinggian relatif kartu dari meja (`0.0` di meja hingga `1.0` melayang tinggi).
+  final double elevation;
 
   @override
   State<TarotCardView> createState() => _TarotCardViewState();
@@ -95,7 +99,10 @@ class _TarotCardViewState extends State<TarotCardView>
           final t = _curvedFlip.value;
           final angle = t * math.pi;
           // Angkat kartu sedikit di pertengahan flip agar gerak terasa hidup dan fisik.
-          final liftY = -math.sin(t * math.pi) * AnimationConfig.flipLiftPx;
+          final flipArc = math.sin(t * math.pi);
+          final liftY = -flipArc * AnimationConfig.flipLiftPx;
+          final effectiveElevation =
+              (widget.elevation + flipArc * 0.6).clamp(0.0, 1.0);
           final showFront = t >= 0.5 && widget.card != null;
 
           final transform = Matrix4.identity()
@@ -112,6 +119,7 @@ class _TarotCardViewState extends State<TarotCardView>
                     // Balik kembali sumbu Y agar gambar depan tidak bercermin saat > 90 derajat.
                     transform: Matrix4.rotationY(math.pi),
                     child: _buildCardFrame(
+                      elevation: effectiveElevation,
                       child: _FrontFace(
                         card: widget.card!,
                         cacheWidth: widget.frontCacheWidth,
@@ -119,6 +127,7 @@ class _TarotCardViewState extends State<TarotCardView>
                     ),
                   )
                 : _buildCardFrame(
+                    elevation: effectiveElevation,
                     child: _BackFace(
                       imageProvider: widget.backImageProvider,
                       cacheWidth: widget.backCacheWidth,
@@ -130,20 +139,19 @@ class _TarotCardViewState extends State<TarotCardView>
     );
   }
 
-  Widget _buildCardFrame({required Widget child}) {
+  Widget _buildCardFrame({
+    required Widget child,
+    required double elevation,
+  }) {
+    final shadows = [
+      ...AppTheme.cardShadowsForElevation(elevation),
+      if (widget.isHighlighted) ...AppTheme.slotOccupiedShadows,
+    ];
+
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: widget.isHighlighted
-            ? Border.all(color: AppTheme.accent, width: 1.5)
-            : null,
-        boxShadow: const [
-          BoxShadow(
-            color: AppTheme.cardShadow,
-            blurRadius: 12,
-            offset: Offset(0, 6),
-          ),
-        ],
+        boxShadow: shadows,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),

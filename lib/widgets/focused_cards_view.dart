@@ -214,6 +214,7 @@ class _FocusedCardSlot extends StatelessWidget {
               backImageProvider: backImageProvider,
               frontCacheWidth: frontCacheWidth,
               backCacheWidth: frontCacheWidth,
+              elevation: 0.45,
               onTap: canTap ? onTap : null,
               onFlipComplete: onFlipComplete,
             ),

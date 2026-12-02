@@ -436,6 +436,7 @@ class _InteractiveBackCard extends StatelessWidget {
             backImageProvider: backImageProvider,
             backCacheWidth: backCacheWidth,
             isHighlighted: isHovered,
+            elevation: isHovered ? 0.6 : 0.0,
           ),
         ),
       ),

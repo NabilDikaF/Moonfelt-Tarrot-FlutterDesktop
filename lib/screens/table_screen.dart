@@ -15,6 +15,7 @@ import '../widgets/circular_reshuffle_button.dart';
 import '../widgets/focused_cards_view.dart';
 import '../widgets/shuffle_animation.dart';
 import '../widgets/slot_bar.dart';
+import '../widgets/table_backdrop.dart';
 import '../widgets/tarot_card_view.dart';
 
 /// Layar meja tarot: kocok, sebar grid 78 kartu, pilih ke slot bar, fokus, dan buka.
@@ -304,8 +305,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
       autofocus: true,
       onKeyEvent: (_, event) => _handleKeyEvent(event),
       child: Scaffold(
-        body: DecoratedBox(
-          decoration: AppTheme.tableBackgroundDecoration,
+        body: TableBackdrop(
+          showCornerOrnaments: true,
           child: SafeArea(
             child: deckLoad.when(
               loading: () => const Center(
@@ -463,29 +464,33 @@ class _FlyingCardOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final curved = CurvedAnimation(
       parent: entry.controller,
-      curve: AnimationConfig.curve,
+      curve: AnimationConfig.landingSpringCurve,
     );
 
     return AnimatedBuilder(
-      animation: curved,
-      builder: (context, child) {
+      animation: entry.controller,
+      builder: (context, _) {
         final t = curved.value;
         final rect = Rect.lerp(entry.startRect, entry.endRect, t)!;
-        final arcY = -math.sin(t * math.pi) * AnimationConfig.flightArcHeightPx;
+        final clamped = entry.controller.value.clamp(0.0, 1.0);
+        final arc = math.sin(clamped * math.pi);
+        final arcY = -arc * AnimationConfig.flightArcHeightPx;
 
         return Positioned(
           left: rect.left,
           top: rect.top + arcY,
           width: rect.width,
           height: rect.height,
-          child: IgnorePointer(child: child!),
+          child: IgnorePointer(
+            child: TarotCardView(
+              isFaceUp: false,
+              backImageProvider: backImageProvider,
+              backCacheWidth: 160,
+              elevation: arc,
+            ),
+          ),
         );
       },
-      child: TarotCardView(
-        isFaceUp: false,
-        backImageProvider: backImageProvider,
-        backCacheWidth: 160,
-      ),
     );
   }
 }
