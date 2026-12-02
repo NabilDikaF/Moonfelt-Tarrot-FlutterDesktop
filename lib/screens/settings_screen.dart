@@ -5,8 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../providers/app_providers.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_choice_chips.dart';
+import '../widgets/app_toggle.dart';
+import '../widgets/glass_panel.dart';
+import '../widgets/table_backdrop.dart';
 
-/// Layar pengaturan v0.1 untuk `showMeaning`, `cardCount`, dan `showCardName`.
+/// Layar pengaturan "Midnight Velvet" menggunakan `GlassPanel` dan komponen V2.
+/// Perilaku tetap sama: menyimpan `showMeaning`, `cardCount`, `showCardName`,
+/// serta `Esc` untuk kembali ke menu utama.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -31,6 +38,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    final countOptions = [
+      for (var n = AppConstants.minCardCount;
+          n <= AppConstants.maxCardCount;
+          n++)
+        n,
+    ];
 
     return Focus(
       focusNode: _focusNode,
@@ -44,71 +57,76 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return KeyEventResult.ignored;
       },
       child: Scaffold(
-        body: DecoratedBox(
-          decoration: AppTheme.tableBackgroundDecoration,
+        body: TableBackdrop(
+          showCornerOrnaments: true,
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(AppTheme.spaceLg),
+              padding: const EdgeInsets.all(AppTheme.spaceXl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      IconButton(
-                        tooltip: 'Kembali ke Menu (Esc)',
+                      AppButton(
+                        label: 'Kembali',
+                        leadingIcon: Icons.arrow_back,
+                        variant: AppButtonVariant.subtle,
                         onPressed: _backToMenu,
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: AppTheme.accent,
-                        ),
                       ),
-                      const SizedBox(width: AppTheme.spaceSm),
+                      const SizedBox(width: AppTheme.spaceLg),
                       const Text('SETTING', style: AppTheme.headingStyle),
                     ],
                   ),
                   const SizedBox(height: AppTheme.spaceLg),
                   Expanded(
                     child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 560),
-                        child: Container(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          decoration: BoxDecoration(
-                            color: AppTheme.surface,
-                            borderRadius: BorderRadius.circular(
-                              AppTheme.panelRadius,
+                      child: SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 620),
+                          child: GlassPanel(
+                            padding: const EdgeInsets.all(AppTheme.spaceXl),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _SettingToggleRow(
+                                  title: 'Tampilkan Arti Kartu',
+                                  subtitle: 'Teks arti tersedia mulai v0.2',
+                                  value: settings.showMeaning,
+                                  onChanged: notifier.setShowMeaning,
+                                ),
+                                const _SubtleSeparator(),
+                                const Text(
+                                  'Jumlah Kartu Dipilih',
+                                  style: AppTheme.bodyStyle,
+                                ),
+                                const SizedBox(height: AppTheme.spaceXs),
+                                const Text(
+                                  'Berlaku pada pembacaan berikutnya',
+                                  style: AppTheme.captionStyle,
+                                ),
+                                const SizedBox(height: AppTheme.spaceMd),
+                                AppChoiceChips<int>(
+                                  options: countOptions,
+                                  selected: settings.cardCount,
+                                  labelBuilder: (n) => '$n',
+                                  onSelected: notifier.setCardCount,
+                                ),
+                                const _SubtleSeparator(),
+                                _SettingToggleRow(
+                                  title: 'Tampilkan Nama Kartu',
+                                  subtitle:
+                                      'Menampilkan caption nama di bawah kartu saat arti mati',
+                                  value: settings.showCardName,
+                                  onChanged: notifier.setShowCardName,
+                                ),
+                                const SizedBox(height: AppTheme.spaceXl),
+                                const Text(
+                                  'Tekan Esc untuk kembali ke menu utama.',
+                                  style: AppTheme.captionStyle,
+                                ),
+                              ],
                             ),
-                            border: Border.all(color: AppTheme.accentMuted),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _SettingToggleRow(
-                                title: 'Tampilkan Arti Kartu',
-                                subtitle: 'Teks arti tersedia mulai v0.2',
-                                value: settings.showMeaning,
-                                onChanged: notifier.setShowMeaning,
-                              ),
-                              const Divider(height: AppTheme.spaceLg),
-                              _CardCountRow(
-                                cardCount: settings.cardCount,
-                                onSelected: notifier.setCardCount,
-                              ),
-                              const Divider(height: AppTheme.spaceLg),
-                              _SettingToggleRow(
-                                title: 'Tampilkan Nama Kartu',
-                                subtitle:
-                                    'Menampilkan caption nama di bawah kartu saat arti mati',
-                                value: settings.showCardName,
-                                onChanged: notifier.setShowCardName,
-                              ),
-                              const SizedBox(height: AppTheme.spaceLg),
-                              Text(
-                                'Tekan Esc untuk kembali ke menu utama.',
-                                style: AppTheme.captionStyle,
-                              ),
-                            ],
                           ),
                         ),
                       ),
@@ -151,91 +169,22 @@ class _SettingToggleRow extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: AppTheme.spaceMd),
-        Switch(
-          value: value,
-          activeThumbColor: AppTheme.cardBackBase,
-          activeTrackColor: AppTheme.accent,
-          onChanged: onChanged,
-        ),
+        const SizedBox(width: AppTheme.spaceLg),
+        AppToggle(value: value, onChanged: onChanged),
       ],
     );
   }
 }
 
-class _CardCountRow extends StatelessWidget {
-  const _CardCountRow({
-    required this.cardCount,
-    required this.onSelected,
-  });
-
-  final int cardCount;
-  final ValueChanged<int> onSelected;
+class _SubtleSeparator extends StatelessWidget {
+  const _SubtleSeparator();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Jumlah Kartu Dipilih', style: AppTheme.bodyStyle),
-        const SizedBox(height: AppTheme.spaceXs),
-        const Text(
-          'Berlaku pada pembacaan berikutnya',
-          style: AppTheme.captionStyle,
-        ),
-        const SizedBox(height: AppTheme.spaceMd),
-        Wrap(
-          spacing: AppTheme.spaceSm,
-          children: [
-            for (var n = AppConstants.minCardCount;
-                n <= AppConstants.maxCardCount;
-                n++)
-              _CountChip(
-                number: n,
-                selected: n == cardCount,
-                onTap: () => onSelected(n),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _CountChip extends StatelessWidget {
-  const _CountChip({
-    required this.number,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final int number;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 40,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? AppTheme.accent : AppTheme.surfaceElevated,
-          borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-          border: Border.all(
-            color: selected ? AppTheme.accent : AppTheme.accentMuted,
-          ),
-        ),
-        child: Text(
-          '$number',
-          style: AppTheme.buttonTextStyle.copyWith(
-            color: selected ? AppTheme.cardBackBase : AppTheme.textPrimary,
-          ),
-        ),
-      ),
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceLg),
+      height: 1,
+      color: AppTheme.glassHighlight,
     );
   }
 }

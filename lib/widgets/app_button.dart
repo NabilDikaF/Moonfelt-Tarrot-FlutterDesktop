@@ -46,7 +46,7 @@ class _AppButtonState extends State<AppButton> {
       case AppButtonVariant.primary:
         bgColor = !enabled
             ? AppTheme.surfaceElevated
-            : (hovered ? const Color(0xFFF0B774) : AppTheme.accent);
+            : (hovered ? AppTheme.accentHover : AppTheme.accent);
         textStyle = AppTheme.primaryButtonTextStyle.copyWith(
           color: enabled ? AppTheme.cardBackBase : AppTheme.textDisabled,
         );
@@ -56,7 +56,7 @@ class _AppButtonState extends State<AppButton> {
           vertical: AppTheme.spaceMd,
         );
       case AppButtonVariant.secondary:
-        bgColor = hovered ? AppTheme.secondaryButtonHover : const Color(0x00000000);
+        bgColor = hovered ? AppTheme.secondaryButtonHover : AppTheme.transparent;
         textStyle = AppTheme.secondaryButtonTextStyle.copyWith(
           color: !enabled
               ? AppTheme.textDisabled

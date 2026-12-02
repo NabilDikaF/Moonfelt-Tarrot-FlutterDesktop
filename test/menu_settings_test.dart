@@ -8,6 +8,7 @@ import 'package:arcana_table/app.dart';
 import 'package:arcana_table/logic/card_repository.dart';
 import 'package:arcana_table/providers/app_providers.dart';
 import 'package:arcana_table/services/settings_service.dart';
+import 'package:arcana_table/widgets/app_toggle.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -46,10 +47,10 @@ void main() {
       expect(find.text('SETTING'), findsOneWidget);
       expect(find.text('Teks arti tersedia mulai v0.2'), findsOneWidget);
 
-      final switches = find.byType(Switch);
-      expect(switches, findsNWidgets(2));
-      // Nyalakan toggle showMeaning (Switch pertama).
-      await tester.tap(switches.first);
+      final toggles = find.byType(AppToggle);
+      expect(toggles, findsNWidgets(2));
+      // Nyalakan toggle showMeaning (AppToggle pertama).
+      await tester.tap(toggles.first);
       await tester.pumpAndSettle();
 
       // Pilih jumlah kartu = 3.

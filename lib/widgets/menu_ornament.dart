@@ -99,7 +99,7 @@ class _MenuOrnamentPainter extends CustomPainter {
       ..shader = RadialGradient(
         colors: [
           AppTheme.accentSubtle,
-          const Color(0x00E8A860),
+          AppTheme.accentTransparent,
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius, glowPaint);

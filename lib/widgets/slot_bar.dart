@@ -119,7 +119,7 @@ class _SlotBox extends StatelessWidget {
             : const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x9905070A), AppTheme.slotRecessedFill],
+                colors: [AppTheme.slotRecessedDeep, AppTheme.slotRecessedFill],
               ),
         boxShadow: isOccupied ? AppTheme.slotOccupiedShadows : const [],
       ),
