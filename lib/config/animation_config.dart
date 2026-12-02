@@ -1,0 +1,55 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'app_theme.dart';
+
+/// Seluruh angka durasi, jarak, skala, dan kurva animasi berada di sini
+/// agar mudah dituning tanpa menyentuh logika atau widget.
+abstract final class AnimationConfig {
+  static const int shuffleDurationMs = 1800;
+  static const int shuffleAnimatedCards = 14;
+
+  static const int dealStaggerMs = 12;
+  static const int dealRowDelayMs = 45;
+  static const int dealCardDurationMs = 320;
+
+  static const double hoverLiftPx = 10.0;
+  static const double hoverScale = 1.05;
+  static const int hoverDurationMs = 150;
+
+  static const int flightDurationMs = 450;
+  static const double flightArcHeightPx = 28.0;
+
+  static const int focusDurationMs = 700;
+
+  static const int flipDurationMs = 600;
+  static const double flipLiftPx = 12.0;
+
+  static const int captionFadeDurationMs = 280;
+
+  static const double tableTiltDegMax = 1.5;
+
+  static const double scrollWheelMultiplier = 1.2;
+  static const int scrollSmoothDurationMs = 180;
+  static const double scrollKeyStepPx = 160.0;
+
+  // Satu kurva easing untuk seluruh gerak agar nuansa aplikasi seragam.
+  static const Curve curve = Curves.easeOutCubic;
+  static const Color accentColor = AppTheme.accent;
+
+  static Duration get shuffleDuration =>
+      const Duration(milliseconds: shuffleDurationMs);
+  static Duration get dealCardDuration =>
+      const Duration(milliseconds: dealCardDurationMs);
+  static Duration get hoverDuration =>
+      const Duration(milliseconds: hoverDurationMs);
+  static Duration get flightDuration =>
+      const Duration(milliseconds: flightDurationMs);
+  static Duration get focusDuration =>
+      const Duration(milliseconds: focusDurationMs);
+  static Duration get flipDuration =>
+      const Duration(milliseconds: flipDurationMs);
+  static Duration get captionFadeDuration =>
+      const Duration(milliseconds: captionFadeDurationMs);
+  static Duration get scrollSmoothDuration =>
+      const Duration(milliseconds: scrollSmoothDurationMs);
+}
