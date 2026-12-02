@@ -52,7 +52,7 @@ void main() {
         child: const ArcanaTableApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
     return container;
   }
 
@@ -166,7 +166,7 @@ void main() {
         expect(container.read(readingProvider).readingGeneration, 3);
 
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 200));
         expect(find.text('Play'), findsOneWidget);
         expect(container.read(readingProvider).deck, isEmpty);
       },
