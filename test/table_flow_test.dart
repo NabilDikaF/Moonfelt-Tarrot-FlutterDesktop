@@ -87,13 +87,40 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
         await tester.pump();
         expect(container.read(readingProvider).phase, ReadingPhase.dealing);
+        expect(
+          tester
+              .widget<AnimatedOpacity>(
+                find.byKey(const Key('picking_hint_opacity')),
+              )
+              .opacity,
+          0.0,
+        );
 
         // Selesaikan sebar -> masuk picking.
         await tester.pumpAndSettle();
         expect(container.read(readingProvider).phase, ReadingPhase.picking);
         expect(find.byType(CardGrid), findsOneWidget);
+        expect(
+          find.ancestor(
+            of: find.byType(CardGrid),
+            matching: find.byType(ShaderMask),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('0 / 3'), findsOneWidget);
         expect(find.text('PILIH 3 KARTU'), findsOneWidget);
+        expect(
+          tester
+              .widget<AnimatedOpacity>(
+                find.byKey(const Key('picking_hint_opacity')),
+              )
+              .opacity,
+          1.0,
+        );
+        expect(
+          tester.getRect(find.text('PILIH 3 KARTU')).bottom,
+          lessThanOrEqualTo(tester.getRect(find.byType(CardGrid)).top),
+        );
         expect(
           tester.getRect(find.byType(CircularReshuffleButton)).bottom,
           lessThanOrEqualTo(tester.getRect(find.byType(CardGrid)).top),
@@ -226,10 +253,19 @@ void main() {
 
         await tester.pump(const Duration(milliseconds: 400));
         await tester.sendKeyEvent(LogicalKeyboardKey.space);
-        await tester.pump();
+        await tester.pumpAndSettle();
 
         expect(container.read(readingProvider).phase, ReadingPhase.picking);
         expect(container.read(readingProvider).pickedCards, isEmpty);
+        expect(find.text('PILIH 7 KARTU'), findsOneWidget);
+        expect(
+          tester
+              .widget<AnimatedOpacity>(
+                find.byKey(const Key('picking_hint_opacity')),
+              )
+              .opacity,
+          1.0,
+        );
       },
     );
 

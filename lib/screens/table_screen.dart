@@ -418,23 +418,42 @@ class _TableScreenState extends ConsumerState<TableScreen>
                               // Ruang header terdedikasi agar tombol kocok ulang & teks petunjuk tidak menutupi grid.
                               const SizedBox(height: AppTheme.tableHeaderHeight),
                               Expanded(
-                                child: CardGrid(
-                                  key: ValueKey(
-                                    'grid_${readingState.readingGeneration}',
+                                child: ShaderMask(
+                                  blendMode: BlendMode.dstIn,
+                                  shaderCallback: (bounds) {
+                                    const fadeHeight = AppTheme.gridBottomFadeHeight;
+                                    final stopStart = bounds.height > fadeHeight
+                                        ? (bounds.height - fadeHeight) / bounds.height
+                                        : 0.85;
+                                    return LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: const [
+                                        AppTheme.maskOpaque,
+                                        AppTheme.maskOpaque,
+                                        AppTheme.transparent,
+                                      ],
+                                      stops: [0.0, stopStart, 1.0],
+                                    ).createShader(bounds);
+                                  },
+                                  child: CardGrid(
+                                    key: ValueKey(
+                                      'grid_${readingState.readingGeneration}',
+                                    ),
+                                    deck: readingState.deck,
+                                    tableTilts: readingState.tableTilts,
+                                    pickedPositions: readingState.pickedPositions,
+                                    scrollController: _gridScrollController,
+                                    backImageProvider: _sharedBackProvider,
+                                    isInputLocked: readingState.isInputLocked,
+                                    isDealing:
+                                        readingState.phase == ReadingPhase.dealing,
+                                    hiddenPositionsDuringDeal:
+                                        readingState.phase == ReadingPhase.dealing
+                                        ? _hiddenDuringDeal
+                                        : const {},
+                                    onCardTap: _handleCardTap,
                                   ),
-                                  deck: readingState.deck,
-                                  tableTilts: readingState.tableTilts,
-                                  pickedPositions: readingState.pickedPositions,
-                                  scrollController: _gridScrollController,
-                                  backImageProvider: _sharedBackProvider,
-                                  isInputLocked: readingState.isInputLocked,
-                                  isDealing:
-                                      readingState.phase == ReadingPhase.dealing,
-                                  hiddenPositionsDuringDeal:
-                                      readingState.phase == ReadingPhase.dealing
-                                      ? _hiddenDuringDeal
-                                      : const {},
-                                  onCardTap: _handleCardTap,
                                 ),
                               ),
                               SlotBar(
@@ -512,6 +531,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                           Expanded(
                             child: Center(
                               child: AnimatedOpacity(
+                                key: const Key('picking_hint_opacity'),
                                 opacity: pickingHint != null ? 1.0 : 0.0,
                                 duration: AnimationConfig.captionFadeDuration,
                                 curve: AnimationConfig.curve,

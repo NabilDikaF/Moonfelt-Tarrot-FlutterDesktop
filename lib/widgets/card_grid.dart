@@ -223,9 +223,11 @@ class _CardGridState extends State<CardGrid> {
             child: ListView.builder(
               controller: _scrollController,
               physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: verticalPadding,
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                verticalPadding,
+                horizontalPadding,
+                verticalPadding + AppTheme.gridBottomFadeHeight,
               ),
               itemCount: rowCount,
               itemBuilder: (context, rowIndex) {

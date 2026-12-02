@@ -57,8 +57,11 @@ abstract final class AppTheme {
   static const Color slotNumberColor = Color(0x66F3EFE6);
   static const double gridCardSpacing = 20.0;
   static const double gridVerticalPadding = 16.0;
+  static const double gridBottomFadeHeight = 36.0;
   static const double tableHeaderHeight = 60.0;
   static const double slotBarEstimatedHeight = 108.0;
+  static const Color pickingHintColor = Color(0xE0F3EFE6);
+  static const Color maskOpaque = Color(0xFFFFFFFF);
 
   static const Color textPrimary = Color(0xFFF3EFE6);
   static const Color textSecondary = Color(0xFFA7ADB5);
@@ -267,10 +270,10 @@ abstract final class AppTheme {
 
   static const TextStyle pickingHintStyle = TextStyle(
     fontFamily: displayFont,
-    fontSize: 13,
-    fontWeight: FontWeight.w500,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
     letterSpacing: 2.6,
-    color: textSecondary,
+    color: pickingHintColor,
   );
 
   static const TextStyle slotNumberStyle = TextStyle(
