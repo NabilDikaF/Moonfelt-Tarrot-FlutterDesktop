@@ -210,5 +210,49 @@ void main() {
         expect(find.text(picked.card.nameEn.toUpperCase()), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'skips deal animation immediately on Space without picking any card',
+      (tester) async {
+        final container = await pumpApp(tester);
+
+        await tester.tap(find.text('Play'));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(AnimationConfig.shuffleDuration);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump();
+        expect(container.read(readingProvider).phase, ReadingPhase.dealing);
+
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pump();
+
+        expect(container.read(readingProvider).phase, ReadingPhase.picking);
+        expect(container.read(readingProvider).pickedCards, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'skips deal animation immediately on table click without picking any card',
+      (tester) async {
+        final container = await pumpApp(tester);
+
+        await tester.tap(find.text('Play'));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(AnimationConfig.shuffleDuration);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump();
+        expect(container.read(readingProvider).phase, ReadingPhase.dealing);
+
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tapAt(const Offset(400, 320));
+        await tester.pump();
+
+        expect(container.read(readingProvider).phase, ReadingPhase.picking);
+        expect(container.read(readingProvider).pickedCards, isEmpty);
+      },
+    );
   });
 }

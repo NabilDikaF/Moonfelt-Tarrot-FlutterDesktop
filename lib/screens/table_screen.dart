@@ -12,6 +12,7 @@ import '../logic/reading_controller.dart';
 import '../providers/app_providers.dart';
 import '../widgets/card_grid.dart';
 import '../widgets/circular_reshuffle_button.dart';
+import '../widgets/deal_animation_overlay.dart';
 import '../widgets/focused_cards_view.dart';
 import '../widgets/shuffle_animation.dart';
 import '../widgets/slot_bar.dart';
@@ -57,8 +58,10 @@ class _TableScreenState extends ConsumerState<TableScreen>
 
   final List<_FlyingCardEntry> _flights = [];
   final Set<int> _flipCompletedSlots = {};
+  final Set<int> _hiddenDuringDeal = {};
   bool _startedInitialReading = false;
   int _lastGeneration = -1;
+  int _dealSetupGeneration = -1;
 
   @override
   void dispose() {
@@ -210,7 +213,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
         slotIndex: slotIndex,
         startRectInStack: fallbackOrigin,
         generation: after.readingGeneration,
-        delay: Duration(milliseconds: i * AnimationConfig.dealRowDelayMs),
+        delay: Duration(milliseconds: i * AnimationConfig.flightStaggerMs),
       );
     }
   }
@@ -223,8 +226,23 @@ class _TableScreenState extends ConsumerState<TableScreen>
     }
     _cancelAllFlights();
     _flipCompletedSlots.clear();
+    _hiddenDuringDeal.clear();
+    _dealSetupGeneration = -1;
     ref.read(readingProvider.notifier).reshuffle(deckLoad.cards);
     if (!_focusNode.hasFocus) {
+      _focusNode.requestFocus();
+    }
+  }
+
+  void _completeDealingNow() {
+    if (ref.read(readingProvider).phase != ReadingPhase.dealing) {
+      return;
+    }
+    setState(() {
+      _hiddenDuringDeal.clear();
+    });
+    ref.read(readingProvider.notifier).onDealComplete();
+    if (mounted && !_focusNode.hasFocus) {
       _focusNode.requestFocus();
     }
   }
@@ -257,6 +275,11 @@ class _TableScreenState extends ConsumerState<TableScreen>
     }
     if (key == LogicalKeyboardKey.keyR) {
       _handleReshuffle();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.space &&
+        readingState.phase == ReadingPhase.dealing) {
+      _completeDealingNow();
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.space &&
@@ -301,6 +324,24 @@ class _TableScreenState extends ConsumerState<TableScreen>
       _lastGeneration = readingState.readingGeneration;
       _cancelAllFlights();
       _flipCompletedSlots.clear();
+      _hiddenDuringDeal.clear();
+      _dealSetupGeneration = -1;
+    }
+
+    if (readingState.phase == ReadingPhase.dealing &&
+        _dealSetupGeneration != readingState.readingGeneration) {
+      _dealSetupGeneration = readingState.readingGeneration;
+      _hiddenDuringDeal
+        ..clear()
+        ..addAll(readingState.deck.map((d) => d.tablePosition));
+      if (_gridScrollController.hasClients &&
+          _gridScrollController.offset != 0.0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _gridScrollController.hasClients) {
+            _gridScrollController.jumpTo(0.0);
+          }
+        });
+      }
     }
 
     deckLoad.whenData((result) {
@@ -359,6 +400,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                     if (readingState.phase == ReadingPhase.shuffling)
                       ShuffleAnimation(
                         key: ValueKey('shuffle_${readingState.readingGeneration}'),
+                        cardWidth: AnimationConfig.shuffleDeckCardWidth,
                         backImageProvider: _sharedBackProvider,
                         onComplete: () {
                           ref.read(readingProvider.notifier).onShuffleComplete();
@@ -388,11 +430,10 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                   isInputLocked: readingState.isInputLocked,
                                   isDealing:
                                       readingState.phase == ReadingPhase.dealing,
-                                  onDealComplete: () {
-                                    ref
-                                        .read(readingProvider.notifier)
-                                        .onDealComplete();
-                                  },
+                                  hiddenPositionsDuringDeal:
+                                      readingState.phase == ReadingPhase.dealing
+                                      ? _hiddenDuringDeal
+                                      : const {},
                                   onCardTap: _handleCardTap,
                                 ),
                               ),
@@ -408,6 +449,22 @@ class _TableScreenState extends ConsumerState<TableScreen>
                             ],
                           ),
                         ),
+                      ),
+                    if (readingState.phase == ReadingPhase.dealing)
+                      DealAnimationOverlay(
+                        key: ValueKey('deal_${readingState.readingGeneration}'),
+                        deck: readingState.deck,
+                        tableTilts: readingState.tableTilts,
+                        backImageProvider: _sharedBackProvider,
+                        onCardsLanded: (positions) {
+                          if (mounted) {
+                            setState(() {
+                              _hiddenDuringDeal.removeAll(positions);
+                            });
+                          }
+                        },
+                        onComplete: _completeDealingNow,
+                        onSkip: _completeDealingNow,
                       ),
                     if (isFocusOrReveal)
                       FocusedCardsView(

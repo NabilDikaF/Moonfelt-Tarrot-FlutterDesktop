@@ -80,40 +80,42 @@ void main() {
       expect(tappedPositions, isEmpty);
     });
 
-    testWidgets('locks card taps while isDealing is active and calls onDealComplete', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1280, 720);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'locks card taps when isDealing is true and respects hiddenPositionsDuringDeal',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      var taps = 0;
-      var dealCompleted = 0;
+        var taps = 0;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: CardGrid(
-              deck: deck78,
-              tableTilts: tilts78,
-              pickedPositions: const {},
-              isDealing: true,
-              onDealComplete: () => dealCompleted++,
-              onCardTap: (_, _) => taps++,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: CardGrid(
+                deck: deck78,
+                tableTilts: tilts78,
+                pickedPositions: const {},
+                isDealing: true,
+                hiddenPositionsDuringDeal: const {0},
+                onCardTap: (_, _) => taps++,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.tapAt(const Offset(200, 150));
-      await tester.pump();
-      expect(taps, 0);
-      expect(dealCompleted, 0);
+        await tester.pump();
+        final visibilities = tester
+            .widgetList<Visibility>(find.byType(Visibility))
+            .toList();
+        expect(visibilities.first.visible, isFalse);
+        expect(visibilities[1].visible, isTrue);
 
-      await tester.pumpAndSettle();
-      expect(dealCompleted, 1);
-      expect(deck78.length, AppConstants.totalCards);
-    });
+        await tester.tapAt(const Offset(200, 150));
+        await tester.pump();
+        expect(taps, 0);
+        expect(deck78.length, AppConstants.totalCards);
+      },
+    );
   });
 }

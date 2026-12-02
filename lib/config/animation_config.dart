@@ -25,25 +25,23 @@ abstract final class AnimationConfig {
   static const double shuffleFinalCutAngleDeg = 4.0;
   static const double shufflePerspectiveDepth = 0.0012;
 
-  static const int dealStaggerMs = 12;
-  static const int dealRowDelayMs = 45;
-  static const int dealCardDurationMs = 320;
-  static const double dealStartOffsetY = -48.0;
-  static const double dealStartScale = 0.85;
+  static const double shuffleDeckCardWidth = 148.0;
 
-  /// Menghitung total durasi animasi sebar berdasarkan jumlah baris dan kolom.
-  static Duration dealTotalDuration({
-    required int totalRows,
-    required int columns,
-  }) {
-    final safeRows = totalRows > 0 ? totalRows : 1;
-    final safeCols = columns > 0 ? columns : 1;
-    final totalMs =
-        (safeRows - 1) * dealRowDelayMs +
-        (safeCols - 1) * dealStaggerMs +
-        dealCardDurationMs;
-    return Duration(milliseconds: totalMs);
-  }
+  static const int dealDeckSlideDurationMs = 360;
+  static const double dealDeckPeekFraction = 0.45;
+  static const int dealCardFlightMinMs = 260;
+  static const int dealCardFlightMaxMs = 320;
+  static const double dealCardArcPeakPx = 24.0;
+  static const double dealCardStartRotDegMax = 8.0;
+  static const double dealCardStartScale = 1.08;
+  static const int dealCardIntervalMinMs = 45;
+  static const int dealCardIntervalMaxMs = 65;
+  static const int dealCardIntervalJitterMs = 15;
+  static const int dealRowPauseMinMs = 80;
+  static const int dealRowPauseMaxMs = 120;
+  static const int dealVisibleTargetTotalMs = 2500;
+  static const int dealDeckFadeOutMs = 180;
+  static const int flightStaggerMs = 45;
 
   static const double hoverLiftPx = 10.0;
   static const double hoverScale = 1.05;
@@ -78,8 +76,8 @@ abstract final class AnimationConfig {
 
   static Duration get shuffleDuration =>
       const Duration(milliseconds: shuffleDurationMs);
-  static Duration get dealCardDuration =>
-      const Duration(milliseconds: dealCardDurationMs);
+  static Duration get dealDeckSlideDuration =>
+      const Duration(milliseconds: dealDeckSlideDurationMs);
   static Duration get hoverDuration =>
       const Duration(milliseconds: hoverDurationMs);
   static Duration get flightDuration =>

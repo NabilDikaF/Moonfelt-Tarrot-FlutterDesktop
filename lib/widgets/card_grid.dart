@@ -118,8 +118,6 @@ class CardGrid extends StatefulWidget {
     this.isInputLocked = false,
     this.isDealing = false,
     this.hiddenPositionsDuringDeal = const {},
-    this.onDealComplete,
-    this.dealAnimation,
   });
 
   final List<DrawnCard> deck;
@@ -131,20 +129,15 @@ class CardGrid extends StatefulWidget {
   final bool isInputLocked;
   final bool isDealing;
   final Set<int> hiddenPositionsDuringDeal;
-  final VoidCallback? onDealComplete;
-  final Animation<double>? dealAnimation;
 
   @override
   State<CardGrid> createState() => _CardGridState();
 }
 
-class _CardGridState extends State<CardGrid>
-    with SingleTickerProviderStateMixin {
+class _CardGridState extends State<CardGrid> {
   late ScrollController _scrollController;
   late bool _ownsController;
   late final ImageProvider _sharedBackProvider;
-  AnimationController? _dealController;
-  bool _reportedDealComplete = false;
   double? _targetScrollOffset;
   int? _hoveredPosition;
 
@@ -155,32 +148,6 @@ class _CardGridState extends State<CardGrid>
     _scrollController = widget.scrollController ?? ScrollController();
     _sharedBackProvider =
         widget.backImageProvider ?? const AssetImage(AppConstants.cardBackAsset);
-    if (widget.isDealing && widget.dealAnimation == null) {
-      _startDealAnimation();
-    }
-  }
-
-  void _startDealAnimation() {
-    _reportedDealComplete = false;
-    _dealController ??= AnimationController(
-      vsync: this,
-      duration: AnimationConfig.dealTotalDuration(
-        totalRows: 8,
-        columns: AppConstants.gridMinColumns,
-      ),
-    )..addStatusListener(_handleDealStatus);
-    _dealController!
-      ..reset()
-      ..forward();
-  }
-
-  void _handleDealStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed &&
-        widget.isDealing &&
-        !_reportedDealComplete) {
-      _reportedDealComplete = true;
-      widget.onDealComplete?.call();
-    }
   }
 
   @override
@@ -194,13 +161,6 @@ class _CardGridState extends State<CardGrid>
       _scrollController = widget.scrollController ?? ScrollController();
       _targetScrollOffset = null;
     }
-    if (widget.isDealing &&
-        !oldWidget.isDealing &&
-        widget.dealAnimation == null) {
-      _startDealAnimation();
-    } else if (!widget.isDealing && oldWidget.isDealing) {
-      _dealController?.stop();
-    }
     if ((widget.isInputLocked || widget.isDealing) && _hoveredPosition != null) {
       _hoveredPosition = null;
     }
@@ -208,8 +168,6 @@ class _CardGridState extends State<CardGrid>
 
   @override
   void dispose() {
-    _dealController?.removeStatusListener(_handleDealStatus);
-    _dealController?.dispose();
     if (_ownsController) {
       _scrollController.dispose();
     }
@@ -253,19 +211,7 @@ class _CardGridState extends State<CardGrid>
         final cardHeight = metrics.cardHeight;
         final rowCount = metrics.rowCount;
         final cacheWidth = (cardWidth * 2).round().clamp(120, 360);
-        final effectiveDealAnimation =
-            widget.dealAnimation ?? (widget.isDealing ? _dealController : null);
         final effectiveInputLocked = widget.isInputLocked || widget.isDealing;
-
-        if (_dealController != null && widget.isDealing) {
-          final expectedDuration = AnimationConfig.dealTotalDuration(
-            totalRows: rowCount,
-            columns: columns,
-          );
-          if (_dealController!.duration != expectedDuration) {
-            _dealController!.duration = expectedDuration;
-          }
-        }
 
         return Listener(
           onPointerSignal: _handlePointerSignal,
@@ -297,10 +243,6 @@ class _CardGridState extends State<CardGrid>
                         if (i > start) SizedBox(width: cardSpacing),
                         _GridCardCell(
                           drawnCard: widget.deck[i],
-                          rowIndex: rowIndex,
-                          colIndex: i - start,
-                          totalRows: rowCount,
-                          columns: columns,
                           cardWidth: cardWidth,
                           cardHeight: cardHeight,
                           tiltDeg: i < widget.tableTilts.length
@@ -317,7 +259,6 @@ class _CardGridState extends State<CardGrid>
                           isInputLocked: effectiveInputLocked,
                           backImageProvider: _sharedBackProvider,
                           backCacheWidth: cacheWidth,
-                          dealAnimation: effectiveDealAnimation,
                           onHoverChanged: (hovered) {
                             if (effectiveInputLocked) return;
                             setState(() {
@@ -354,10 +295,6 @@ class _CardGridState extends State<CardGrid>
 class _GridCardCell extends StatelessWidget {
   const _GridCardCell({
     required this.drawnCard,
-    required this.rowIndex,
-    required this.colIndex,
-    required this.totalRows,
-    required this.columns,
     required this.cardWidth,
     required this.cardHeight,
     required this.tiltDeg,
@@ -367,16 +304,11 @@ class _GridCardCell extends StatelessWidget {
     required this.isInputLocked,
     required this.backImageProvider,
     required this.backCacheWidth,
-    required this.dealAnimation,
     required this.onHoverChanged,
     required this.onTap,
   });
 
   final DrawnCard drawnCard;
-  final int rowIndex;
-  final int colIndex;
-  final int totalRows;
-  final int columns;
   final double cardWidth;
   final double cardHeight;
   final double tiltDeg;
@@ -386,89 +318,34 @@ class _GridCardCell extends StatelessWidget {
   final bool isInputLocked;
   final ImageProvider backImageProvider;
   final int backCacheWidth;
-  final Animation<double>? dealAnimation;
   final ValueChanged<bool> onHoverChanged;
   final ValueChanged<Rect> onTap;
 
   @override
   Widget build(BuildContext context) {
-    final cellSize = SizedBox(
-      width: cardWidth,
-      height: cardHeight,
-      child: Visibility(
-        visible: !isHiddenDuringDeal,
-        maintainSize: true,
-        maintainAnimation: true,
-        maintainState: true,
-        child: isPicked
-            ? const _PickedSilhouette()
-            : _InteractiveBackCard(
-                tiltDeg: tiltDeg,
-                isHovered: isHovered,
-                isInputLocked: isInputLocked,
-                backImageProvider: backImageProvider,
-                backCacheWidth: backCacheWidth,
-                onHoverChanged: onHoverChanged,
-                onTap: onTap,
-              ),
-      ),
-    );
-
-    final animation = dealAnimation;
-    if (animation == null) {
-      return RepaintBoundary(child: cellSize);
-    }
-
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: animation,
-        builder: (context, child) {
-          final progress = _cardDealProgress(
-            globalProgress: animation.value,
-            rowIndex: rowIndex,
-            colIndex: colIndex,
-            totalRows: totalRows,
-            columns: columns,
-          );
-          final eased = AnimationConfig.curve.transform(progress);
-          final offsetY = (1.0 - eased) * AnimationConfig.dealStartOffsetY;
-          final scale =
-              AnimationConfig.dealStartScale +
-              (1.0 - AnimationConfig.dealStartScale) * eased;
-
-          return Opacity(
-            opacity: eased,
-            child: Transform.translate(
-              offset: Offset(0, offsetY),
-              child: Transform.scale(scale: scale, child: child),
-            ),
-          );
-        },
-        child: cellSize,
+      child: SizedBox(
+        width: cardWidth,
+        height: cardHeight,
+        child: Visibility(
+          visible: !isHiddenDuringDeal,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: isPicked
+              ? const _PickedSilhouette()
+              : _InteractiveBackCard(
+                  tiltDeg: tiltDeg,
+                  isHovered: isHovered,
+                  isInputLocked: isInputLocked,
+                  backImageProvider: backImageProvider,
+                  backCacheWidth: backCacheWidth,
+                  onHoverChanged: onHoverChanged,
+                  onTap: onTap,
+                ),
+        ),
       ),
     );
-  }
-
-  static double _cardDealProgress({
-    required double globalProgress,
-    required int rowIndex,
-    required int colIndex,
-    required int totalRows,
-    required int columns,
-  }) {
-    final totalMs =
-        (totalRows - 1) * AnimationConfig.dealRowDelayMs +
-        (columns - 1) * AnimationConfig.dealStaggerMs +
-        AnimationConfig.dealCardDurationMs;
-    if (totalMs <= 0) return 1.0;
-
-    final startMs =
-        rowIndex * AnimationConfig.dealRowDelayMs +
-        colIndex * AnimationConfig.dealStaggerMs;
-    final startFrac = startMs / totalMs;
-    final spanFrac = AnimationConfig.dealCardDurationMs / totalMs;
-    if (spanFrac <= 0) return 1.0;
-    return ((globalProgress - startFrac) / spanFrac).clamp(0.0, 1.0);
   }
 }
 

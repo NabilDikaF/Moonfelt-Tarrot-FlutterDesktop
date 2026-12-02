@@ -58,6 +58,7 @@ abstract final class AppTheme {
   static const double gridCardSpacing = 20.0;
   static const double gridVerticalPadding = 16.0;
   static const double tableHeaderHeight = 60.0;
+  static const double slotBarEstimatedHeight = 108.0;
 
   static const Color textPrimary = Color(0xFFF3EFE6);
   static const Color textSecondary = Color(0xFFA7ADB5);
