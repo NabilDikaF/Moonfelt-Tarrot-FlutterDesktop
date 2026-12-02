@@ -38,6 +38,8 @@ class CardGrid extends StatefulWidget {
     this.scrollController,
     this.backImageProvider,
     this.isInputLocked = false,
+    this.isDealing = false,
+    this.onDealComplete,
     this.dealAnimation,
   });
 
@@ -48,16 +50,21 @@ class CardGrid extends StatefulWidget {
   final ScrollController? scrollController;
   final ImageProvider? backImageProvider;
   final bool isInputLocked;
+  final bool isDealing;
+  final VoidCallback? onDealComplete;
   final Animation<double>? dealAnimation;
 
   @override
   State<CardGrid> createState() => _CardGridState();
 }
 
-class _CardGridState extends State<CardGrid> {
+class _CardGridState extends State<CardGrid>
+    with SingleTickerProviderStateMixin {
   late ScrollController _scrollController;
   late bool _ownsController;
   late final ImageProvider _sharedBackProvider;
+  AnimationController? _dealController;
+  bool _reportedDealComplete = false;
   double? _targetScrollOffset;
   int? _hoveredPosition;
 
@@ -68,6 +75,32 @@ class _CardGridState extends State<CardGrid> {
     _scrollController = widget.scrollController ?? ScrollController();
     _sharedBackProvider =
         widget.backImageProvider ?? const AssetImage(AppConstants.cardBackAsset);
+    if (widget.isDealing && widget.dealAnimation == null) {
+      _startDealAnimation();
+    }
+  }
+
+  void _startDealAnimation() {
+    _reportedDealComplete = false;
+    _dealController ??= AnimationController(
+      vsync: this,
+      duration: AnimationConfig.dealTotalDuration(
+        totalRows: 8,
+        columns: AppConstants.gridMinColumns,
+      ),
+    )..addStatusListener(_handleDealStatus);
+    _dealController!
+      ..reset()
+      ..forward();
+  }
+
+  void _handleDealStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed &&
+        widget.isDealing &&
+        !_reportedDealComplete) {
+      _reportedDealComplete = true;
+      widget.onDealComplete?.call();
+    }
   }
 
   @override
@@ -81,13 +114,22 @@ class _CardGridState extends State<CardGrid> {
       _scrollController = widget.scrollController ?? ScrollController();
       _targetScrollOffset = null;
     }
-    if (widget.isInputLocked && _hoveredPosition != null) {
+    if (widget.isDealing &&
+        !oldWidget.isDealing &&
+        widget.dealAnimation == null) {
+      _startDealAnimation();
+    } else if (!widget.isDealing && oldWidget.isDealing) {
+      _dealController?.stop();
+    }
+    if ((widget.isInputLocked || widget.isDealing) && _hoveredPosition != null) {
       _hoveredPosition = null;
     }
   }
 
   @override
   void dispose() {
+    _dealController?.removeStatusListener(_handleDealStatus);
+    _dealController?.dispose();
     if (_ownsController) {
       _scrollController.dispose();
     }
@@ -131,6 +173,19 @@ class _CardGridState extends State<CardGrid> {
         final cardHeight = cardWidth / AppConstants.cardAspectRatio;
         final rowCount = (widget.deck.length / columns).ceil();
         final cacheWidth = (cardWidth * 2).round().clamp(120, 360);
+        final effectiveDealAnimation =
+            widget.dealAnimation ?? (widget.isDealing ? _dealController : null);
+        final effectiveInputLocked = widget.isInputLocked || widget.isDealing;
+
+        if (_dealController != null && widget.isDealing) {
+          final expectedDuration = AnimationConfig.dealTotalDuration(
+            totalRows: rowCount,
+            columns: columns,
+          );
+          if (_dealController!.duration != expectedDuration) {
+            _dealController!.duration = expectedDuration;
+          }
+        }
 
         return Listener(
           onPointerSignal: _handlePointerSignal,
@@ -175,14 +230,14 @@ class _CardGridState extends State<CardGrid> {
                             widget.deck[i].tablePosition,
                           ),
                           isHovered:
-                              !widget.isInputLocked &&
+                              !effectiveInputLocked &&
                               _hoveredPosition == widget.deck[i].tablePosition,
-                          isInputLocked: widget.isInputLocked,
+                          isInputLocked: effectiveInputLocked,
                           backImageProvider: _sharedBackProvider,
                           backCacheWidth: cacheWidth,
-                          dealAnimation: widget.dealAnimation,
+                          dealAnimation: effectiveDealAnimation,
                           onHoverChanged: (hovered) {
-                            if (widget.isInputLocked) return;
+                            if (effectiveInputLocked) return;
                             setState(() {
                               _hoveredPosition = hovered
                                   ? widget.deck[i].tablePosition
@@ -193,7 +248,7 @@ class _CardGridState extends State<CardGrid> {
                             });
                           },
                           onTap: (rect) {
-                            if (!widget.isInputLocked) {
+                            if (!effectiveInputLocked) {
                               widget.onCardTap(
                                 widget.deck[i].tablePosition,
                                 rect,
@@ -286,8 +341,10 @@ class _GridCardCell extends StatelessWidget {
             columns: columns,
           );
           final eased = AnimationConfig.curve.transform(progress);
-          final offsetY = (1.0 - eased) * -48.0;
-          final scale = 0.85 + 0.15 * eased;
+          final offsetY = (1.0 - eased) * AnimationConfig.dealStartOffsetY;
+          final scale =
+              AnimationConfig.dealStartScale +
+              (1.0 - AnimationConfig.dealStartScale) * eased;
 
           return Opacity(
             opacity: eased,

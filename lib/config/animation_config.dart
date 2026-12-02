@@ -11,6 +11,22 @@ abstract final class AnimationConfig {
   static const int dealStaggerMs = 12;
   static const int dealRowDelayMs = 45;
   static const int dealCardDurationMs = 320;
+  static const double dealStartOffsetY = -48.0;
+  static const double dealStartScale = 0.85;
+
+  /// Menghitung total durasi animasi sebar berdasarkan jumlah baris dan kolom.
+  static Duration dealTotalDuration({
+    required int totalRows,
+    required int columns,
+  }) {
+    final safeRows = totalRows > 0 ? totalRows : 1;
+    final safeCols = columns > 0 ? columns : 1;
+    final totalMs =
+        (safeRows - 1) * dealRowDelayMs +
+        (safeCols - 1) * dealStaggerMs +
+        dealCardDurationMs;
+    return Duration(milliseconds: totalMs);
+  }
 
   static const double hoverLiftPx = 10.0;
   static const double hoverScale = 1.05;
