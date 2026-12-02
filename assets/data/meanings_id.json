@@ -132,6 +132,90 @@
       "keywords": ["penyelesaian", "keutuhan", "pencapaian"],
       "upright": "Karangan daun laurel yang melingkari figur penari merayakan tuntasnya sebuah perjalanan panjang beserta seluruh pengalaman di dalamnya. Momen utuh ini pantas diapresiasi sebelum melangkah ke siklus berikutnya dengan bekal yang lebih matang.",
       "reversed": null
+    },
+    "cups_01": {
+      "name": "Ace of Cups",
+      "keywords": ["hati terbuka", "ketulusan", "awal rasa"],
+      "upright": "Ada kelapangan hati yang segar, seperti cawan emas yang meluapkan lima aliran air ke kolam teratai di bawahnya. Momen ini sering terasa sebagai awal ketulusan, rasa haru, atau keterbukaan emosional yang tidak perlu buru-buru ditahan.",
+      "reversed": null
+    },
+    "cups_02": {
+      "name": "Two of Cups",
+      "keywords": ["saling percaya", "kedekatan", "kesetaraan"],
+      "upright": "Rasa saling menghargai tumbuh ketika dua pihak berani hadir secara setara, sebagaimana dua figur yang saling menyodorkan cawan dalam suasana akrab untuk merawat kedekatan, kesepakatan batin, atau percakapan yang jujur.",
+      "reversed": null
+    },
+    "cups_03": {
+      "name": "Three of Cups",
+      "keywords": ["kebersamaan", "perayaan", "dukungan"],
+      "upright": "Kehangatan lingkaran pertemanan terasa nyata ketika tiga sosok mengangkat cawan bersama di tengah kebun yang berbuah. Berbagi kabar baik, tawa ringan, atau sekadar hadir untuk satu sama lain dapat mengisi ulang tenaga batin.",
+      "reversed": null
+    },
+    "cups_04": {
+      "name": "Four of Cups",
+      "keywords": ["kejenuhan", "renungan", "peluang terlewat"],
+      "upright": "Kejenuhan emosional kadang membuat pandangan terpaku hanya pada tiga cawan di tanah sambil bersedekap di bawah pohon. Di sisi lain, cawan keempat yang terulur dari awan bisa luput disadari bila hati masih menutup diri.",
+      "reversed": null
+    },
+    "cups_05": {
+      "name": "Five of Cups",
+      "keywords": ["kehilangan", "kekecewaan", "sisa harapan"],
+      "upright": "Sosok berjubah gelap menunduk memandangi tiga cawan yang tumpah, wajar saat rasa kehilangan atau kecewa sedang terasa berat. Namun tepat di belakang bahunya, dua cawan masih berdiri utuh menunggu dilihat ketika duka perlahan mereda.",
+      "reversed": null
+    },
+    "cups_06": {
+      "name": "Six of Cups",
+      "keywords": ["nostalgia", "kenangan", "ketulusan"],
+      "upright": "Kenangan lama mudah terbit kembali, mirip adegan cawan berisi bunga putih yang diberikan di halaman desa yang teduh. Mengingat masa lalu dapat menghangatkan hati, selama rasa rindu tidak menahan langkah dari kehidupan hari ini.",
+      "reversed": null
+    },
+    "cups_07": {
+      "name": "Seven of Cups",
+      "keywords": ["khayalan", "banyak pilihan", "ilusi"],
+      "upright": "Tujuh cawan yang melayang di awan menawarkan aneka bayangan memikat sekaligus membingungkan, dari permata hingga kastil di kejauhan. Ketika terlalu banyak keinginan berkumpul bersamaan, memilah mana yang sungguh nyata menjadi jauh lebih penting daripada larut dalam angan.",
+      "reversed": null
+    },
+    "cups_08": {
+      "name": "Eight of Cups",
+      "keywords": ["melangkah pergi", "pencarian makna", "melepaskan"],
+      "upright": "Meninggalkan delapan cawan yang masih tersusun rapi demi mendaki perbukitan di bawah sinar bulan bukanlah keputusan yang mudah. Langkah menjauh biasanya lahir dari kesadaran jujur bahwa sesuatu yang dahulu cukup kini tidak lagi memenuhi batin.",
+      "reversed": null
+    },
+    "cups_09": {
+      "name": "Nine of Cups",
+      "keywords": ["kepuasan", "rasa syukur", "kenyamanan"],
+      "upright": "Duduk santai di depan sembilan cawan yang berjajar rapi mencerminkan kepuasan hati atas hal-hal baik yang telah tercapai, sambil tetap menjaga rasa syukur agar kenyamanan tidak berubah menjadi sikap lengah.",
+      "reversed": null
+    },
+    "cups_10": {
+      "name": "Ten of Cups",
+      "keywords": ["keharmonisan", "rasa pulang", "kedamaian"],
+      "upright": "Kedamaian emosional dan rasa pulang tampak pada pelangi sepuluh cawan yang membentang di atas rumah tepi sungai. Kebahagiaan yang utuh sering tumbuh bukan dari kesempurnaan, melainkan dari penerimaan hangat terhadap orang-orang terdekat.",
+      "reversed": null
+    },
+    "cups_11": {
+      "name": "Page of Cups",
+      "keywords": ["kepekaan", "imajinasi", "rasa ingin tahu"],
+      "upright": "Temperamen penuh rasa ingin tahu dan keterbukaan pada kejutan kecil, seperti tertegun melihat ikan menyembul dari cawan. Sikap yang lembut, imajinatif, dan bersedia belajar soal perasaan tanpa perlu berpura-pura serba tahu.",
+      "reversed": null
+    },
+    "cups_12": {
+      "name": "Knight of Cups",
+      "keywords": ["idealisme", "ketulusan", "mengikuti hati"],
+      "upright": "Pendekatan yang digerakkan oleh idealisme, kehalusan budi, dan dorongan mengikuti panggilan hati dengan langkah tenang. Sikap ini membawa niat baik serta daya pesona, walau tetap perlu menjaga agar harapan tidak lepas dari kenyataan.",
+      "reversed": null
+    },
+    "cups_13": {
+      "name": "Queen of Cups",
+      "keywords": ["empati", "keteduhan", "kepekaan batin"],
+      "upright": "Sikap yang hangat, penuh empati, dan mampu mendengarkan perasaan secara mendalam tanpa tergesa menghakimi, sekaligus tetap menjaga batas batin agar kepekaan terhadap sekitar tidak menguras ketenangan diri.",
+      "reversed": null
+    },
+    "cups_14": {
+      "name": "King of Cups",
+      "keywords": ["kematangan emosi", "ketenangan", "kebijaksanaan"],
+      "upright": "Kematangan emosi yang tetap teduh meski ombak di sekitar sedang bergejolak. Temperamen ini memadukan empati dengan kendali diri, sehingga mampu hadir bijaksana dan suportif tanpa ikut tenggelam dalam drama sesaat.",
+      "reversed": null
     }
   }
 }
