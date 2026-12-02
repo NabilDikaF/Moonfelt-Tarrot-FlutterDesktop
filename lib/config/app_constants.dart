@@ -20,6 +20,7 @@ abstract final class AppConstants {
 
   static const String cardsJsonAsset = 'assets/data/cards.json';
   static const String cardBackAsset = 'assets/cards/back.webp';
+  static const String tableBackgroundAsset = 'assets/table/table.webp';
 
   static const Set<String> validSuits = {
     'major',

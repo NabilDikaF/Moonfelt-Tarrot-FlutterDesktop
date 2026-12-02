@@ -1,94 +1,275 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:material_ui/material_ui.dart';
 
-/// Token visual dan tema gelap terpusat untuk Arcana Table.
-/// Semua warna, tipografi, radius, dan jarak harus diambil dari kelas ini.
+/// Token visual "Midnight Velvet" terpusat untuk Arcana Table.
+/// Semua warna, tipografi, radius, bayangan, dan jarak harus diambil dari kelas ini.
 abstract final class AppTheme {
+  static const String displayFont = 'Cinzel';
+  static const String bodyFont = 'PlusJakartaSans';
+
+  // Satu konstanta dasar warna meja (alternatif yang tercatat: #2A0F1A).
+  static const Color tableBase = Color(0xFF0E1F1B);
+  static const Color tableCenter = Color(0xFF17312B);
+  static const Color tableEdge = Color(0xFF07110F);
+  static const Color spotlightWarm = Color(0x26E8C48E);
+  static const Color vignetteEdge = Color(0x8C000000); // hitam 55%
+
   static const Color cardBackBase = Color(0xFF14121F);
-  static const Color tableCenter = Color(0xFF1F1C2E);
-  static const Color tableEdge = Color(0xFF100E1A);
-  static const Color surface = Color(0xFF1B1829);
-  static const Color surfaceElevated = Color(0xFF252138);
   static const Color accent = Color(0xFFE8A860);
-  static const Color accentMuted = Color(0x66E8A860);
+  static const Color accentGlow = Color(0x4DE8A860);
+  static const Color accentMuted = Color(0x59E8A860);
+  static const Color accentSubtle = Color(0x29E8A860);
+
+  // Permukaan kaca: #15181F pada 70% opasitas + blur.
+  static const Color glassFill = Color(0xB315181F);
+  static const Color glassHighlight = Color(0x14FFFFFF);
+  static const double glassBlurSigma = 16.0;
+  static const Color slotRecessedFill = Color(0x73090C11);
+
+  static const Color surface = Color(0xFF15181F);
+  static const Color surfaceElevated = Color(0xFF1E232D);
+  static const Color secondaryButtonHover = Color(0x22F3EFE6);
+  static const Color toggleTrackOff = Color(0xFF232833);
+
   static const Color textPrimary = Color(0xFFF3EFE6);
-  static const Color textSecondary = Color(0xFFA7A1B5);
-  static const Color textDisabled = Color(0xFF635E73);
-  static const Color cardShadow = Color(0x88000000);
-  static const Color silhouetteFill = Color(0x3314121F);
-  static const Color silhouetteBorder = Color(0x44E8A860);
+  static const Color textSecondary = Color(0xFFA7ADB5);
+  static const Color textDisabled = Color(0xFF5D6470);
+
+  static const Color cardShadow = Color(0x99000000);
+  static const Color cardShadowAmbient = Color(0x55000000);
+  static const Color silhouetteFill = Color(0x4007110F);
+  static const Color silhouetteBorder = Color(0x33E8A860);
   static const Color error = Color(0xFFD96B6B);
 
-  static const double cardRadius = 10.0;
-  static const double buttonRadius = 10.0;
-  static const double panelRadius = 12.0;
+  static const double cardRadius = 8.0;
+  static const double buttonRadius = 12.0;
+  static const double panelRadius = 16.0;
 
   static const double spaceXs = 4.0;
   static const double spaceSm = 8.0;
   static const double spaceMd = 16.0;
   static const double spaceLg = 24.0;
   static const double spaceXl = 32.0;
+  static const double space2xl = 48.0;
+
+  // Sumber cahaya konsisten dari atas-tengah: bayangan jatuh ke bawah dan sedikit ke kanan.
+  static const List<BoxShadow> cardShadowResting = [
+    BoxShadow(
+      color: cardShadow,
+      blurRadius: 6,
+      offset: Offset(1, 3),
+    ),
+    BoxShadow(
+      color: cardShadowAmbient,
+      blurRadius: 14,
+      offset: Offset(2, 8),
+    ),
+  ];
+
+  static const List<BoxShadow> cardShadowElevated = [
+    BoxShadow(
+      color: cardShadow,
+      blurRadius: 12,
+      offset: Offset(2, 8),
+    ),
+    BoxShadow(
+      color: cardShadowAmbient,
+      blurRadius: 28,
+      offset: Offset(4, 18),
+    ),
+  ];
+
+  static const List<BoxShadow> cardShadowHigh = [
+    BoxShadow(
+      color: cardShadow,
+      blurRadius: 18,
+      offset: Offset(4, 14),
+    ),
+    BoxShadow(
+      color: cardShadowAmbient,
+      blurRadius: 42,
+      offset: Offset(6, 28),
+    ),
+  ];
+
+  /// Menginterpolasi dua lapis bayangan kartu berdasarkan ketinggian `0.0..1.0`.
+  static List<BoxShadow> cardShadowsForElevation(double elevation) {
+    final t = elevation.clamp(0.0, 1.0);
+    if (t <= 0.5) {
+      return _lerpShadowList(cardShadowResting, cardShadowElevated, t * 2.0);
+    }
+    return _lerpShadowList(
+      cardShadowElevated,
+      cardShadowHigh,
+      (t - 0.5) * 2.0,
+    );
+  }
+
+  static List<BoxShadow> _lerpShadowList(
+    List<BoxShadow> a,
+    List<BoxShadow> b,
+    double t,
+  ) {
+    return [
+      for (var i = 0; i < a.length; i++)
+        BoxShadow(
+          color: Color.lerp(a[i].color, b[i].color, t)!,
+          blurRadius: lerpDouble(a[i].blurRadius, b[i].blurRadius, t)!,
+          offset: Offset.lerp(a[i].offset, b[i].offset, t)!,
+        ),
+    ];
+  }
+
+  static const List<BoxShadow> panelShadows = [
+    BoxShadow(
+      color: Color(0x80000000),
+      blurRadius: 12,
+      offset: Offset(0, 6),
+    ),
+    BoxShadow(
+      color: Color(0x55000000),
+      blurRadius: 32,
+      offset: Offset(0, 16),
+    ),
+  ];
+
+  static const List<BoxShadow> primaryButtonShadows = [
+    BoxShadow(
+      color: Color(0x77000000),
+      blurRadius: 10,
+      offset: Offset(0, 6),
+    ),
+    BoxShadow(
+      color: accentGlow,
+      blurRadius: 24,
+      spreadRadius: -2,
+      offset: Offset(0, 4),
+    ),
+  ];
+
+  static const List<BoxShadow> slotOccupiedShadows = [
+    BoxShadow(
+      color: accentGlow,
+      blurRadius: 14,
+      spreadRadius: -1,
+    ),
+  ];
+
+  static const TextStyle displayStyle = TextStyle(
+    fontFamily: displayFont,
+    fontSize: 56,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 3.5,
+    height: 1.1,
+    color: textPrimary,
+  );
 
   static const TextStyle titleStyle = TextStyle(
-    fontSize: 36,
+    fontFamily: displayFont,
+    fontSize: 28,
     fontWeight: FontWeight.w600,
-    letterSpacing: 4.0,
+    letterSpacing: 2.2,
     color: textPrimary,
   );
 
   static const TextStyle headingStyle = TextStyle(
-    fontSize: 22,
+    fontFamily: displayFont,
+    fontSize: 28,
     fontWeight: FontWeight.w600,
-    letterSpacing: 1.2,
+    letterSpacing: 2.0,
+    color: textPrimary,
+  );
+
+  static const TextStyle labelStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.68, // ~0.12em
     color: textPrimary,
   );
 
   static const TextStyle bodyStyle = TextStyle(
-    fontSize: 15,
+    fontFamily: bodyFont,
+    fontSize: 16,
     fontWeight: FontWeight.w400,
+    height: 1.45,
     color: textPrimary,
   );
 
   static const TextStyle captionStyle = TextStyle(
-    fontSize: 13,
+    fontFamily: bodyFont,
+    fontSize: 12,
     fontWeight: FontWeight.w400,
+    height: 1.4,
     color: textSecondary,
   );
 
   static const TextStyle cardCaptionStyle = TextStyle(
+    fontFamily: displayFont,
     fontSize: 12,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 1.4,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.6,
     color: textPrimary,
   );
 
-  static const TextStyle counterStyle = TextStyle(
-    fontSize: 15,
+  static const TextStyle primaryButtonTextStyle = TextStyle(
+    fontFamily: displayFont,
+    fontSize: 16,
     fontWeight: FontWeight.w600,
-    letterSpacing: 1.0,
-    color: accent,
+    letterSpacing: 2.0,
+    color: cardBackBase,
   );
 
-  static const TextStyle buttonTextStyle = TextStyle(
-    fontSize: 15,
+  static const TextStyle secondaryButtonTextStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 16,
     fontWeight: FontWeight.w500,
     letterSpacing: 1.2,
     color: textPrimary,
   );
 
-  // Gradasi meja sedikit lebih terang dari punggung kartu (#14121F)
-  // supaya tumpukan dan tepi kartu tetap terbaca jelas.
+  static const TextStyle counterStyle = TextStyle(
+    fontFamily: displayFont,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.4,
+    color: accent,
+  );
+
+  static const TextStyle buttonTextStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 1.2,
+    color: textPrimary,
+  );
+
+  // Fallback jika `assets/table/table.webp` hilang: felt zamrud gelap + sorotan atas-tengah.
   static const BoxDecoration tableBackgroundDecoration = BoxDecoration(
+    color: tableBase,
     gradient: RadialGradient(
-      center: Alignment.center,
-      radius: 1.1,
-      colors: [tableCenter, tableEdge],
+      center: Alignment(0.0, -0.35),
+      radius: 1.15,
+      colors: [tableCenter, tableBase, tableEdge],
+      stops: [0.0, 0.55, 1.0],
+    ),
+  );
+
+  // Vignette hitam 55% di tepi untuk menjaga fokus ke area kartu.
+  static const BoxDecoration vignetteDecoration = BoxDecoration(
+    gradient: RadialGradient(
+      center: Alignment(0.0, -0.15),
+      radius: 1.05,
+      colors: [Color(0x00000000), Color(0x33000000), vignetteEdge],
+      stops: [0.42, 0.78, 1.0],
     ),
   );
 
   static ThemeData get darkTheme {
     final base = ThemeData.dark(useMaterial3: true);
     return base.copyWith(
-      scaffoldBackgroundColor: tableEdge,
+      scaffoldBackgroundColor: tableBase,
       colorScheme: const ColorScheme.dark(
         primary: accent,
         onPrimary: cardBackBase,
@@ -99,12 +280,16 @@ abstract final class AppTheme {
         error: error,
         onError: textPrimary,
       ),
-      textTheme: base.textTheme.copyWith(
-        headlineMedium: headingStyle,
-        bodyMedium: bodyStyle,
-        bodySmall: captionStyle,
-      ),
-      dividerColor: accentMuted,
+      textTheme: base.textTheme
+          .apply(fontFamily: bodyFont)
+          .copyWith(
+            displayLarge: displayStyle,
+            headlineMedium: headingStyle,
+            titleMedium: labelStyle,
+            bodyMedium: bodyStyle,
+            bodySmall: captionStyle,
+          ),
+      dividerColor: glassHighlight,
     );
   }
 }
