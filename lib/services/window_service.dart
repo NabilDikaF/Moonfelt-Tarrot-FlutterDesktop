@@ -160,6 +160,19 @@ class WindowService {
     }
   }
 
+  Future<bool> toggleFullScreen() async {
+    try {
+      final window = _window ?? WindowManager.instance.getCurrent();
+      if (window == null) return false;
+      final next = !window.isFullScreen;
+      window.isFullScreen = next;
+      return next;
+    } catch (error) {
+      debugPrint('WindowService toggleFullScreen warning: $error');
+      return false;
+    }
+  }
+
   Future<void> close() async {
     try {
       final window = _window ?? WindowManager.instance.getCurrent();

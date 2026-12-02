@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,11 +20,22 @@ class ArcanaTableApp extends ConsumerWidget {
       title: AppConstants.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
-      home: switch (screen) {
-        AppScreen.menu => const MainMenuScreen(),
-        AppScreen.settings => const SettingsScreen(),
-        AppScreen.table => const TableScreen(),
-      },
+      home: FocusScope(
+        autofocus: true,
+        onKeyEvent: (_, event) {
+          if (event is KeyDownEvent &&
+              event.logicalKey == LogicalKeyboardKey.f11) {
+            ref.read(windowServiceProvider).toggleFullScreen();
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: switch (screen) {
+          AppScreen.menu => const MainMenuScreen(),
+          AppScreen.settings => const SettingsScreen(),
+          AppScreen.table => const TableScreen(),
+        },
+      ),
     );
   }
 }

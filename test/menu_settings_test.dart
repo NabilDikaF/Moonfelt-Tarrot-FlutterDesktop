@@ -5,20 +5,34 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:arcana_table/app.dart';
+import 'package:arcana_table/config/animation_config.dart';
 import 'package:arcana_table/logic/card_repository.dart';
 import 'package:arcana_table/providers/app_providers.dart';
 import 'package:arcana_table/services/settings_service.dart';
+import 'package:arcana_table/services/window_service.dart';
 import 'package:arcana_table/widgets/app_toggle.dart';
+
+class _FakeWindowService extends WindowService {
+  int toggleCount = 0;
+
+  @override
+  Future<bool> toggleFullScreen() async {
+    toggleCount++;
+    return toggleCount.isOdd;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Widget createTestApp() {
+  Widget createTestApp({WindowService? windowService}) {
     return ProviderScope(
       overrides: [
         deckLoadProvider.overrideWith(
           (_) async => CardLoadResult(cards: CardRepository.buildFallbackDeck()),
         ),
+        if (windowService != null)
+          windowServiceProvider.overrideWithValue(windowService),
       ],
       child: const ArcanaTableApp(),
     );
@@ -91,6 +105,12 @@ void main() {
         'Jumlah Kartu Dipilih',
         'Tampilkan Nama Kartu',
         'Tekan Esc untuk kembali ke menu utama.',
+        'KEYBINDS',
+        'Space',
+        'R',
+        'Esc',
+        'F11',
+        'Layar penuh (fullscreen)',
       ];
       for (final label in expectedTexts) {
         final finder = find.text(label);
@@ -109,6 +129,38 @@ void main() {
         prevRight = rect.right;
       }
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('F11 triggers toggleFullScreen on menu, setting, and table', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final fakeWindow = _FakeWindowService();
+      await tester.pumpWidget(createTestApp(windowService: fakeWindow));
+      await tester.pump(const Duration(milliseconds: 200));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+      await tester.pump();
+      expect(fakeWindow.toggleCount, 1);
+
+      await tester.tap(find.text('Setting'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+      await tester.pump();
+      expect(fakeWindow.toggleCount, 2);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump(const Duration(milliseconds: 200));
+
+      await tester.tap(find.text('Play'));
+      await tester.pump();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+      await tester.pump();
+      expect(fakeWindow.toggleCount, 3);
+
+      await tester.pump(AnimationConfig.shuffleDuration);
+      await tester.pumpAndSettle();
     });
   });
 }

@@ -62,6 +62,8 @@ abstract final class AppTheme {
   static const double slotBarEstimatedHeight = 108.0;
   static const Color pickingHintColor = Color(0xE0F3EFE6);
   static const Color maskOpaque = Color(0xFFFFFFFF);
+  static const Color keycapFill = Color(0x9912161E);
+  static const Color keycapBorder = Color(0x38E8A860);
 
   static const Color textPrimary = Color(0xFFF3EFE6);
   static const Color textSecondary = Color(0xFFA7ADB5);
@@ -281,6 +283,14 @@ abstract final class AppTheme {
     fontSize: 14,
     fontWeight: FontWeight.w600,
     color: slotNumberColor,
+  );
+
+  static const TextStyle keycapStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.6,
+    color: accent,
   );
 
   static const TextStyle buttonTextStyle = TextStyle(
