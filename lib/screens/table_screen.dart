@@ -11,6 +11,7 @@ import '../config/app_theme.dart';
 import '../logic/reading_controller.dart';
 import '../providers/app_providers.dart';
 import '../widgets/card_grid.dart';
+import '../widgets/circular_reshuffle_button.dart';
 import '../widgets/focused_cards_view.dart';
 import '../widgets/shuffle_animation.dart';
 import '../widgets/slot_bar.dart';
@@ -197,6 +198,82 @@ class _TableScreenState extends ConsumerState<TableScreen>
     }
   }
 
+  void _handleReshuffle() {
+    final state = ref.read(readingProvider);
+    final deckLoad = ref.read(deckLoadProvider).asData?.value;
+    if (!state.canReshuffle || deckLoad == null) {
+      return;
+    }
+    _cancelAllFlights();
+    _flipCompletedSlots.clear();
+    ref.read(readingProvider.notifier).reshuffle(deckLoad.cards);
+    if (!_focusNode.hasFocus) {
+      _focusNode.requestFocus();
+    }
+  }
+
+  void _scrollGridBy(double delta) {
+    if (!_gridScrollController.hasClients) return;
+    final position = _gridScrollController.position;
+    final next = (position.pixels + delta).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    _gridScrollController.animateTo(
+      next,
+      duration: AnimationConfig.scrollSmoothDuration,
+      curve: AnimationConfig.curve,
+    );
+  }
+
+  KeyEventResult _handleKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final readingState = ref.read(readingProvider);
+
+    if (key == LogicalKeyboardKey.escape) {
+      ref.read(readingProvider.notifier).reset();
+      ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.keyR) {
+      _handleReshuffle();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.space &&
+        readingState.phase == ReadingPhase.revealing) {
+      ref.read(readingProvider.notifier).revealNext();
+      return KeyEventResult.handled;
+    }
+    if (readingState.phase == ReadingPhase.picking) {
+      if (key == LogicalKeyboardKey.arrowDown) {
+        _scrollGridBy(AnimationConfig.scrollKeyStepPx);
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.arrowUp) {
+        _scrollGridBy(-AnimationConfig.scrollKeyStepPx);
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.pageDown) {
+        final pageStep = _gridScrollController.hasClients
+            ? _gridScrollController.position.viewportDimension * 0.85
+            : AnimationConfig.scrollKeyStepPx * 3;
+        _scrollGridBy(pageStep);
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.pageUp) {
+        final pageStep = _gridScrollController.hasClients
+            ? _gridScrollController.position.viewportDimension * 0.85
+            : AnimationConfig.scrollKeyStepPx * 3;
+        _scrollGridBy(-pageStep);
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
   @override
   Widget build(BuildContext context) {
     final deckLoad = ref.watch(deckLoadProvider);
@@ -225,21 +302,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     return Focus(
       focusNode: _focusNode,
       autofocus: true,
-      onKeyEvent: (_, event) {
-        if (event is! KeyDownEvent) {
-          return KeyEventResult.ignored;
-        }
-        if (event.logicalKey == LogicalKeyboardKey.escape) {
-          ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
-          return KeyEventResult.handled;
-        }
-        if (event.logicalKey == LogicalKeyboardKey.space &&
-            readingState.phase == ReadingPhase.revealing) {
-          ref.read(readingProvider.notifier).revealNext();
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
+      onKeyEvent: (_, event) => _handleKeyEvent(event),
       child: Scaffold(
         body: DecoratedBox(
           decoration: AppTheme.tableBackgroundDecoration,
@@ -353,6 +416,14 @@ class _TableScreenState extends ConsumerState<TableScreen>
                         entry: flight,
                         backImageProvider: _sharedBackProvider,
                       ),
+                    Positioned(
+                      top: AppTheme.spaceMd,
+                      right: AppTheme.spaceMd,
+                      child: CircularReshuffleButton(
+                        enabled: readingState.canReshuffle,
+                        onPressed: _handleReshuffle,
+                      ),
+                    ),
                   ],
                 );
               },
@@ -395,27 +466,25 @@ class _FlyingCardOverlay extends StatelessWidget {
       curve: AnimationConfig.curve,
     );
 
-    return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: curved,
-        builder: (context, child) {
-          final t = curved.value;
-          final rect = Rect.lerp(entry.startRect, entry.endRect, t)!;
-          final arcY = -math.sin(t * math.pi) * AnimationConfig.flightArcHeightPx;
+    return AnimatedBuilder(
+      animation: curved,
+      builder: (context, child) {
+        final t = curved.value;
+        final rect = Rect.lerp(entry.startRect, entry.endRect, t)!;
+        final arcY = -math.sin(t * math.pi) * AnimationConfig.flightArcHeightPx;
 
-          return Positioned(
-            left: rect.left,
-            top: rect.top + arcY,
-            width: rect.width,
-            height: rect.height,
-            child: child!,
-          );
-        },
-        child: TarotCardView(
-          isFaceUp: false,
-          backImageProvider: backImageProvider,
-          backCacheWidth: 160,
-        ),
+        return Positioned(
+          left: rect.left,
+          top: rect.top + arcY,
+          width: rect.width,
+          height: rect.height,
+          child: IgnorePointer(child: child!),
+        );
+      },
+      child: TarotCardView(
+        isFaceUp: false,
+        backImageProvider: backImageProvider,
+        backCacheWidth: 160,
       ),
     );
   }
