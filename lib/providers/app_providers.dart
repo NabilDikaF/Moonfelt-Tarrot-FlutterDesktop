@@ -54,6 +54,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
     state = state.copyWith(showCardName: value);
     await ref.read(settingsServiceProvider).save(state);
   }
+
+  Future<void> setCleanMode(bool value) async {
+    state = state.copyWith(cleanMode: value);
+    await ref.read(settingsServiceProvider).save(state);
+  }
+
+  Future<void> setCleanModeDelaySec(int seconds) async {
+    state = state.copyWith(cleanModeDelaySec: seconds);
+    await ref.read(settingsServiceProvider).save(state);
+  }
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(

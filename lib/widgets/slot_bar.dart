@@ -19,6 +19,7 @@ class SlotBar extends StatelessWidget {
     required this.isInputLocked,
     required this.onPickRandom,
     this.backImageProvider,
+    this.hideChrome = false,
   });
 
   final int targetCount;
@@ -28,11 +29,12 @@ class SlotBar extends StatelessWidget {
   final bool isInputLocked;
   final VoidCallback onPickRandom;
   final ImageProvider? backImageProvider;
+  final bool hideChrome;
 
   @override
   Widget build(BuildContext context) {
     final isFull = pickedCount >= targetCount;
-    final canPickRandom = !isFull && !isInputLocked;
+    final canPickRandom = !isFull && !isInputLocked && !hideChrome;
 
     return Container(
       decoration: const BoxDecoration(
@@ -58,9 +60,15 @@ class SlotBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text(
-              '$pickedCount / $targetCount',
-              style: AppTheme.counterStyle,
+            AnimatedOpacity(
+              key: const Key('slotbar_counter_opacity'),
+              opacity: hideChrome ? 0.0 : 1.0,
+              duration: AnimationConfig.captionFadeDuration,
+              curve: AnimationConfig.curve,
+              child: Text(
+                '$pickedCount / $targetCount',
+                style: AppTheme.counterStyle,
+              ),
             ),
             const SizedBox(width: AppTheme.spaceLg),
             Expanded(
@@ -87,10 +95,19 @@ class SlotBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppTheme.spaceLg),
-            AppButton(
-              label: 'Pilih Acak',
-              variant: AppButtonVariant.subtle,
-              onPressed: canPickRandom ? onPickRandom : null,
+            IgnorePointer(
+              ignoring: hideChrome,
+              child: AnimatedOpacity(
+                key: const Key('slotbar_random_opacity'),
+                opacity: hideChrome ? 0.0 : 1.0,
+                duration: AnimationConfig.captionFadeDuration,
+                curve: AnimationConfig.curve,
+                child: AppButton(
+                  label: 'Pilih Acak',
+                  variant: AppButtonVariant.subtle,
+                  onPressed: canPickRandom ? onPickRandom : null,
+                ),
+              ),
             ),
           ],
         ),

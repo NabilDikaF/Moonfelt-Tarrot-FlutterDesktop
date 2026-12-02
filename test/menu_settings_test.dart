@@ -62,13 +62,17 @@ void main() {
       expect(find.text('Teks arti tersedia mulai v0.2'), findsOneWidget);
 
       final toggles = find.byType(AppToggle);
-      expect(toggles, findsNWidgets(2));
-      // Nyalakan toggle showMeaning (AppToggle pertama).
+      expect(toggles, findsNWidgets(3));
+      // Nyalakan toggle showMeaning (AppToggle pertama) dan Mode Bersih (ketiga).
       await tester.tap(toggles.first);
       await tester.pumpAndSettle();
+      await tester.tap(toggles.at(2));
+      await tester.pumpAndSettle();
 
-      // Pilih jumlah kartu = 3.
+      // Pilih jumlah kartu = 3 dan naikkan jeda mode bersih 5 -> 6.
       await tester.tap(find.text('3'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
 
       final service = SettingsService();
@@ -76,6 +80,8 @@ void main() {
       expect(saved.showMeaning, isTrue);
       expect(saved.cardCount, 3);
       expect(saved.showCardName, isTrue);
+      expect(saved.cleanMode, isTrue);
+      expect(saved.cleanModeDelaySec, 6);
 
       // Esc kembali ke menu utama.
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -104,6 +110,9 @@ void main() {
         'Teks arti tersedia mulai v0.2',
         'Jumlah Kartu Dipilih',
         'Tampilkan Nama Kartu',
+        'Mode Bersih',
+        'Jeda Mode Bersih',
+        '5 dtk',
         'Tekan Esc untuk kembali ke menu utama.',
         'KEYBINDS',
         'Space',
