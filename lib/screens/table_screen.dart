@@ -226,9 +226,16 @@ class _TableScreenState extends ConsumerState<TableScreen>
       focusNode: _focusNode,
       autofocus: true,
       onKeyEvent: (_, event) {
-        if (event is KeyDownEvent &&
-            event.logicalKey == LogicalKeyboardKey.escape) {
+        if (event is! KeyDownEvent) {
+          return KeyEventResult.ignored;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.escape) {
           ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
+          return KeyEventResult.handled;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.space &&
+            readingState.phase == ReadingPhase.revealing) {
+          ref.read(readingProvider.notifier).revealNext();
           return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;
@@ -326,6 +333,19 @@ class _TableScreenState extends ConsumerState<TableScreen>
                         backImageProvider: _sharedBackProvider,
                         onFocusComplete: () {
                           ref.read(readingProvider.notifier).onFocusComplete();
+                          if (mounted && !_focusNode.hasFocus) {
+                            _focusNode.requestFocus();
+                          }
+                        },
+                        onCardTap: (slotIndex) {
+                          ref.read(readingProvider.notifier).revealAt(slotIndex);
+                        },
+                        onCardFlipComplete: (slotIndex) {
+                          if (mounted) {
+                            setState(() {
+                              _flipCompletedSlots.add(slotIndex);
+                            });
+                          }
                         },
                       ),
                     for (final flight in _flights)
