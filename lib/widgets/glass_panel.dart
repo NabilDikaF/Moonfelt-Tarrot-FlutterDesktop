@@ -11,11 +11,13 @@ class GlassPanel extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(AppTheme.spaceLg),
     this.borderRadius = AppTheme.panelRadius,
+    this.fillColor,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double borderRadius;
+  final Color? fillColor;
 
   @override
   Widget build(BuildContext context) {
@@ -33,20 +35,27 @@ class GlassPanel extends StatelessWidget {
             sigmaX: AppTheme.glassBlurSigma,
             sigmaY: AppTheme.glassBlurSigma,
           ),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              color: AppTheme.glassFill,
-              // Pantulan halus dari lampu atas-tengah agar permukaan kaca terasa berdimensi.
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [AppTheme.glassHighlight, AppTheme.transparent],
-                stops: [0.0, 0.35],
+          child: Stack(
+            children: [
+              Container(
+                padding: padding,
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  color: fillColor ?? AppTheme.glassFill,
+                ),
+                child: child,
               ),
-            ),
-            child: child,
+              // Garis highlight tipis 1 px di tepi atas untuk kesan ketebalan kaca.
+              const Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 1,
+                child: IgnorePointer(
+                  child: ColoredBox(color: AppTheme.glassTopHighlight),
+                ),
+              ),
+            ],
           ),
         ),
       ),

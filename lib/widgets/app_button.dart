@@ -120,9 +120,9 @@ class _AppButtonState extends State<AppButton> {
                 AnimatedContainer(
                   duration: AnimationConfig.hoverDuration,
                   curve: AnimationConfig.curve,
-                  width: 3,
-                  height: hovered ? 16 : 0,
-                  margin: EdgeInsets.only(right: hovered ? AppTheme.spaceSm : 0),
+                  width: 4,
+                  height: hovered ? 18 : 0,
+                  margin: EdgeInsets.only(right: hovered ? AppTheme.spaceSm + 2 : 0),
                   decoration: BoxDecoration(
                     color: AppTheme.accent,
                     borderRadius: BorderRadius.circular(2),

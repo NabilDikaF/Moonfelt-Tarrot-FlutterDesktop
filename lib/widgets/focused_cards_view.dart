@@ -98,8 +98,8 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const outerPadding = AppTheme.spaceXl;
-        const spacing = AppTheme.spaceMd;
+        const outerPadding = AppTheme.spaceLg;
+        final spacing = count >= 6 ? AppTheme.spaceSm + 2 : AppTheme.spaceMd;
         const captionHeight = 48.0;
 
         final availW = math.max(240.0, constraints.maxWidth - outerPadding * 2);
@@ -111,9 +111,9 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
         final maxCardWidthByRow =
             (availW - spacing * (count - 1)) / count;
         final maxCardWidthByHeight =
-            availH * 0.68 * AppConstants.cardAspectRatio;
+            availH * 0.78 * AppConstants.cardAspectRatio;
         final cardWidth = math.min(
-          200.0,
+          AppTheme.focusMaxCardWidth,
           math.min(maxCardWidthByRow, maxCardWidthByHeight),
         );
         final frontCacheWidth = (cardWidth * 2).round().clamp(200, 480);
@@ -143,7 +143,7 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (var i = 0; i < count; i++) ...[
-                    if (i > 0) const SizedBox(width: spacing),
+                    if (i > 0) SizedBox(width: spacing),
                     _FocusedCardSlot(
                       drawnCard: widget.pickedCards[i],
                       cardWidth: cardWidth,

@@ -61,7 +61,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           showCornerOrnaments: true,
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(AppTheme.spaceXl),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.tableCornerClearance,
+                vertical: AppTheme.spaceLg,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -77,14 +80,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       const Text('SETTING', style: AppTheme.headingStyle),
                     ],
                   ),
-                  const SizedBox(height: AppTheme.spaceLg),
+                  const SizedBox(height: AppTheme.spaceMd),
                   Expanded(
                     child: Center(
-                      child: SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 620),
-                          child: GlassPanel(
-                            padding: const EdgeInsets.all(AppTheme.spaceXl),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 620),
+                        child: GlassPanel(
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          child: SingleChildScrollView(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,7 +108,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   'Berlaku pada pembacaan berikutnya',
                                   style: AppTheme.captionStyle,
                                 ),
-                                const SizedBox(height: AppTheme.spaceMd),
+                                const SizedBox(height: AppTheme.spaceSm + 2),
                                 AppChoiceChips<int>(
                                   options: countOptions,
                                   selected: settings.cardCount,
@@ -120,7 +123,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   value: settings.showCardName,
                                   onChanged: notifier.setShowCardName,
                                 ),
-                                const SizedBox(height: AppTheme.spaceXl),
+                                const SizedBox(height: AppTheme.spaceLg),
                                 const Text(
                                   'Tekan Esc untuk kembali ke menu utama.',
                                   style: AppTheme.captionStyle,
@@ -182,7 +185,7 @@ class _SubtleSeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceLg),
+      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceMd),
       height: 1,
       color: AppTheme.glassHighlight,
     );

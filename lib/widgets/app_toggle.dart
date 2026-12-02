@@ -43,6 +43,12 @@ class _AppToggleState extends State<AppToggle> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
               color: active ? AppTheme.accent : AppTheme.toggleTrackOff,
+              border: active
+                  ? null
+                  : Border.all(
+                      color: AppTheme.toggleBorderOff,
+                      width: 1.2,
+                    ),
               boxShadow: active
                   ? AppTheme.slotOccupiedShadows
                   : (_hovered

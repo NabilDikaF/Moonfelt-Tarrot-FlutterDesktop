@@ -69,5 +69,46 @@ void main() {
 
       expect(find.text('Play'), findsOneWidget);
     });
+
+    testWidgets('fits all settings and renders horizontal chips at 1280x720', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(createTestApp());
+      await tester.pump(const Duration(milliseconds: 200));
+
+      await tester.tap(find.text('Setting'));
+      await tester.pumpAndSettle();
+
+      const expectedTexts = [
+        'Tampilkan Arti Kartu',
+        'Teks arti tersedia mulai v0.2',
+        'Jumlah Kartu Dipilih',
+        'Tampilkan Nama Kartu',
+        'Tekan Esc untuk kembali ke menu utama.',
+      ];
+      for (final label in expectedTexts) {
+        final finder = find.text(label);
+        expect(finder, findsOneWidget);
+        final rect = tester.getRect(finder);
+        expect(rect.top, greaterThanOrEqualTo(0.0));
+        expect(rect.bottom, lessThanOrEqualTo(720.0));
+      }
+
+      final firstDy = tester.getRect(find.text('1')).center.dy;
+      var prevRight = double.negativeInfinity;
+      for (var n = 1; n <= 7; n++) {
+        final rect = tester.getRect(find.text('$n'));
+        expect((rect.center.dy - firstDy).abs(), lessThanOrEqualTo(1.0));
+        expect(rect.left, greaterThan(prevRight));
+        prevRight = rect.right;
+      }
+      expect(tester.takeException(), isNull);
+    });
   });
 }

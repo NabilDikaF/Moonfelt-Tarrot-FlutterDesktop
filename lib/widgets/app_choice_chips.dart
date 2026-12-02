@@ -58,7 +58,7 @@ class _ChoiceChipItemState extends State<_ChoiceChipItem> {
     final selected = widget.isSelected;
     final bgColor = selected
         ? AppTheme.accent
-        : (_hovered ? AppTheme.surfaceElevated : AppTheme.slotRecessedFill);
+        : (_hovered ? AppTheme.surfaceElevated : AppTheme.choiceChipFill);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -69,15 +69,15 @@ class _ChoiceChipItemState extends State<_ChoiceChipItem> {
         child: AnimatedContainer(
           duration: AnimationConfig.hoverDuration,
           curve: AnimationConfig.curve,
-          constraints: const BoxConstraints(minWidth: 46, minHeight: 42),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.spaceMd - 2,
-            vertical: AppTheme.spaceSm,
-          ),
+          width: AppTheme.choiceChipWidth,
+          height: AppTheme.choiceChipHeight,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+            border: selected
+                ? null
+                : Border.all(color: AppTheme.choiceChipBorder),
             boxShadow: selected ? AppTheme.slotOccupiedShadows : const [],
           ),
           child: Text(
