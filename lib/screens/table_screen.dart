@@ -11,6 +11,7 @@ import '../config/app_theme.dart';
 import '../logic/reading_controller.dart';
 import '../providers/app_providers.dart';
 import '../widgets/card_grid.dart';
+import '../widgets/focused_cards_view.dart';
 import '../widgets/shuffle_animation.dart';
 import '../widgets/slot_bar.dart';
 import '../widgets/tarot_card_view.dart';
@@ -37,6 +38,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
   );
 
   final List<_FlyingCardEntry> _flights = [];
+  final Set<int> _flipCompletedSlots = {};
   bool _startedInitialReading = false;
   int _lastGeneration = -1;
 
@@ -199,10 +201,12 @@ class _TableScreenState extends ConsumerState<TableScreen>
   Widget build(BuildContext context) {
     final deckLoad = ref.watch(deckLoadProvider);
     final readingState = ref.watch(readingProvider);
+    final settings = ref.watch(settingsProvider);
 
     if (readingState.readingGeneration != _lastGeneration) {
       _lastGeneration = readingState.readingGeneration;
       _cancelAllFlights();
+      _flipCompletedSlots.clear();
     }
 
     deckLoad.whenData((result) {
@@ -250,6 +254,10 @@ class _TableScreenState extends ConsumerState<TableScreen>
                   );
                 }
 
+                final isFocusOrReveal =
+                    readingState.phase == ReadingPhase.focusing ||
+                    readingState.phase == ReadingPhase.revealing;
+
                 return Stack(
                   key: _stackKey,
                   children: [
@@ -262,39 +270,63 @@ class _TableScreenState extends ConsumerState<TableScreen>
                         },
                       )
                     else
-                      Column(
-                        children: [
-                          Expanded(
-                            child: CardGrid(
-                              key: ValueKey(
-                                'grid_${readingState.readingGeneration}',
+                      IgnorePointer(
+                        ignoring: isFocusOrReveal,
+                        child: AnimatedOpacity(
+                          opacity: isFocusOrReveal ? 0.0 : 1.0,
+                          duration: AnimationConfig.focusDuration,
+                          curve: AnimationConfig.curve,
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: CardGrid(
+                                  key: ValueKey(
+                                    'grid_${readingState.readingGeneration}',
+                                  ),
+                                  deck: readingState.deck,
+                                  tableTilts: readingState.tableTilts,
+                                  pickedPositions: readingState.pickedPositions,
+                                  scrollController: _gridScrollController,
+                                  backImageProvider: _sharedBackProvider,
+                                  isInputLocked: readingState.isInputLocked,
+                                  isDealing:
+                                      readingState.phase == ReadingPhase.dealing,
+                                  onDealComplete: () {
+                                    ref
+                                        .read(readingProvider.notifier)
+                                        .onDealComplete();
+                                  },
+                                  onCardTap: _handleCardTap,
+                                ),
                               ),
-                              deck: readingState.deck,
-                              tableTilts: readingState.tableTilts,
-                              pickedPositions: readingState.pickedPositions,
-                              scrollController: _gridScrollController,
-                              backImageProvider: _sharedBackProvider,
-                              isInputLocked: readingState.isInputLocked,
-                              isDealing:
-                                  readingState.phase == ReadingPhase.dealing,
-                              onDealComplete: () {
-                                ref
-                                    .read(readingProvider.notifier)
-                                    .onDealComplete();
-                              },
-                              onCardTap: _handleCardTap,
-                            ),
+                              SlotBar(
+                                targetCount: readingState.targetCount,
+                                pickedCount: readingState.pickedCards.length,
+                                slotKeys: _slotKeys,
+                                incomingSlotIndices: incomingSlots,
+                                isInputLocked: readingState.isInputLocked,
+                                backImageProvider: _sharedBackProvider,
+                                onPickRandom: _handlePickRandom,
+                              ),
+                            ],
                           ),
-                          SlotBar(
-                            targetCount: readingState.targetCount,
-                            pickedCount: readingState.pickedCards.length,
-                            slotKeys: _slotKeys,
-                            incomingSlotIndices: incomingSlots,
-                            isInputLocked: readingState.isInputLocked,
-                            backImageProvider: _sharedBackProvider,
-                            onPickRandom: _handlePickRandom,
-                          ),
-                        ],
+                        ),
+                      ),
+                    if (isFocusOrReveal)
+                      FocusedCardsView(
+                        key: ValueKey(
+                          'focus_${readingState.readingGeneration}',
+                        ),
+                        pickedCards: readingState.pickedCards,
+                        revealedSlotIndices: readingState.revealedSlotIndices,
+                        flipCompletedSlots: _flipCompletedSlots,
+                        showCardName: settings.showCardName,
+                        isFocusing:
+                            readingState.phase == ReadingPhase.focusing,
+                        backImageProvider: _sharedBackProvider,
+                        onFocusComplete: () {
+                          ref.read(readingProvider.notifier).onFocusComplete();
+                        },
                       ),
                     for (final flight in _flights)
                       _FlyingCardOverlay(
