@@ -20,13 +20,20 @@ void main() {
   });
 
   group('CardGrid', () {
-    test('calculateGridColumns returns 10..13 based on width', () {
-      expect(calculateGridColumns(1280), 10);
-      expect(calculateGridColumns(1359), 10);
-      expect(calculateGridColumns(1360), 11);
-      expect(calculateGridColumns(1560), 12);
-      expect(calculateGridColumns(1780), 13);
-      expect(calculateGridColumns(2560), 13);
+    test('calculateGridColumns returns 13 default at 1280 and scales down cleanly', () {
+      expect(calculateGridColumns(800), AppConstants.gridMinColumns);
+      expect(calculateGridColumns(950), 11);
+      expect(calculateGridColumns(1100), 12);
+      expect(calculateGridColumns(1280), AppConstants.gridTargetColumns);
+      expect(calculateGridColumns(1920), AppConstants.gridTargetColumns);
+
+      final metrics = CardGridLayoutMetrics.compute(
+        maxWidth: 1280,
+        cardCount: AppConstants.totalCards,
+      );
+      expect(metrics.columns, 13);
+      expect(metrics.rowCount, 6);
+      expect(metrics.cardWidth, greaterThan(60.0));
     });
 
     testWidgets('renders grid, allows scrolling, and ignores picked positions', (

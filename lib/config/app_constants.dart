@@ -16,6 +16,7 @@ abstract final class AppConstants {
 
   static const int gridMinColumns = 10;
   static const int gridMaxColumns = 13;
+  static const int gridTargetColumns = 13;
   static const double cardAspectRatio = 720.0 / 1230.0;
 
   static const String cardsJsonAsset = 'assets/data/cards.json';

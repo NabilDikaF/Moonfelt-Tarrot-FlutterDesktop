@@ -18,6 +18,22 @@ import '../widgets/slot_bar.dart';
 import '../widgets/table_backdrop.dart';
 import '../widgets/tarot_card_view.dart';
 
+/// Menghasilkan teks petunjuk jumlah pilihan di atas grid meja.
+/// Mengembalikan null saat slot sudah penuh.
+String? buildPickingHintText({
+  required int targetCount,
+  required int pickedCount,
+}) {
+  if (pickedCount >= targetCount) {
+    return null;
+  }
+  if (pickedCount == 0) {
+    return 'PILIH $targetCount KARTU';
+  }
+  final remaining = targetCount - pickedCount;
+  return 'PILIH $remaining KARTU LAGI';
+}
+
 /// Layar meja tarot: kocok, sebar grid 78 kartu, pilih ke slot bar, fokus, dan buka.
 class TableScreen extends ConsumerStatefulWidget {
   const TableScreen({super.key});
@@ -328,6 +344,14 @@ class _TableScreenState extends ConsumerState<TableScreen>
                 final isFocusOrReveal =
                     readingState.phase == ReadingPhase.focusing ||
                     readingState.phase == ReadingPhase.revealing;
+                // Mode bersih v0.2 nanti juga akan menyembunyikan teks petunjuk ini.
+                final pickingHint =
+                    readingState.phase == ReadingPhase.picking
+                    ? buildPickingHintText(
+                        targetCount: readingState.targetCount,
+                        pickedCount: readingState.pickedCards.length,
+                      )
+                    : null;
 
                 return Stack(
                   key: _stackKey,
@@ -349,6 +373,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
                           curve: AnimationConfig.curve,
                           child: Column(
                             children: [
+                              // Ruang header terdedikasi agar tombol kocok ulang & teks petunjuk tidak menutupi grid.
+                              const SizedBox(height: AppTheme.tableHeaderHeight),
                               Expanded(
                                 child: CardGrid(
                                   key: ValueKey(
@@ -417,12 +443,33 @@ class _TableScreenState extends ConsumerState<TableScreen>
                         entry: flight,
                         backImageProvider: _sharedBackProvider,
                       ),
+                    // Header atas berada di dalam batas tableCornerClearance agar ornamen sudut emas utuh.
                     Positioned(
-                      top: AppTheme.spaceMd,
-                      right: AppTheme.spaceMd,
-                      child: CircularReshuffleButton(
-                        enabled: readingState.canReshuffle,
-                        onPressed: _handleReshuffle,
+                      top: 0,
+                      left: AppTheme.tableCornerClearance,
+                      right: AppTheme.tableCornerClearance,
+                      height: AppTheme.tableHeaderHeight,
+                      child: Row(
+                        children: [
+                          const SizedBox(width: 42),
+                          Expanded(
+                            child: Center(
+                              child: AnimatedOpacity(
+                                opacity: pickingHint != null ? 1.0 : 0.0,
+                                duration: AnimationConfig.captionFadeDuration,
+                                curve: AnimationConfig.curve,
+                                child: Text(
+                                  pickingHint ?? '',
+                                  style: AppTheme.pickingHintStyle,
+                                ),
+                              ),
+                            ),
+                          ),
+                          CircularReshuffleButton(
+                            enabled: readingState.canReshuffle,
+                            onPressed: _handleReshuffle,
+                          ),
+                        ],
                       ),
                     ),
                   ],

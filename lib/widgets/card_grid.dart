@@ -10,21 +10,99 @@ import '../models/drawn_card.dart';
 import 'tarot_card_view.dart';
 
 /// Menghitung jumlah kolom grid meja (10..13) berdasarkan lebar viewport.
+/// Pada lebar 1280 px atau lebih, default menggunakan `AppConstants.gridTargetColumns` (13).
 int calculateGridColumns(double availableWidth) {
   final int columns;
-  if (availableWidth < 1360) {
-    columns = 10;
-  } else if (availableWidth < 1560) {
-    columns = 11;
-  } else if (availableWidth < 1780) {
+  if (availableWidth >= 1200) {
+    columns = AppConstants.gridTargetColumns;
+  } else if (availableWidth >= 1040) {
     columns = 12;
+  } else if (availableWidth >= 900) {
+    columns = 11;
   } else {
-    columns = 13;
+    columns = AppConstants.gridMinColumns;
   }
   return columns.clamp(
     AppConstants.gridMinColumns,
     AppConstants.gridMaxColumns,
   );
+}
+
+/// Geometri layout grid kartu agar overlay animasi sebar memakai koordinat identik.
+class CardGridLayoutMetrics {
+  const CardGridLayoutMetrics({
+    required this.viewportWidth,
+    required this.columns,
+    required this.horizontalPadding,
+    required this.verticalPadding,
+    required this.cardSpacing,
+    required this.cardWidth,
+    required this.cardHeight,
+    required this.cardCount,
+    required this.rowCount,
+  });
+
+  final double viewportWidth;
+  final int columns;
+  final double horizontalPadding;
+  final double verticalPadding;
+  final double cardSpacing;
+  final double cardWidth;
+  final double cardHeight;
+  final int cardCount;
+  final int rowCount;
+
+  static CardGridLayoutMetrics compute({
+    required double maxWidth,
+    required int cardCount,
+  }) {
+    final columns = calculateGridColumns(maxWidth);
+    const horizontalPadding = AppTheme.tableCornerClearance;
+    const verticalPadding = AppTheme.gridVerticalPadding;
+    const cardSpacing = AppTheme.gridCardSpacing;
+    final usableWidth = math.max(
+      200.0,
+      maxWidth - horizontalPadding * 2,
+    );
+    final cardWidth = (usableWidth - cardSpacing * (columns - 1)) / columns;
+    final cardHeight = cardWidth / AppConstants.cardAspectRatio;
+    final rowCount = cardCount == 0 ? 0 : (cardCount / columns).ceil();
+    return CardGridLayoutMetrics(
+      viewportWidth: maxWidth,
+      columns: columns,
+      horizontalPadding: horizontalPadding,
+      verticalPadding: verticalPadding,
+      cardSpacing: cardSpacing,
+      cardWidth: cardWidth,
+      cardHeight: cardHeight,
+      cardCount: cardCount,
+      rowCount: rowCount,
+    );
+  }
+
+  Rect cardRectInGrid(int index, {double scrollOffset = 0.0}) {
+    final row = index ~/ columns;
+    final rowStart = row * columns;
+    final rowEnd = math.min(rowStart + columns, cardCount);
+    final itemsInRow = rowEnd - rowStart;
+    final col = index - rowStart;
+    final rowWidth = itemsInRow * cardWidth + (itemsInRow - 1) * cardSpacing;
+    final startX = (viewportWidth - rowWidth) / 2;
+    final left = startX + col * (cardWidth + cardSpacing);
+    final top = verticalPadding + row * (cardHeight + cardSpacing) - scrollOffset;
+    return Rect.fromLTWH(left, top, cardWidth, cardHeight);
+  }
+
+  List<int> visibleIndicesForViewportHeight(double viewportHeight) {
+    final visible = <int>[];
+    for (var i = 0; i < cardCount; i++) {
+      final rect = cardRectInGrid(i);
+      if (rect.top < viewportHeight - verticalPadding * 0.5) {
+        visible.add(i);
+      }
+    }
+    return visible;
+  }
 }
 
 /// Grid lurus 78 kartu tertutup dengan scroll vertikal halus dan baris terakhir rata tengah.
@@ -39,6 +117,7 @@ class CardGrid extends StatefulWidget {
     this.backImageProvider,
     this.isInputLocked = false,
     this.isDealing = false,
+    this.hiddenPositionsDuringDeal = const {},
     this.onDealComplete,
     this.dealAnimation,
   });
@@ -51,6 +130,7 @@ class CardGrid extends StatefulWidget {
   final ImageProvider? backImageProvider;
   final bool isInputLocked;
   final bool isDealing;
+  final Set<int> hiddenPositionsDuringDeal;
   final VoidCallback? onDealComplete;
   final Animation<double>? dealAnimation;
 
@@ -161,17 +241,17 @@ class _CardGridState extends State<CardGrid>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = calculateGridColumns(constraints.maxWidth);
-        const horizontalPadding = AppTheme.spaceLg;
-        const cardSpacing = AppTheme.spaceMd;
-        final usableWidth = math.max(
-          200.0,
-          constraints.maxWidth - horizontalPadding * 2,
+        final metrics = CardGridLayoutMetrics.compute(
+          maxWidth: constraints.maxWidth,
+          cardCount: widget.deck.length,
         );
-        final cardWidth =
-            (usableWidth - cardSpacing * (columns - 1)) / columns;
-        final cardHeight = cardWidth / AppConstants.cardAspectRatio;
-        final rowCount = (widget.deck.length / columns).ceil();
+        final columns = metrics.columns;
+        final horizontalPadding = metrics.horizontalPadding;
+        final verticalPadding = metrics.verticalPadding;
+        final cardSpacing = metrics.cardSpacing;
+        final cardWidth = metrics.cardWidth;
+        final cardHeight = metrics.cardHeight;
+        final rowCount = metrics.rowCount;
         final cacheWidth = (cardWidth * 2).round().clamp(120, 360);
         final effectiveDealAnimation =
             widget.dealAnimation ?? (widget.isDealing ? _dealController : null);
@@ -197,9 +277,9 @@ class _CardGridState extends State<CardGrid>
             child: ListView.builder(
               controller: _scrollController,
               physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: horizontalPadding,
-                vertical: AppTheme.spaceLg,
+                vertical: verticalPadding,
               ),
               itemCount: rowCount,
               itemBuilder: (context, rowIndex) {
@@ -214,7 +294,7 @@ class _CardGridState extends State<CardGrid>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (var i = start; i < end; i++) ...[
-                        if (i > start) const SizedBox(width: cardSpacing),
+                        if (i > start) SizedBox(width: cardSpacing),
                         _GridCardCell(
                           drawnCard: widget.deck[i],
                           rowIndex: rowIndex,
@@ -229,6 +309,8 @@ class _CardGridState extends State<CardGrid>
                           isPicked: widget.pickedPositions.contains(
                             widget.deck[i].tablePosition,
                           ),
+                          isHiddenDuringDeal: widget.hiddenPositionsDuringDeal
+                              .contains(widget.deck[i].tablePosition),
                           isHovered:
                               !effectiveInputLocked &&
                               _hoveredPosition == widget.deck[i].tablePosition,
@@ -280,6 +362,7 @@ class _GridCardCell extends StatelessWidget {
     required this.cardHeight,
     required this.tiltDeg,
     required this.isPicked,
+    required this.isHiddenDuringDeal,
     required this.isHovered,
     required this.isInputLocked,
     required this.backImageProvider,
@@ -298,6 +381,7 @@ class _GridCardCell extends StatelessWidget {
   final double cardHeight;
   final double tiltDeg;
   final bool isPicked;
+  final bool isHiddenDuringDeal;
   final bool isHovered;
   final bool isInputLocked;
   final ImageProvider backImageProvider;
@@ -311,17 +395,23 @@ class _GridCardCell extends StatelessWidget {
     final cellSize = SizedBox(
       width: cardWidth,
       height: cardHeight,
-      child: isPicked
-          ? const _PickedSilhouette()
-          : _InteractiveBackCard(
-              tiltDeg: tiltDeg,
-              isHovered: isHovered,
-              isInputLocked: isInputLocked,
-              backImageProvider: backImageProvider,
-              backCacheWidth: backCacheWidth,
-              onHoverChanged: onHoverChanged,
-              onTap: onTap,
-            ),
+      child: Visibility(
+        visible: !isHiddenDuringDeal,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: isPicked
+            ? const _PickedSilhouette()
+            : _InteractiveBackCard(
+                tiltDeg: tiltDeg,
+                isHovered: isHovered,
+                isInputLocked: isInputLocked,
+                backImageProvider: backImageProvider,
+                backCacheWidth: backCacheWidth,
+                onHoverChanged: onHoverChanged,
+                onTap: onTap,
+              ),
+      ),
     );
 
     final animation = dealAnimation;

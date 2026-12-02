@@ -48,6 +48,17 @@ abstract final class AppTheme {
   static const double focusMaxCardWidth = 240.0;
   static const double tableCornerClearance = 72.0;
 
+  static const Color slotBarGlassFill = Color(0x14FFFFFF); // ~8% putih di atas blur
+  static const Color slotBarTopFade = Color(0x52060D0B);
+  static const double slotBarTopFadeHeight = 16.0;
+  static const double slotCardHeight = 56.0;
+  static const Color slotPocketFill = Color(0x9906090D);
+  static const Color slotPocketBorder = Color(0x2EFFFFFF);
+  static const Color slotNumberColor = Color(0x66F3EFE6);
+  static const double gridCardSpacing = 20.0;
+  static const double gridVerticalPadding = 16.0;
+  static const double tableHeaderHeight = 60.0;
+
   static const Color textPrimary = Color(0xFFF3EFE6);
   static const Color textSecondary = Color(0xFFA7ADB5);
   static const Color textDisabled = Color(0xFF5D6470);
@@ -251,6 +262,21 @@ abstract final class AppTheme {
     fontWeight: FontWeight.w600,
     letterSpacing: 1.4,
     color: accent,
+  );
+
+  static const TextStyle pickingHintStyle = TextStyle(
+    fontFamily: displayFont,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 2.6,
+    color: textSecondary,
+  );
+
+  static const TextStyle slotNumberStyle = TextStyle(
+    fontFamily: displayFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: slotNumberColor,
   );
 
   static const TextStyle buttonTextStyle = TextStyle(
