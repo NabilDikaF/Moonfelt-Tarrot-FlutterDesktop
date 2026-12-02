@@ -10,7 +10,7 @@ import '../models/tarot_card.dart';
 import '../services/settings_service.dart';
 import '../services/window_service.dart';
 
-enum AppScreen { menu, settings, table }
+enum AppScreen { menu, settings, question, table }
 
 final settingsServiceProvider = Provider<SettingsService>(
   (ref) => SettingsService(),
@@ -89,6 +89,7 @@ final readingControllerProvider = Provider<ReadingController>(
 
 class ReadingNotifier extends Notifier<ReadingState> {
   ReadingController get _controller => ref.read(readingControllerProvider);
+  String _pendingQuestion = '';
 
   @override
   ReadingState build() {
@@ -96,13 +97,20 @@ class ReadingNotifier extends Notifier<ReadingState> {
     return ReadingState.initial(targetCount: settings.cardCount);
   }
 
+  void setPendingQuestion(String value) {
+    _pendingQuestion = value.trim();
+  }
+
   void startNewReading(List<TarotCard> baseDeck) {
     final settings = ref.read(settingsProvider);
+    final question = _pendingQuestion;
+    _pendingQuestion = '';
     state = _controller.startReading(
       baseDeck,
       targetCount: settings.cardCount,
       previousGeneration: state.readingGeneration,
       maxTiltDeg: AnimationConfig.tableTiltDegMax,
+      question: question,
     );
   }
 
@@ -140,6 +148,7 @@ class ReadingNotifier extends Notifier<ReadingState> {
 
   void reshuffle(List<TarotCard> baseDeck) {
     final settings = ref.read(settingsProvider);
+    _pendingQuestion = '';
     state = _controller.reshuffle(
       state,
       baseDeck,
@@ -150,8 +159,10 @@ class ReadingNotifier extends Notifier<ReadingState> {
 
   void reset() {
     final settings = ref.read(settingsProvider);
+    _pendingQuestion = '';
     state = ReadingState.initial(targetCount: settings.cardCount).copyWith(
       readingGeneration: state.readingGeneration,
+      question: '',
     );
   }
 }

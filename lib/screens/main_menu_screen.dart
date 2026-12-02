@@ -76,7 +76,7 @@ class MainMenuScreen extends ConsumerWidget {
                                 onPressed: () {
                                   ref
                                       .read(activeScreenProvider.notifier)
-                                      .goTo(AppScreen.table);
+                                      .goTo(AppScreen.question);
                                 },
                               ),
                               const SizedBox(height: AppTheme.spaceMd),

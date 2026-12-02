@@ -6,6 +6,7 @@ import 'config/app_constants.dart';
 import 'config/app_theme.dart';
 import 'providers/app_providers.dart';
 import 'screens/main_menu_screen.dart';
+import 'screens/question_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/table_screen.dart';
 
@@ -33,6 +34,7 @@ class ArcanaTableApp extends ConsumerWidget {
         child: switch (screen) {
           AppScreen.menu => const MainMenuScreen(),
           AppScreen.settings => const SettingsScreen(),
+          AppScreen.question => const QuestionScreen(),
           AppScreen.table => const TableScreen(),
         },
       ),

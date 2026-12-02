@@ -64,6 +64,9 @@ abstract final class AppTheme {
   static const Color maskOpaque = Color(0xFFFFFFFF);
   static const Color keycapFill = Color(0x9912161E);
   static const Color keycapBorder = Color(0x38E8A860);
+  static const Color inputFill = Color(0x990B0E14);
+  static const Color inputBorder = Color(0x33F3EFE6);
+  static const Color inputFocusedBorder = Color(0x99E8A860);
 
   static const Color textPrimary = Color(0xFFF3EFE6);
   static const Color textSecondary = Color(0xFFA7ADB5);
@@ -291,6 +294,15 @@ abstract final class AppTheme {
     fontWeight: FontWeight.w600,
     letterSpacing: 0.6,
     color: accent,
+  );
+
+  static const TextStyle questionBannerStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 13,
+    fontStyle: FontStyle.italic,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0.4,
+    color: pickingHintColor,
   );
 
   static const TextStyle buttonTextStyle = TextStyle(

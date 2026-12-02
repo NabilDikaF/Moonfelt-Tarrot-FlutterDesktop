@@ -67,8 +67,10 @@ void main() {
         expect(find.byKey(const Key('table_clean_cursor_region')), findsNothing);
         expect(find.text('Play'), findsOneWidget);
 
-        // Masuk meja -> lewati kocok & sebar agar berada di fase picking.
+        // Masuk lewat layar pertanyaan -> meja -> lewati kocok & sebar agar berada di fase picking.
         await tester.tap(find.text('Play'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lewati'));
         await tester.pump();
         await tester.pump();
         await tester.pump(AnimationConfig.shuffleDuration);
