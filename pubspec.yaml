@@ -25,6 +25,7 @@ flutter:
     - assets/cards/back.webp
     - assets/cards/front/
     - assets/data/cards.json
+    - assets/data/meanings_id.json
     - assets/table/table.webp
   fonts:
     - family: Cinzel

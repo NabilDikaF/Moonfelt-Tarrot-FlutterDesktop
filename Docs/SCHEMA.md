@@ -125,9 +125,9 @@ Pemetaan per bahasa, kunci = `id` kartu. Pisah dari `cards.json`.
   "language": "id",
   "cards": {
     "wands_07": {
-      "name": "Tujuh Tongkat",
+      "name": "Seven of Wands",
       "keywords": ["pertahanan", "keberanian", "tantangan"],
-      "upright": "Kamu berada di posisi yang harus dipertahankan...",
+      "upright": "Situasi ini bisa menandakan adanya tekanan untuk mempertahankan sikap atau batas yang sudah dibangun. Di satu sisi terasa melelahkan saat harus berdiri teguh, namun keteguhan itu juga dapat membuka ruang keberanian dan kejelasan arah.",
       "reversed": null
     }
   }
@@ -136,7 +136,7 @@ Pemetaan per bahasa, kunci = `id` kartu. Pisah dari `cards.json`.
 
 | Field | Tipe | Aturan |
 |---|---|---|
-| `name` | string | nama terlokalisasi, **wajib ada** (dipakai caption meski arti OFF) |
+| `name` | string | nama kanonik bahasa Inggris (dipakai sama di `meanings_id.json` dan `meanings_en.json`; tampil sebagai caption meski arti OFF) |
 | `keywords` | string[] | 2–4 kata kunci |
 | `upright` | string | pendek: 2–3 kalimat |
 | `reversed` | string \| null | boleh `null` sampai v0.3. Jika reverse aktif dan `null`, fallback ke `upright` dan catat warning. |
