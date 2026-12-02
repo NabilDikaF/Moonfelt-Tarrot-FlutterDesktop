@@ -7,6 +7,7 @@ import 'app_theme.dart';
 abstract final class AnimationConfig {
   static const int shuffleDurationMs = 1800;
   static const int shuffleAnimatedCards = 14;
+  static const int shuffleCardsPerSide = 14;
 
   static const int dealStaggerMs = 12;
   static const int dealRowDelayMs = 45;
@@ -43,6 +44,10 @@ abstract final class AnimationConfig {
   static const double flipLiftPx = 12.0;
 
   static const int captionFadeDurationMs = 280;
+  static const int toggleDurationMs = 180;
+  static const int slotGlowDurationMs = 320;
+  static const int ornamentRotationSec = 90;
+  static const int starTwinkleMs = 3600;
 
   static const double tableTiltDegMax = 1.5;
 
@@ -50,8 +55,9 @@ abstract final class AnimationConfig {
   static const int scrollSmoothDurationMs = 180;
   static const double scrollKeyStepPx = 160.0;
 
-  // Satu kurva easing untuk seluruh gerak agar nuansa aplikasi seragam.
+  // Satu kurva easing dasar untuk seluruh gerak, plus spring untuk pendaratan kartu.
   static const Curve curve = Curves.easeOutCubic;
+  static const Curve landingSpringCurve = Curves.easeOutBack;
   static const Color accentColor = AppTheme.accent;
 
   static Duration get shuffleDuration =>
@@ -68,6 +74,14 @@ abstract final class AnimationConfig {
       const Duration(milliseconds: flipDurationMs);
   static Duration get captionFadeDuration =>
       const Duration(milliseconds: captionFadeDurationMs);
+  static Duration get toggleDuration =>
+      const Duration(milliseconds: toggleDurationMs);
+  static Duration get slotGlowDuration =>
+      const Duration(milliseconds: slotGlowDurationMs);
+  static Duration get ornamentRotationDuration =>
+      const Duration(seconds: ornamentRotationSec);
+  static Duration get starTwinkleDuration =>
+      const Duration(milliseconds: starTwinkleMs);
   static Duration get scrollSmoothDuration =>
       const Duration(milliseconds: scrollSmoothDurationMs);
 }
