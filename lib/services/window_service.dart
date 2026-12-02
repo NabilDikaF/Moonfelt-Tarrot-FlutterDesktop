@@ -3,15 +3,17 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../config/app_constants.dart';
+
 /// Menghitung ukuran window yang sudah di-clamp ke batas minimum dan rentang
 /// rasio [minRatio]..[maxRatio] (default 16:10 hingga 16:9).
 Size clampWindowSize(
   Size size, {
   Size? previousSize,
-  double minWidth = 1280.0,
-  double minHeight = 720.0,
-  double minRatio = 16.0 / 10.0,
-  double maxRatio = 16.0 / 9.0,
+  double minWidth = AppConstants.minWindowWidth,
+  double minHeight = AppConstants.minWindowHeight,
+  double minRatio = AppConstants.minWindowAspectRatio,
+  double maxRatio = AppConstants.maxWindowAspectRatio,
 }) {
   var width = size.width.isFinite ? size.width : minWidth;
   var height = size.height.isFinite ? size.height : minHeight;
@@ -73,11 +75,17 @@ class WindowService {
   bool _isApplyingClamp = false;
 
   Future<void> initialize({
-    String title = 'Arcana Table',
-    Size initialSize = const Size(1280, 720),
-    Size minimumSize = const Size(1280, 720),
-    double minAspectRatio = 16.0 / 10.0,
-    double maxAspectRatio = 16.0 / 9.0,
+    String title = AppConstants.appTitle,
+    Size initialSize = const Size(
+      AppConstants.initialWindowWidth,
+      AppConstants.initialWindowHeight,
+    ),
+    Size minimumSize = const Size(
+      AppConstants.minWindowWidth,
+      AppConstants.minWindowHeight,
+    ),
+    double minAspectRatio = AppConstants.minWindowAspectRatio,
+    double maxAspectRatio = AppConstants.maxWindowAspectRatio,
   }) async {
     try {
       final window = WindowManager.instance.getCurrent();

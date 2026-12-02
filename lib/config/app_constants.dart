@@ -1,0 +1,31 @@
+/// Konstanta aplikasi non-animasi: batas window, aturan deck, dan path aset.
+abstract final class AppConstants {
+  static const String appTitle = 'Arcana Table';
+
+  static const int totalCards = 78;
+  static const int minCardCount = 1;
+  static const int maxCardCount = 7;
+  static const int defaultCardCount = 7;
+
+  static const double minWindowWidth = 1280.0;
+  static const double minWindowHeight = 720.0;
+  static const double initialWindowWidth = 1280.0;
+  static const double initialWindowHeight = 720.0;
+  static const double minWindowAspectRatio = 16.0 / 10.0;
+  static const double maxWindowAspectRatio = 16.0 / 9.0;
+
+  static const int gridMinColumns = 10;
+  static const int gridMaxColumns = 13;
+  static const double cardAspectRatio = 720.0 / 1230.0;
+
+  static const String cardsJsonAsset = 'assets/data/cards.json';
+  static const String cardBackAsset = 'assets/cards/back.webp';
+
+  static const Set<String> validSuits = {
+    'major',
+    'wands',
+    'cups',
+    'swords',
+    'pentacles',
+  };
+}
