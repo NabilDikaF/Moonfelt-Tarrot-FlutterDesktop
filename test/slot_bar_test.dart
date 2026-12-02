@@ -32,6 +32,11 @@ void main() {
       );
 
       expect(find.text('2 / 5'), findsOneWidget);
+      expect(find.text('1'), findsNothing);
+      expect(find.text('2'), findsNothing);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
+      expect(find.text('5'), findsOneWidget);
       await tester.tap(find.text('Pilih Acak'));
       expect(randomClicks, 1);
     });

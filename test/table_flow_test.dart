@@ -93,6 +93,11 @@ void main() {
         expect(container.read(readingProvider).phase, ReadingPhase.picking);
         expect(find.byType(CardGrid), findsOneWidget);
         expect(find.text('0 / 3'), findsOneWidget);
+        expect(find.text('PILIH 3 KARTU'), findsOneWidget);
+        expect(
+          tester.getRect(find.byType(CircularReshuffleButton)).bottom,
+          lessThanOrEqualTo(tester.getRect(find.byType(CardGrid)).top),
+        );
 
         // Scroll meja via tombol ArrowDown.
         final listView = tester.widget<ListView>(find.byType(ListView));
@@ -114,10 +119,13 @@ void main() {
         await tester.tap(firstCard);
         await tester.pump();
         expect(find.text('1 / 3'), findsOneWidget);
+        expect(find.text('PILIH 2 KARTU LAGI'), findsOneWidget);
 
         await tester.tap(find.text('Pilih Acak'));
         await tester.pump();
         expect(find.text('3 / 3'), findsOneWidget);
+        expect(find.text('PILIH 3 KARTU'), findsNothing);
+        expect(find.text('PILIH 2 KARTU LAGI'), findsNothing);
 
         // Selesaikan penerbangan kartu + fokus -> masuk revealing.
         await tester.pumpAndSettle();

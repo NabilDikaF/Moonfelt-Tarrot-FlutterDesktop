@@ -34,17 +34,27 @@ class SlotBar extends StatelessWidget {
     final isFull = pickedCount >= targetCount;
     final canPickRandom = !isFull && !isInputLocked;
 
-    return Padding(
+    return Container(
+      decoration: const BoxDecoration(
+        // Transisi gradasi lembut dari meja felt menuju area bar slot bawah.
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppTheme.transparent, AppTheme.slotBarTopFade],
+          stops: [0.0, 0.28],
+        ),
+      ),
       padding: const EdgeInsets.fromLTRB(
-        AppTheme.spaceLg,
-        AppTheme.spaceSm,
-        AppTheme.spaceLg,
+        AppTheme.tableCornerClearance,
+        AppTheme.slotBarTopFadeHeight,
+        AppTheme.tableCornerClearance,
         AppTheme.spaceMd,
       ),
       child: GlassPanel(
+        fillColor: AppTheme.slotBarGlassFill,
         padding: const EdgeInsets.symmetric(
           horizontal: AppTheme.spaceLg,
-          vertical: AppTheme.spaceMd,
+          vertical: AppTheme.spaceSm + 2,
         ),
         child: Row(
           children: [
@@ -63,6 +73,7 @@ class SlotBar extends StatelessWidget {
                       for (var i = 0; i < targetCount; i++) ...[
                         if (i > 0) const SizedBox(width: AppTheme.spaceSm + 2),
                         _SlotBox(
+                          index: i,
                           slotKey: i < slotKeys.length ? slotKeys[i] : null,
                           isOccupied:
                               i < pickedCount &&
@@ -90,16 +101,18 @@ class SlotBar extends StatelessWidget {
 
 class _SlotBox extends StatelessWidget {
   const _SlotBox({
+    required this.index,
     required this.slotKey,
     required this.isOccupied,
     this.backImageProvider,
   });
 
+  final int index;
   final GlobalKey? slotKey;
   final bool isOccupied;
   final ImageProvider? backImageProvider;
 
-  static const double _slotHeight = 76.0;
+  static const double _slotHeight = AppTheme.slotCardHeight;
   static const double _slotWidth = _slotHeight * AppConstants.cardAspectRatio;
 
   @override
@@ -111,15 +124,18 @@ class _SlotBox extends StatelessWidget {
       width: _slotWidth,
       height: _slotHeight,
       decoration: BoxDecoration(
-        color: AppTheme.slotRecessedFill,
+        color: AppTheme.slotPocketFill,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        // Slot cekung gelap; menyala emas tipis ketika terisi kartu.
+        border: isOccupied
+            ? null
+            : Border.all(color: AppTheme.slotPocketBorder),
+        // Slot cekung gelap dengan angka urutan samar; menyala emas tipis saat terisi.
         gradient: isOccupied
             ? null
             : const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppTheme.slotRecessedDeep, AppTheme.slotRecessedFill],
+                colors: [AppTheme.slotRecessedDeep, AppTheme.slotPocketFill],
               ),
         boxShadow: isOccupied ? AppTheme.slotOccupiedShadows : const [],
       ),
@@ -127,10 +143,15 @@ class _SlotBox extends StatelessWidget {
           ? TarotCardView(
               isFaceUp: false,
               backImageProvider: backImageProvider,
-              backCacheWidth: 120,
+              backCacheWidth: 100,
               elevation: 0.25,
             )
-          : null,
+          : Center(
+              child: Text(
+                '${index + 1}',
+                style: AppTheme.slotNumberStyle,
+              ),
+            ),
     );
   }
 }
