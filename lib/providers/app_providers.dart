@@ -137,6 +137,13 @@ class ReadingNotifier extends Notifier<ReadingState> {
       maxTiltDeg: AnimationConfig.tableTiltDegMax,
     );
   }
+
+  void reset() {
+    final settings = ref.read(settingsProvider);
+    state = ReadingState.initial(targetCount: settings.cardCount).copyWith(
+      readingGeneration: state.readingGeneration,
+    );
+  }
 }
 
 final readingProvider = NotifierProvider<ReadingNotifier, ReadingState>(

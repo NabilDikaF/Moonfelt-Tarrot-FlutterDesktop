@@ -36,6 +36,8 @@ abstract final class AnimationConfig {
   static const double flightArcHeightPx = 28.0;
 
   static const int focusDurationMs = 700;
+  static const double focusStartScale = 0.78;
+  static const double focusStartOffsetY = 56.0;
 
   static const int flipDurationMs = 600;
   static const double flipLiftPx = 12.0;

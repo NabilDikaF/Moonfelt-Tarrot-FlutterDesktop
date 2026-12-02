@@ -122,8 +122,10 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
           animation: _curvedFocus,
           builder: (context, child) {
             final t = _curvedFocus.value;
-            final scale = 0.78 + 0.22 * t;
-            final offsetY = (1.0 - t) * 56.0;
+            final scale =
+                AnimationConfig.focusStartScale +
+                (1.0 - AnimationConfig.focusStartScale) * t;
+            final offsetY = (1.0 - t) * AnimationConfig.focusStartOffsetY;
 
             return Opacity(
               opacity: t,
