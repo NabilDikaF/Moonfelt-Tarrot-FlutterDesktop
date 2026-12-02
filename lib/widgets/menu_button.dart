@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/animation_config.dart';
 import '../config/app_theme.dart';
 
 /// Tombol menu bergaya minimalis gelap dengan garis aksen emas saat hover.
@@ -52,7 +53,8 @@ class _MenuButtonState extends State<MenuButton> {
       child: GestureDetector(
         onTap: widget.onPressed,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
+          duration: AnimationConfig.hoverDuration,
+          curve: AnimationConfig.curve,
           width: widget.width,
           padding: const EdgeInsets.symmetric(
             vertical: AppTheme.spaceMd,
