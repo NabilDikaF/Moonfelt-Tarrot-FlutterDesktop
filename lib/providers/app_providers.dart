@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/animation_config.dart';
 import '../logic/card_repository.dart';
 import '../logic/deck_service.dart';
+import '../logic/meaning_repository.dart';
 import '../logic/reading_controller.dart';
 import '../models/app_settings.dart';
 import '../models/tarot_card.dart';
@@ -32,6 +33,15 @@ final deckLoadProvider = FutureProvider<CardLoadResult>(
   (ref) => ref.watch(cardRepositoryProvider).loadCards(),
 );
 
+final meaningRepositoryProvider = Provider<MeaningRepository>(
+  (ref) => MeaningRepository(loadAssetString: rootBundle.loadString),
+);
+
+final meaningsLoadProvider = FutureProvider<MeaningLoadResult>((ref) {
+  final language = ref.watch(settingsProvider.select((s) => s.language));
+  return ref.watch(meaningRepositoryProvider).loadMeanings(language: language);
+});
+
 final initialSettingsProvider = Provider<AppSettings>(
   (ref) => const AppSettings(),
 );
@@ -47,6 +57,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setCardCount(int count) async {
     state = state.copyWith(cardCount: count);
+    await ref.read(settingsServiceProvider).save(state);
+  }
+
+  Future<void> setLanguage(String language) async {
+    state = state.copyWith(language: language);
     await ref.read(settingsServiceProvider).save(state);
   }
 

@@ -354,6 +354,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
   @override
   Widget build(BuildContext context) {
     final deckLoad = ref.watch(deckLoadProvider);
+    final meaningsLoad = ref.watch(meaningsLoadProvider);
+    final meaningsResult = meaningsLoad.asData?.value;
     final readingState = ref.watch(readingProvider);
     final settings = ref.watch(settingsProvider);
 
@@ -561,6 +563,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
                         isFocusing:
                             readingState.phase == ReadingPhase.focusing,
                         backImageProvider: _sharedBackProvider,
+                        cardNameResolver: (card) =>
+                            meaningsResult?.displayNameFor(card) ?? card.nameEn,
                         onFocusComplete: () {
                           ref.read(readingProvider.notifier).onFocusComplete();
                           if (mounted && !_focusNode.hasFocus) {
