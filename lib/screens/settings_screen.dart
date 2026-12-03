@@ -95,7 +95,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 children: [
                                   _SettingToggleRow(
                                     title: 'Tampilkan Arti Kartu',
-                                    subtitle: 'Teks arti tersedia mulai v0.2',
+                                    subtitle:
+                                        'Menampilkan panel arti di samping kartu saat dibuka',
                                     value: settings.showMeaning,
                                     onChanged: notifier.setShowMeaning,
                                   ),
