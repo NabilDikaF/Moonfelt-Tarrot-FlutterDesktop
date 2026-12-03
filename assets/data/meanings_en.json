@@ -1,0 +1,473 @@
+{
+  "language": "en",
+  "cards": {
+    "major_00": {
+      "name": "The Fool",
+      "keywords": ["fresh start", "spontaneity", "courage"],
+      "upright": "A light step along the cliff's edge illustrates a new beginning taken in trust before the whole path is visible. The mood brings refreshing spontaneity alongside a gentle reminder to stay attentive to the ground underfoot.",
+      "reversed": null
+    },
+    "major_01": {
+      "name": "The Magician",
+      "keywords": ["initiative", "skill", "focus"],
+      "upright": "Four elemental emblems resting on the table, with one hand raised skyward and the other pointing down, signal readiness to turn ideas into tangible action. The basic tools are already within reach; focused attention keeps intention from scattering.",
+      "reversed": null
+    },
+    "major_02": {
+      "name": "The High Priestess",
+      "keywords": ["intuition", "stillness", "reflection"],
+      "upright": "Seated calmly between black and white pillars with a half-hidden scroll, this figure suggests that not every answer sits on the surface. Pausing for a quiet moment allows subtle inner awareness room to speak.",
+      "reversed": null
+    },
+    "major_03": {
+      "name": "The Empress",
+      "keywords": ["growth", "creativity", "care"],
+      "upright": "Ripening wheat fields and flowing water behind cushioned seats radiate warmth, abundance, and steady nourishment. This energy favors projects, ideas, or bonds that develop gradually without being forced to bloom ahead of season.",
+      "reversed": null
+    },
+    "major_04": {
+      "name": "The Emperor",
+      "keywords": ["structure", "firmness", "responsibility"],
+      "upright": "A solid stone throne before steep mountains conveys order, clear boundaries, and measured leadership. A steady stance keeps situations grounded, provided firmness does not harden into rigidity that shuts down open dialogue.",
+      "reversed": null
+    },
+    "major_05": {
+      "name": "The Hierophant",
+      "keywords": ["tradition", "learning", "values"],
+      "upright": "Crossed keys beneath the throne and two attentive students highlight shared ethics, tradition, and time-tested guidance. Established principles offer reliable footing, even when conventional rules start feeling narrow during moments calling for renewal.",
+      "reversed": null
+    },
+    "major_06": {
+      "name": "The Lovers",
+      "keywords": ["choice", "alignment", "commitment"],
+      "upright": "Beneath a winged figure stretching across a bright sky, two figures stand open, marking a moment of choice that touches core values. Beyond romance alone, it invites honesty in choosing one direction aligned with heart.",
+      "reversed": null
+    },
+    "major_07": {
+      "name": "The Chariot",
+      "keywords": ["direction", "resolve", "self-control"],
+      "upright": "A chariot drawn by black and white sphinxes without reins captures forward drive guided by discipline and clear intent. Momentum builds strongly once opposing pulls are brought into agreement toward a single destination.",
+      "reversed": null
+    },
+    "major_08": {
+      "name": "Strength",
+      "keywords": ["endurance", "gentleness", "courage"],
+      "upright": "A gentle hand resting against the lion's jaw shows that lasting resilience rarely comes from brute force. Courage here takes the shape of patience and steady composure when confronting intense emotion or demanding trials.",
+      "reversed": null
+    },
+    "major_09": {
+      "name": "The Hermit",
+      "keywords": ["contemplation", "solitude", "clarity"],
+      "upright": "Standing alone on a snowy peak with a starlit lantern lighting just one step ahead invites stepping away from noise. Quiet distance helps uncover honest insight, so long as solitude does not turn into prolonged withdrawal.",
+      "reversed": null
+    },
+    "major_10": {
+      "name": "Wheel of Fortune",
+      "keywords": ["change", "cycles", "momentum"],
+      "upright": "A great wheel turning across clouded skies serves as a reminder that many shifts follow cycles beyond personal control. When pacing abruptly turns, reading the momentum with flexibility serves better than pushing against the tide.",
+      "reversed": null
+    },
+    "major_11": {
+      "name": "Justice",
+      "keywords": ["balance", "honesty", "objectivity"],
+      "upright": "Level scales and an upright sword call for clear observation without bias or excuses. Choices tend to carry consequences aligned with their intent, making honest regard for facts the steadiest path toward fair decisions.",
+      "reversed": null
+    },
+    "major_12": {
+      "name": "The Hanged Man",
+      "keywords": ["pause", "perspective", "release"],
+      "upright": "A figure suspended upside down with an unhurried expression and a glowing halo signals a pause that need not mean defeat. Shifting perspective uncovers fresh options precisely when forcing an outcome hits a wall.",
+      "reversed": null
+    },
+    "major_13": {
+      "name": "Death",
+      "keywords": ["chapter's end", "transformation", "renewal"],
+      "upright": "Beyond a white-horse rider marking the close of a chapter, sunlight begins rising along the distant horizon. Letting go of what has run its course can feel heavy, yet new space stays closed until tight grips soften.",
+      "reversed": null
+    },
+    "major_14": {
+      "name": "Temperance",
+      "keywords": ["harmony", "patience", "moderation"],
+      "upright": "Water poured slowly between two cups by a winged figure blends distinct elements until balanced proportions emerge. This unhurried, measured process invites patience and steady adjustment rather than rushing toward extreme measures.",
+      "reversed": null
+    },
+    "major_15": {
+      "name": "The Devil",
+      "keywords": ["attachment", "old patterns", "awareness"],
+      "upright": "Loose chains resting around the figures point toward habits, fears, or impulsive urges that quietly bind from within. Familiar comfort or repeating cycles may ask for clear, honest examination before those ties can be loosened.",
+      "reversed": null
+    },
+    "major_16": {
+      "name": "The Tower",
+      "keywords": ["upheaval", "revelation", "rebuilding"],
+      "upright": "Lightning splitting the tower's crown points to sudden disruption shaking plans or beliefs built on fragile ground. While startling in the moment, the shock clears away illusions so sturdier foundations can take shape.",
+      "reversed": null
+    },
+    "major_17": {
+      "name": "The Star",
+      "keywords": ["hope", "recovery", "peace"],
+      "upright": "Under a night sky anchored by one radiant star, water flows steadily into pool and earth as a sign of renewal. After exhausting stretches, relief and quiet confidence in what lies ahead slowly begin returning.",
+      "reversed": null
+    },
+    "major_18": {
+      "name": "The Moon",
+      "keywords": ["uncertainty", "imagination", "sensitivity"],
+      "upright": "A winding path stretching between twin towers under moonlight highlights a dim atmosphere where assumptions easily blur into reality. Worries can swell in the mist, making unhurried steps and careful checking essential.",
+      "reversed": null
+    },
+    "major_19": {
+      "name": "The Sun",
+      "keywords": ["clarity", "warmth", "optimism"],
+      "upright": "A bright sun shining over tall sunflowers brings warm clarity after a tangled stretch. The atmosphere encourages openness, genuine gratitude, and quiet confidence without feeling pressured to hide anything.",
+      "reversed": null
+    },
+    "major_20": {
+      "name": "Judgement",
+      "keywords": ["reflection", "calling", "awakening"],
+      "upright": "A trumpet sounding from the clouds to awaken figures below marks an honest appraisal of the road traveled so far. Willingness to gather lessons and release lingering regrets opens the call toward a fresh stage.",
+      "reversed": null
+    },
+    "major_21": {
+      "name": "The World",
+      "keywords": ["completion", "wholeness", "achievement"],
+      "upright": "A laurel wreath framing the dancing figure celebrates the completion of a long journey and all the experience gathered along it. This sense of wholeness deserves recognition before stepping into the next cycle better prepared.",
+      "reversed": null
+    },
+    "wands_01": {
+      "name": "Ace of Wands",
+      "keywords": ["creative spark", "initial drive", "enthusiasm"],
+      "upright": "A hand emerging from a cloud to grasp a sprouting wand ignites fresh energy to get moving. Warm creative momentum is alive here, though an early spark still relies on concrete follow-through so it does not fade.",
+      "reversed": null
+    },
+    "wands_02": {
+      "name": "Two of Wands",
+      "keywords": ["planning", "broad vision", "decision"],
+      "upright": "Standing atop battlements while cradling a small globe, the figure gazes across open terrain to weigh what comes next. Thoughtful plans are taking shape in safety before courage is tested beyond familiar walls.",
+      "reversed": null
+    },
+    "wands_03": {
+      "name": "Three of Wands",
+      "keywords": ["expansion", "anticipation", "reach"],
+      "upright": "Initial efforts have been launched, much like ships sailing outward beneath a traveler watching beside three wands. This stage invites patience while early ventures widen their reach, alongside readiness for opportunities nearing the horizon.",
+      "reversed": null
+    },
+    "wands_04": {
+      "name": "Four of Wands",
+      "keywords": ["milestone", "celebration", "warmth"],
+      "upright": "Four wands crowned with garlands frame a welcoming threshold celebrating an important milestone alongside supportive company. Pausing briefly to appreciate smaller victories restores energy before continuing along a longer road.",
+      "reversed": null
+    },
+    "wands_05": {
+      "name": "Five of Wands",
+      "keywords": ["competition", "friction", "clashing ideas"],
+      "upright": "Five figures swinging staves in noisy confusion look less like genuine hostility and more like lively sparring over ideas. Clashing opinions can drain energy, yet they sharpen thinking when handled without oversized ego.",
+      "reversed": null
+    },
+    "wands_06": {
+      "name": "Six of Wands",
+      "keywords": ["recognition", "confidence", "progress"],
+      "upright": "A laurel-crowned rider greeted by an eager crowd highlights a moment when sustained effort earns visible recognition. Healthy pride strengthens confidence moving forward, provided applause does not dull everyday attentiveness.",
+      "reversed": null
+    },
+    "wands_07": {
+      "name": "Seven of Wands",
+      "keywords": ["conviction", "defense", "courage"],
+      "upright": "Holding higher ground against six wands rising from below, the figure shows steady resolve in defending personal principles under pressure. The stance feels demanding, yet a clear position still leaves solid room to stand firm.",
+      "reversed": null
+    },
+    "wands_08": {
+      "name": "Eight of Wands",
+      "keywords": ["speed", "momentum", "swift news"],
+      "upright": "Eight wands streaking together across an open sky signal pace picking up quickly once earlier delays clear. When developments arrive in rapid succession, nimble yet focused responses help keep steady control amid fast movement.",
+      "reversed": null
+    },
+    "wands_09": {
+      "name": "Nine of Wands",
+      "keywords": ["resilience", "vigilance", "nearly there"],
+      "upright": "Weariness from earlier obstacles shows in the bandaged figure still standing watch beside eight upright staves. Reserves may feel thin, yet quiet persistence and alert boundaries can carry the effort through its final stretch.",
+      "reversed": null
+    },
+    "wands_10": {
+      "name": "Ten of Wands",
+      "keywords": ["overload", "responsibility", "priorities"],
+      "upright": "Hunching forward under ten heavy staves that block the view ahead reveals responsibilities growing beyond sustainable limits. Setting down nonessential tasks or sharing the weight helps restore breathing room so goals remain reachable.",
+      "reversed": null
+    },
+    "wands_11": {
+      "name": "Page of Wands",
+      "keywords": ["exploration", "fresh spirit", "curiosity"],
+      "upright": "A young traveler in the desert eyeing a sprouting staff brings eager curiosity, playful experimentation, and quick receptiveness to fresh ideas. This lively outlook fuels discovery, though steady persistence keeps interest from cooling too soon.",
+      "reversed": null
+    },
+    "wands_12": {
+      "name": "Knight of Wands",
+      "keywords": ["bold drive", "high energy", "spontaneous"],
+      "upright": "A rider urging a leaping horse across desert dunes displays boldness, agility, and fierce enthusiasm for putting plans in motion. Swift action breaks through stagnation, provided urgency does not overlook crucial details.",
+      "reversed": null
+    },
+    "wands_13": {
+      "name": "Queen of Wands",
+      "keywords": ["charisma", "independence", "magnetism"],
+      "upright": "Seated upright holding a sunflower with a composed black cat nearby, this queen radiates warm self-assurance and independence. Her blend of firmness and friendliness energizes any room without needing to overshadow others.",
+      "reversed": null
+    },
+    "wands_14": {
+      "name": "King of Wands",
+      "keywords": ["leadership", "grand vision", "decisiveness"],
+      "upright": "A flame-crowned king gripping a living staff upon a lion-carved throne embodies bold vision and courage to champion ideas. Leadership like this rallies people through steady example, as long as differing viewpoints remain welcome.",
+      "reversed": null
+    },
+    "cups_01": {
+      "name": "Ace of Cups",
+      "keywords": ["open heart", "sincerity", "new feeling"],
+      "upright": "An open generosity of heart emerges like a golden chalice overflowing in five streams toward lotus blossoms below. Moments like this welcome sincerity, quiet emotion, or fresh openness without rushing to hold feelings back.",
+      "reversed": null
+    },
+    "cups_02": {
+      "name": "Two of Cups",
+      "keywords": ["mutual trust", "closeness", "equality"],
+      "upright": "Mutual respect deepens when two people meet on equal footing, like two figures raising cups toward one another in warm rapport. Space opens for tending closeness, reaching quiet understanding, or keeping honest conversation alive.",
+      "reversed": null
+    },
+    "cups_03": {
+      "name": "Three of Cups",
+      "keywords": ["togetherness", "celebration", "support"],
+      "upright": "The warmth of trusted company comes alive as three figures lift their cups together in a fruitful garden. Sharing good news, easy laughter, or simply showing up for one another quietly renews emotional energy.",
+      "reversed": null
+    },
+    "cups_04": {
+      "name": "Four of Cups",
+      "keywords": ["apathy", "inward focus", "missed offer"],
+      "upright": "Emotional fatigue can lock attention onto three cups on the ground while sitting cross-armed beneath a tree. Meanwhile, a fourth cup extended quietly from a cloud risks going unnoticed when the heart stays guarded.",
+      "reversed": null
+    },
+    "cups_05": {
+      "name": "Five of Cups",
+      "keywords": ["loss", "disappointment", "remaining hope"],
+      "upright": "A dark-cloaked figure gazes down at three spilled cups, understandable when disappointment or loss feels heavy. Right behind that shoulder, two cups remain standing intact, waiting to be noticed as sorrow gradually eases.",
+      "reversed": null
+    },
+    "cups_06": {
+      "name": "Six of Cups",
+      "keywords": ["nostalgia", "memories", "innocence"],
+      "upright": "Old memories surface easily, much like a flower-filled cup exchanged inside a quiet sunlit courtyard. Revisiting fond recollections warms the heart, as long as longing for the past does not hold back present living.",
+      "reversed": null
+    },
+    "cups_07": {
+      "name": "Seven of Cups",
+      "keywords": ["daydreams", "many options", "illusion"],
+      "upright": "Seven cups drifting among clouds present tempting and bewildering visions, from jewels to distant castles. When too many desires crowd together at once, sorting out what rests on solid ground matters far more than chasing fantasy.",
+      "reversed": null
+    },
+    "cups_08": {
+      "name": "Eight of Cups",
+      "keywords": ["walking away", "seeking meaning", "letting go"],
+      "upright": "Leaving eight neatly stacked cups behind to climb rugged hills under moonlight is never an easy choice. Stepping away usually grows from an honest realization that what once felt enough no longer satisfies deeply.",
+      "reversed": null
+    },
+    "cups_09": {
+      "name": "Nine of Cups",
+      "keywords": ["contentment", "gratitude", "comfort"],
+      "upright": "Relaxing comfortably in front of nine neatly arranged cups signals heartfelt satisfaction with good outcomes earned so far. Appreciating what has arrived supports genuine gratitude without letting ease turn into complacency.",
+      "reversed": null
+    },
+    "cups_10": {
+      "name": "Ten of Cups",
+      "keywords": ["harmony", "belonging", "inner peace"],
+      "upright": "Emotional peace and belonging shine through a rainbow of ten cups arching above a riverside home. Lasting fulfillment rarely grows from perfection; more often it takes root through warm acceptance among people held close.",
+      "reversed": null
+    },
+    "cups_11": {
+      "name": "Page of Cups",
+      "keywords": ["imagination", "curiosity", "pleasant surprise"],
+      "upright": "A young figure startled by a fish peeking out of a cup shows genuine curiosity and openness to small surprises. This gentle, imaginative disposition approaches emotional lessons willingly without pretending to know everything already.",
+      "reversed": null
+    },
+    "cups_12": {
+      "name": "Knight of Cups",
+      "keywords": ["idealism", "romance", "following the heart"],
+      "upright": "A rider on a white horse advancing steadily with an outstretched cup expresses idealism, grace, and readiness to follow heartfelt inspiration. Sincere intentions and charm carry real warmth, provided hopes stay anchored in reality.",
+      "reversed": null
+    },
+    "cups_13": {
+      "name": "Queen of Cups",
+      "keywords": ["empathy", "tenderness", "inner sensitivity"],
+      "upright": "Seated beside still water while gazing at an ornate chalice, this queen embodies deep empathy and patience to listen without hasty judgment. Rich sensitivity is a gift, though healthy boundaries protect inner balance from draining away.",
+      "reversed": null
+    },
+    "cups_14": {
+      "name": "King of Cups",
+      "keywords": ["emotional maturity", "composure", "wisdom"],
+      "upright": "A throne floating steadily atop rolling waves marks emotional maturity that stays grounded even while currents swell around it. Such balance pairs compassion with self-command, meeting turbulent moments wisely without sinking into passing drama.",
+      "reversed": null
+    },
+    "swords_01": {
+      "name": "Ace of Swords",
+      "keywords": ["clarity", "sharp insight", "honesty"],
+      "upright": "An upright sword piercing a crown above jagged peaks brings sudden mental clarity amid tangled questions. Fresh insight cuts straight to the core, opening space for honest decisions and plain-spoken conversations.",
+      "reversed": null
+    },
+    "swords_02": {
+      "name": "Two of Swords",
+      "keywords": ["stalemate", "postponement", "weighing options"],
+      "upright": "Seated with eyes covered before open water, holding two balanced blades, this figure pauses between two equally heavy options. Delaying a decision creates temporary breathing room until the mind feels ready to face avoided facts.",
+      "reversed": null
+    },
+    "swords_03": {
+      "name": "Three of Swords",
+      "keywords": ["heartache", "sorrow", "painful truth"],
+      "upright": "A heart pierced by three blades under falling rain captures disappointment or emotional hurt that feels hard to sidestep. Acknowledging painful feelings honestly cannot change circumstances overnight, yet it makes space for heavy burdens to gradually ease.",
+      "reversed": null
+    },
+    "swords_04": {
+      "name": "Four of Swords",
+      "keywords": ["rest", "mental recovery", "quiet"],
+      "upright": "Inside a quiet chamber beneath stained glass windows, a resting figure steps back from noisy thoughts and debate. Deliberate stillness helps restore mental balance so upcoming choices grow from composure rather than exhaustion.",
+      "reversed": null
+    },
+    "swords_05": {
+      "name": "Five of Swords",
+      "keywords": ["conflict", "ego", "cost of winning"],
+      "upright": "Under rough, windswept clouds, one figure gathers fallen blades while two others walk away with slumped shoulders. Winning an argument rings hollow when trust frays and everyone involved leaves feeling worn down.",
+      "reversed": null
+    },
+    "swords_06": {
+      "name": "Six of Swords",
+      "keywords": ["transition", "leaving turmoil", "quieter waters"],
+      "upright": "A boat carrying six upright blades glides away from choppy waves toward a gentler riverbank ahead. Moving past a heavy chapter rarely feels effortless at first, yet distance gradually allows the mind to breathe easier.",
+      "reversed": null
+    },
+    "swords_07": {
+      "name": "Seven of Swords",
+      "keywords": ["strategy", "avoidance", "quiet planning"],
+      "upright": "A figure slipping away quietly with five blades past distant tents points to tactical maneuvering, avoiding open confrontation, or plans kept private. Taking an indirect route can conserve energy, though what gets left behind deserves careful thought.",
+      "reversed": null
+    },
+    "swords_08": {
+      "name": "Eight of Swords",
+      "keywords": ["feeling trapped", "self-doubt", "room to move"],
+      "upright": "A blindfolded figure stands among eight blades with bindings that appear notably loose. Feeling stuck can register as completely real, yet even amid heavy uncertainty, small openings for careful movement may still remain within reach.",
+      "reversed": null
+    },
+    "swords_09": {
+      "name": "Nine of Swords",
+      "keywords": ["worry", "heavy thoughts", "restless night"],
+      "upright": "In a darkened room, a figure sits upright on a bed with hands over eyes beneath nine hanging blades. Racing thoughts late at night easily magnify worries, and speaking openly with someone trusted can help lighten the weight.",
+      "reversed": null
+    },
+    "swords_10": {
+      "name": "Ten of Swords",
+      "keywords": ["exhaustion point", "chapter closing", "early dawn"],
+      "upright": "A weary figure resting along the water's edge marks a point of saturation after a long, draining struggle. Although skies overhead remain dark, pale dawn along the horizon signals that the hardest stretch is beginning to ease.",
+      "reversed": null
+    },
+    "swords_11": {
+      "name": "Page of Swords",
+      "keywords": ["critical eye", "alertness", "curiosity"],
+      "upright": "Under brisk wind and racing clouds, a youth grips an upright sword while glancing sideways with sharp alertness. An agile mind enjoys asking questions, spotting overlooked details, and testing claims before accepting anything at face value.",
+      "reversed": null
+    },
+    "swords_12": {
+      "name": "Knight of Swords",
+      "keywords": ["swiftness", "directness", "haste"],
+      "upright": "A rider charging into fierce winds with blade raised displays quick thinking, blunt honesty, and nerve to strike straight toward the core. Such sharp pace cuts through confusion rapidly, though overly blunt words can bruise nearby feelings.",
+      "reversed": null
+    },
+    "swords_13": {
+      "name": "Queen of Swords",
+      "keywords": ["lucidity", "clear boundaries", "objectivity"],
+      "upright": "Seated upright high above the clouds with raised sword and open hand, this queen values direct honesty without needless detours. Hard-won experience sharpens her ability to read situations objectively while setting healthy personal boundaries.",
+      "reversed": null
+    },
+    "swords_14": {
+      "name": "King of Swords",
+      "keywords": ["sound reason", "integrity", "firm judgment"],
+      "upright": "A king holding an upright blade against clouded skies prioritizes sound logic, integrity, and fair evaluation when weighing complex matters. Steady reasoning provides dependable direction whenever discussion grows tangled with confusion.",
+      "reversed": null
+    },
+    "pentacles_01": {
+      "name": "Ace of Pentacles",
+      "keywords": ["tangible seed", "practical chance", "foundation"],
+      "upright": "A hand reaching from clouds to offer a golden coin above an arched garden path opens a practical opportunity worth tending early. Fresh ventures or skills call for patience and steady routine to grow into reliable ground.",
+      "reversed": null
+    },
+    "pentacles_02": {
+      "name": "Two of Pentacles",
+      "keywords": ["adaptability", "balance", "flexibility"],
+      "upright": "Two coins looped inside an infinity ribbon before rolling waves illustrate the effort of keeping rhythm amid shifting demands. Flexible management of time and energy keeps daily priorities moving steadily without tipping over.",
+      "reversed": null
+    },
+    "pentacles_03": {
+      "name": "Three of Pentacles",
+      "keywords": ["collaboration", "craftsmanship", "work quality"],
+      "upright": "Craftsmanship deepens considerably when distinct skills complement each other, like an artisan carving stone arches beside architects and observers. Welcome feedback on practical details strengthens the work right from its early stages.",
+      "reversed": null
+    },
+    "pentacles_04": {
+      "name": "Four of Pentacles",
+      "keywords": ["security", "holding tight", "reluctance to share"],
+      "upright": "Clutching one coin tightly at the chest while anchoring two underfoot, a figure outside city walls centers everything on preserving safety. Careful thrift helps, yet overly rigid control can restrict natural room to move.",
+      "reversed": null
+    },
+    "pentacles_05": {
+      "name": "Five of Pentacles",
+      "keywords": ["hardship", "weariness", "seeking support"],
+      "upright": "Two figures trudge through cold snow directly beneath a warmly glowing stained-glass window. Lean stretches feel draining and heavy on spirit, yet practical assistance or shelter may sit closer at hand than it first appears.",
+      "reversed": null
+    },
+    "pentacles_06": {
+      "name": "Six of Pentacles",
+      "keywords": ["generosity", "reciprocity", "sharing"],
+      "upright": "Scales in one hand and coins distributed from the other highlight the give-and-take of fair support. Genuine generosity and openness to receiving help both depend on honesty so uneven power does not quietly creep in.",
+      "reversed": null
+    },
+    "pentacles_07": {
+      "name": "Seven of Pentacles",
+      "keywords": ["reviewing progress", "patience", "gradual yield"],
+      "upright": "Leaning briefly on a garden hoe while studying a bush heavy with seven coins invites pausing to assess long-term effort. Lasting harvests rarely mature overnight, making thoughtful review wiser than uprooting steady work too soon.",
+      "reversed": null
+    },
+    "pentacles_08": {
+      "name": "Eight of Pentacles",
+      "keywords": ["diligence", "steady practice", "mastery"],
+      "upright": "An artisan engraving coins one by one at a wooden bench demonstrates quiet devotion to refining skill through repetition. Durable progress grows out of patient daily attention to small details rather than shortcuts.",
+      "reversed": null
+    },
+    "pentacles_09": {
+      "name": "Nine of Pentacles",
+      "keywords": ["self-reliance", "maturity", "earned grace"],
+      "upright": "Standing composed amid lush grapevines with a hooded falcon perched on one arm portrays quiet sufficiency and independence, cultivated slowly through steady standards and thoughtful personal boundaries.",
+      "reversed": null
+    },
+    "pentacles_10": {
+      "name": "Ten of Pentacles",
+      "keywords": ["lasting legacy", "continuity", "stability"],
+      "upright": "A sheltered stone courtyard gathering several generations points toward building foundations meant to outlast short-term concerns. Whole stability encompasses more than material comfort; it rests on shared trust, heritage, and safe ground passed along.",
+      "reversed": null
+    },
+    "pentacles_11": {
+      "name": "Page of Pentacles",
+      "keywords": ["eager learner", "practical", "earnestness"],
+      "upright": "A young figure in a green field studying a coin closely in both hands shows earnest curiosity and respect for foundational steps. Rather than chasing instant results, this approach values understanding each stage realistically from the start.",
+      "reversed": null
+    },
+    "pentacles_12": {
+      "name": "Knight of Pentacles",
+      "keywords": ["consistency", "dependability", "thoroughness"],
+      "upright": "A rider on a dark horse paused beside freshly plowed furrows brings patient, methodical dependability to finishing commitments. Steady pacing builds durable foundations, even when daily routine begins to feel overly slow or inflexible.",
+      "reversed": null
+    },
+    "pentacles_13": {
+      "name": "Queen of Pentacles",
+      "keywords": ["practical care", "warmth", "stewardship"],
+      "upright": "Seated inside a lush garden cradling a single coin, this queen radiates grounded warmth and attentive care. She nurtures everyday comfort skillfully for those around her, provided personal rest does not get crowded out.",
+      "reversed": null
+    },
+    "pentacles_14": {
+      "name": "King of Pentacles",
+      "keywords": ["reliability", "seasoned stewardship", "steady ground"],
+      "upright": "A king seated firmly on a bull-carved throne amid ripe vineyards embodies seasoned stewardship and quiet stability. This composed, measured presence fosters dependable security for everyone nearby without needing loud display.",
+      "reversed": null
+    }
+  }
+}
