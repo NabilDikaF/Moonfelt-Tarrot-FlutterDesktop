@@ -430,223 +430,238 @@ class _TableScreenState extends ConsumerState<TableScreen>
             body: TableBackdrop(
               showCornerOrnaments: true,
               child: SafeArea(
-                child: deckLoad.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: AppTheme.accent),
-              ),
-              error: (error, _) => Center(
-                child: Text(
-                  'Gagal memuat meja: $error',
-                  style: AppTheme.bodyStyle.copyWith(color: AppTheme.error),
-                ),
-              ),
-              data: (_) {
-                if (readingState.deck.isEmpty) {
-                  return const Center(
+                child: LayoutBuilder(
+                  builder: (context, viewportConstraints) {
+                    final headerHeight = AppTheme.responsiveHeaderHeight(
+                      viewportConstraints.maxHeight,
+                    );
+                    return deckLoad.when(
+                  loading: () => const Center(
                     child: CircularProgressIndicator(color: AppTheme.accent),
-                  );
-                }
+                  ),
+                  error: (error, _) => Center(
+                    child: Text(
+                      'Gagal memuat meja: $error',
+                      style: AppTheme.bodyStyle.copyWith(color: AppTheme.error),
+                    ),
+                  ),
+                  data: (_) {
+                    if (readingState.deck.isEmpty) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: AppTheme.accent),
+                      );
+                    }
 
-                final isFocusOrReveal =
-                    readingState.phase == ReadingPhase.focusing ||
-                    readingState.phase == ReadingPhase.revealing;
-                // Mode bersih v0.2 nanti juga akan menyembunyikan teks petunjuk ini.
-                final pickingHint =
-                    readingState.phase == ReadingPhase.picking
-                    ? buildPickingHintText(
-                        targetCount: readingState.targetCount,
-                        pickedCount: readingState.pickedCards.length,
-                      )
-                    : null;
+                    final isFocusOrReveal =
+                        readingState.phase == ReadingPhase.focusing ||
+                        readingState.phase == ReadingPhase.revealing;
+                    final pickingHint =
+                        readingState.phase == ReadingPhase.picking
+                        ? buildPickingHintText(
+                            targetCount: readingState.targetCount,
+                            pickedCount: readingState.pickedCards.length,
+                          )
+                        : null;
 
-                return Stack(
-                  key: _stackKey,
-                  children: [
-                    if (readingState.phase == ReadingPhase.shuffling)
-                      ShuffleAnimation(
-                        key: ValueKey('shuffle_${readingState.readingGeneration}'),
-                        cardWidth: AnimationConfig.shuffleDeckCardWidth,
-                        backImageProvider: _sharedBackProvider,
-                        onComplete: () {
-                          ref.read(readingProvider.notifier).onShuffleComplete();
-                        },
-                      )
-                    else
-                      IgnorePointer(
-                        ignoring: isFocusOrReveal,
-                        child: AnimatedOpacity(
-                          opacity: isFocusOrReveal ? 0.0 : 1.0,
-                          duration: AnimationConfig.focusDuration,
-                          curve: AnimationConfig.curve,
-                          child: Column(
-                            children: [
-                              // Ruang header terdedikasi agar tombol kocok ulang & teks petunjuk tidak menutupi grid.
-                              const SizedBox(height: AppTheme.tableHeaderHeight),
-                              Expanded(
-                                child: ShaderMask(
-                                  blendMode: BlendMode.dstIn,
-                                  shaderCallback: (bounds) {
-                                    const fadeHeight = AppTheme.gridBottomFadeHeight;
-                                    final stopStart = bounds.height > fadeHeight
-                                        ? (bounds.height - fadeHeight) / bounds.height
-                                        : 0.85;
-                                    return LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: const [
-                                        AppTheme.maskOpaque,
-                                        AppTheme.maskOpaque,
-                                        AppTheme.transparent,
-                                      ],
-                                      stops: [0.0, stopStart, 1.0],
-                                    ).createShader(bounds);
-                                  },
-                                  child: CardGrid(
-                                    key: ValueKey(
-                                      'grid_${readingState.readingGeneration}',
+                    return Stack(
+                      key: _stackKey,
+                      children: [
+                        if (readingState.phase == ReadingPhase.shuffling)
+                          ShuffleAnimation(
+                            key: ValueKey('shuffle_${readingState.readingGeneration}'),
+                            cardWidth: AnimationConfig.shuffleDeckCardWidth,
+                            backImageProvider: _sharedBackProvider,
+                            onComplete: () {
+                              ref.read(readingProvider.notifier).onShuffleComplete();
+                            },
+                          )
+                        else
+                          IgnorePointer(
+                            ignoring: isFocusOrReveal,
+                            child: AnimatedOpacity(
+                              opacity: isFocusOrReveal ? 0.0 : 1.0,
+                              duration: AnimationConfig.focusDuration,
+                              curve: AnimationConfig.curve,
+                              child: Column(
+                                children: [
+                                  // Ruang header responsif agar tombol kocok ulang & teks petunjuk tidak menutupi grid.
+                                  SizedBox(height: headerHeight),
+                                  Expanded(
+                                    child: ShaderMask(
+                                      blendMode: BlendMode.dstIn,
+                                      shaderCallback: (bounds) {
+                                        const fadeHeight = AppTheme.gridBottomFadeHeight;
+                                        final stopStart = bounds.height > fadeHeight
+                                            ? (bounds.height - fadeHeight) / bounds.height
+                                            : 0.85;
+                                        return LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: const [
+                                            AppTheme.maskOpaque,
+                                            AppTheme.maskOpaque,
+                                            AppTheme.transparent,
+                                          ],
+                                          stops: [0.0, stopStart, 1.0],
+                                        ).createShader(bounds);
+                                      },
+                                      child: CardGrid(
+                                        key: ValueKey(
+                                          'grid_${readingState.readingGeneration}',
+                                        ),
+                                        deck: readingState.deck,
+                                        tableTilts: readingState.tableTilts,
+                                        pickedPositions: readingState.pickedPositions,
+                                        scrollController: _gridScrollController,
+                                        backImageProvider: _sharedBackProvider,
+                                        isInputLocked: readingState.isInputLocked,
+                                        isDealing:
+                                            readingState.phase == ReadingPhase.dealing,
+                                        hiddenPositionsDuringDeal:
+                                            readingState.phase == ReadingPhase.dealing
+                                            ? _hiddenDuringDeal
+                                            : const {},
+                                        onCardTap: _handleCardTap,
+                                      ),
                                     ),
-                                    deck: readingState.deck,
-                                    tableTilts: readingState.tableTilts,
-                                    pickedPositions: readingState.pickedPositions,
-                                    scrollController: _gridScrollController,
-                                    backImageProvider: _sharedBackProvider,
-                                    isInputLocked: readingState.isInputLocked,
-                                    isDealing:
-                                        readingState.phase == ReadingPhase.dealing,
-                                    hiddenPositionsDuringDeal:
-                                        readingState.phase == ReadingPhase.dealing
-                                        ? _hiddenDuringDeal
-                                        : const {},
-                                    onCardTap: _handleCardTap,
                                   ),
+                                  SlotBar(
+                                    targetCount: readingState.targetCount,
+                                    pickedCount: readingState.pickedCards.length,
+                                    slotKeys: _slotKeys,
+                                    incomingSlotIndices: incomingSlots,
+                                    isInputLocked: readingState.isInputLocked,
+                                    backImageProvider: _sharedBackProvider,
+                                    hideChrome: effectiveCleanHidden,
+                                    onPickRandom: _handlePickRandom,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        if (readingState.phase == ReadingPhase.dealing)
+                          DealAnimationOverlay(
+                            key: ValueKey('deal_${readingState.readingGeneration}'),
+                            deck: readingState.deck,
+                            tableTilts: readingState.tableTilts,
+                            backImageProvider: _sharedBackProvider,
+                            onCardsLanded: (positions) {
+                              if (mounted) {
+                                setState(() {
+                                  _hiddenDuringDeal.removeAll(positions);
+                                });
+                              }
+                            },
+                            onComplete: _completeDealingNow,
+                            onSkip: _completeDealingNow,
+                          ),
+                        if (isFocusOrReveal)
+                          FocusedCardsView(
+                            key: ValueKey(
+                              'focus_${readingState.readingGeneration}',
+                            ),
+                            pickedCards: readingState.pickedCards,
+                            revealedSlotIndices: readingState.revealedSlotIndices,
+                            flipCompletedSlots: _flipCompletedSlots,
+                            showCardName: settings.showCardName,
+                            showMeaning: settings.showMeaning,
+                            activeSlotIndex: readingState.activeSlotIndex,
+                            lastRevealedSlotIndex: readingState.lastRevealedSlotIndex,
+                            isFocusing:
+                                readingState.phase == ReadingPhase.focusing,
+                            topInset: headerHeight,
+                            backImageProvider: _sharedBackProvider,
+                            cardNameResolver: (card) =>
+                                meaningsResult?.displayNameFor(card) ?? card.nameEn,
+                            meaningResolver: (card) =>
+                                meaningsResult?.meaningFor(card.id),
+                            onFocusComplete: () {
+                              ref.read(readingProvider.notifier).onFocusComplete();
+                              if (mounted && !_focusNode.hasFocus) {
+                                _focusNode.requestFocus();
+                              }
+                            },
+                            onCardTap: (slotIndex) {
+                              ref.read(readingProvider.notifier).revealAt(slotIndex);
+                            },
+                            onSelectActiveCard: (slotIndex) {
+                              ref.read(readingProvider.notifier).selectActiveSlot(slotIndex);
+                            },
+                            onCardFlipComplete: (slotIndex) {
+                              if (mounted) {
+                                setState(() {
+                                  _flipCompletedSlots.add(slotIndex);
+                                });
+                              }
+                            },
+                          ),
+                        for (final flight in _flights)
+                          _FlyingCardOverlay(
+                            entry: flight,
+                            backImageProvider: _sharedBackProvider,
+                          ),
+                        // Header atas berada di dalam batas tableCornerClearance agar ornamen sudut emas utuh.
+                        Positioned(
+                          top: 0,
+                          left: AppTheme.tableCornerClearance,
+                          right: AppTheme.tableCornerClearance,
+                          height: headerHeight,
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 42),
+                              Expanded(
+                                child: Center(
+                                  child: isFocusOrReveal &&
+                                          readingState.question.isNotEmpty
+                                      ? Text(
+                                          '"${readingState.question}"',
+                                          key: const Key('reading_question_banner'),
+                                          style: AppTheme.questionBannerStyle,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        )
+                                      : AnimatedOpacity(
+                                          key: const Key('picking_hint_opacity'),
+                                          opacity: (!effectiveCleanHidden &&
+                                                  pickingHint != null)
+                                              ? 1.0
+                                              : 0.0,
+                                          duration:
+                                              AnimationConfig.captionFadeDuration,
+                                          curve: AnimationConfig.curve,
+                                          child: Text(
+                                            pickingHint ?? '',
+                                            style: AppTheme.pickingHintStyle,
+                                          ),
+                                        ),
                                 ),
                               ),
-                              SlotBar(
-                                targetCount: readingState.targetCount,
-                                pickedCount: readingState.pickedCards.length,
-                                slotKeys: _slotKeys,
-                                incomingSlotIndices: incomingSlots,
-                                isInputLocked: readingState.isInputLocked,
-                                backImageProvider: _sharedBackProvider,
-                                hideChrome: effectiveCleanHidden,
-                                onPickRandom: _handlePickRandom,
+                              // Ikon mata arti cepat di 2.7 nanti ikut memakai effectiveCleanHidden.
+                              IgnorePointer(
+                                ignoring: effectiveCleanHidden,
+                                child: AnimatedOpacity(
+                                  key: const Key('reshuffle_opacity'),
+                                  opacity: effectiveCleanHidden ? 0.0 : 1.0,
+                                  duration: AnimationConfig.captionFadeDuration,
+                                  curve: AnimationConfig.curve,
+                                  child: CircularReshuffleButton(
+                                    enabled: readingState.canReshuffle,
+                                    onPressed: _handleReshuffle,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                    if (readingState.phase == ReadingPhase.dealing)
-                      DealAnimationOverlay(
-                        key: ValueKey('deal_${readingState.readingGeneration}'),
-                        deck: readingState.deck,
-                        tableTilts: readingState.tableTilts,
-                        backImageProvider: _sharedBackProvider,
-                        onCardsLanded: (positions) {
-                          if (mounted) {
-                            setState(() {
-                              _hiddenDuringDeal.removeAll(positions);
-                            });
-                          }
-                        },
-                        onComplete: _completeDealingNow,
-                        onSkip: _completeDealingNow,
-                      ),
-                    if (isFocusOrReveal)
-                      FocusedCardsView(
-                        key: ValueKey(
-                          'focus_${readingState.readingGeneration}',
-                        ),
-                        pickedCards: readingState.pickedCards,
-                        revealedSlotIndices: readingState.revealedSlotIndices,
-                        flipCompletedSlots: _flipCompletedSlots,
-                        showCardName: settings.showCardName,
-                        isFocusing:
-                            readingState.phase == ReadingPhase.focusing,
-                        backImageProvider: _sharedBackProvider,
-                        cardNameResolver: (card) =>
-                            meaningsResult?.displayNameFor(card) ?? card.nameEn,
-                        onFocusComplete: () {
-                          ref.read(readingProvider.notifier).onFocusComplete();
-                          if (mounted && !_focusNode.hasFocus) {
-                            _focusNode.requestFocus();
-                          }
-                        },
-                        onCardTap: (slotIndex) {
-                          ref.read(readingProvider.notifier).revealAt(slotIndex);
-                        },
-                        onCardFlipComplete: (slotIndex) {
-                          if (mounted) {
-                            setState(() {
-                              _flipCompletedSlots.add(slotIndex);
-                            });
-                          }
-                        },
-                      ),
-                    for (final flight in _flights)
-                      _FlyingCardOverlay(
-                        entry: flight,
-                        backImageProvider: _sharedBackProvider,
-                      ),
-                    // Header atas berada di dalam batas tableCornerClearance agar ornamen sudut emas utuh.
-                    Positioned(
-                      top: 0,
-                      left: AppTheme.tableCornerClearance,
-                      right: AppTheme.tableCornerClearance,
-                      height: AppTheme.tableHeaderHeight,
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 42),
-                          Expanded(
-                            child: Center(
-                              child: isFocusOrReveal &&
-                                      readingState.question.isNotEmpty
-                                  ? Text(
-                                      '"${readingState.question}"',
-                                      key: const Key('reading_question_banner'),
-                                      style: AppTheme.questionBannerStyle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    )
-                                  : AnimatedOpacity(
-                                      key: const Key('picking_hint_opacity'),
-                                      opacity: (!effectiveCleanHidden &&
-                                              pickingHint != null)
-                                          ? 1.0
-                                          : 0.0,
-                                      duration:
-                                          AnimationConfig.captionFadeDuration,
-                                      curve: AnimationConfig.curve,
-                                      child: Text(
-                                        pickingHint ?? '',
-                                        style: AppTheme.pickingHintStyle,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                          // Ikon mata arti cepat di 2.7 nanti ikut memakai effectiveCleanHidden.
-                          IgnorePointer(
-                            ignoring: effectiveCleanHidden,
-                            child: AnimatedOpacity(
-                              key: const Key('reshuffle_opacity'),
-                              opacity: effectiveCleanHidden ? 0.0 : 1.0,
-                              duration: AnimationConfig.captionFadeDuration,
-                              curve: AnimationConfig.curve,
-                              child: CircularReshuffleButton(
-                                enabled: readingState.canReshuffle,
-                                onPressed: _handleReshuffle,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                      ],
+                    );
+                  },
                 );
-              },
+                  },
+                ),
+              ),
             ),
           ),
-        ),
-      ),
         ),
       ),
     );

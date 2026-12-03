@@ -8,6 +8,8 @@ enum ReadingPhase { shuffling, dealing, picking, focusing, revealing }
 
 /// State murni untuk satu sesi pembacaan di meja tarot.
 class ReadingState {
+  static const Object _unset = Object();
+
   const ReadingState({
     required this.phase,
     required this.deck,
@@ -18,6 +20,8 @@ class ReadingState {
     required this.revealedSlotIndices,
     required this.readingGeneration,
     this.question = '',
+    this.activeSlotIndex,
+    this.lastRevealedSlotIndex,
   });
 
   factory ReadingState.initial({int targetCount = AppConstants.defaultCardCount}) {
@@ -31,6 +35,8 @@ class ReadingState {
       revealedSlotIndices: const {},
       readingGeneration: 0,
       question: '',
+      activeSlotIndex: null,
+      lastRevealedSlotIndex: null,
     );
   }
 
@@ -43,6 +49,8 @@ class ReadingState {
   final Set<int> revealedSlotIndices;
   final int readingGeneration;
   final String question;
+  final int? activeSlotIndex;
+  final int? lastRevealedSlotIndex;
 
   bool get isInputLocked =>
       phase == ReadingPhase.shuffling || phase == ReadingPhase.dealing;
@@ -74,6 +82,8 @@ class ReadingState {
     Set<int>? revealedSlotIndices,
     int? readingGeneration,
     String? question,
+    Object? activeSlotIndex = _unset,
+    Object? lastRevealedSlotIndex = _unset,
   }) {
     return ReadingState(
       phase: phase ?? this.phase,
@@ -85,6 +95,12 @@ class ReadingState {
       revealedSlotIndices: revealedSlotIndices ?? this.revealedSlotIndices,
       readingGeneration: readingGeneration ?? this.readingGeneration,
       question: question ?? this.question,
+      activeSlotIndex: identical(activeSlotIndex, _unset)
+          ? this.activeSlotIndex
+          : activeSlotIndex as int?,
+      lastRevealedSlotIndex: identical(lastRevealedSlotIndex, _unset)
+          ? this.lastRevealedSlotIndex
+          : lastRevealedSlotIndex as int?,
     );
   }
 }
@@ -215,7 +231,20 @@ class ReadingController {
         ...state.revealedSlotIndices,
         slotIndex,
       }),
+      activeSlotIndex: slotIndex,
+      lastRevealedSlotIndex: slotIndex,
     );
+  }
+
+  ReadingState selectActiveSlot(ReadingState state, int slotIndex) {
+    if (state.phase != ReadingPhase.revealing) return state;
+    if (!state.revealedSlotIndices.contains(slotIndex)) return state;
+    return state.copyWith(activeSlotIndex: slotIndex);
+  }
+
+  ReadingState syncActiveToLastRevealed(ReadingState state) {
+    if (state.lastRevealedSlotIndex == null) return state;
+    return state.copyWith(activeSlotIndex: state.lastRevealedSlotIndex);
   }
 
   ReadingState reshuffle(

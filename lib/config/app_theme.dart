@@ -59,7 +59,17 @@ abstract final class AppTheme {
   static const double gridVerticalPadding = 16.0;
   static const double gridBottomFadeHeight = 36.0;
   static const double tableHeaderHeight = 60.0;
+  static const double headerHeightFraction = 0.08;
+  static const double headerHeightMin = 56.0;
+  static const double headerHeightMax = 76.0;
+  static const double meaningKeywordRadius = 20.0;
   static const double slotBarEstimatedHeight = 108.0;
+
+  static double responsiveHeaderHeight(double viewportHeight) =>
+      (viewportHeight * headerHeightFraction).clamp(
+        headerHeightMin,
+        headerHeightMax,
+      );
   static const Color pickingHintColor = Color(0xE0F3EFE6);
   static const Color maskOpaque = Color(0xFFFFFFFF);
   static const Color keycapFill = Color(0x9912161E);
@@ -303,6 +313,48 @@ abstract final class AppTheme {
     fontWeight: FontWeight.w400,
     letterSpacing: 0.4,
     color: pickingHintColor,
+  );
+
+  static const TextStyle meaningIndicatorStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.6,
+    color: accent,
+  );
+
+  static const TextStyle meaningTitleStyle = TextStyle(
+    fontFamily: displayFont,
+    fontSize: 30,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.8,
+    height: 1.15,
+    color: textPrimary,
+  );
+
+  static const TextStyle meaningKeywordStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0.4,
+    color: accent,
+  );
+
+  static const TextStyle meaningBodyStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 18,
+    fontWeight: FontWeight.w400,
+    height: 1.6,
+    color: textPrimary,
+  );
+
+  static const TextStyle meaningFallbackStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    fontStyle: FontStyle.italic,
+    height: 1.5,
+    color: textSecondary,
   );
 
   static const TextStyle buttonTextStyle = TextStyle(

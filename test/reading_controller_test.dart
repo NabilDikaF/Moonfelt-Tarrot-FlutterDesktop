@@ -59,12 +59,32 @@ void main() {
 
       // Campur buka dengan klik bebas (index 1) dan Space (index 0, lalu 2).
       state = controller.revealAt(state, 1);
+      expect(state.activeSlotIndex, 1);
+      expect(state.lastRevealedSlotIndex, 1);
       expect(state.nextUnrevealedSlotIndex, 0);
+
       state = controller.revealNext(state);
       expect(state.revealedSlotIndices, {1, 0});
+      expect(state.activeSlotIndex, 0);
+      expect(state.lastRevealedSlotIndex, 0);
       expect(state.nextUnrevealedSlotIndex, 2);
+
+      // Pilih kartu yang sudah terbuka mengganti activeSlotIndex tanpa mengubah lastRevealedSlotIndex.
+      state = controller.selectActiveSlot(state, 1);
+      expect(state.activeSlotIndex, 1);
+      expect(state.lastRevealedSlotIndex, 0);
+
+      // Memilih slot tertutup diabaikan.
+      state = controller.selectActiveSlot(state, 2);
+      expect(state.activeSlotIndex, 1);
+
+      state = controller.syncActiveToLastRevealed(state);
+      expect(state.activeSlotIndex, 0);
+
       state = controller.revealNext(state);
       expect(state.allRevealed, isTrue);
+      expect(state.activeSlotIndex, 2);
+      expect(state.lastRevealedSlotIndex, 2);
       expect(state.nextUnrevealedSlotIndex, isNull);
     });
 

@@ -58,6 +58,11 @@ abstract final class AnimationConfig {
   static const double flipLiftPx = 12.0;
 
   static const int captionFadeDurationMs = 280;
+  static const int splitTransitionDurationMs = 500;
+  static const int meaningPanelRevealDurationMs = 200;
+  static const double meaningPanelSlideOffsetX = 16.0;
+  static const int cardCrossFadeDurationMs = 200;
+  static const double miniCardActiveLiftPx = 6.0;
   static const int toggleDurationMs = 180;
   static const int slotGlowDurationMs = 320;
   static const int ornamentRotationSec = 90;
@@ -88,6 +93,12 @@ abstract final class AnimationConfig {
       const Duration(milliseconds: flipDurationMs);
   static Duration get captionFadeDuration =>
       const Duration(milliseconds: captionFadeDurationMs);
+  static Duration get splitTransitionDuration =>
+      const Duration(milliseconds: splitTransitionDurationMs);
+  static Duration get meaningPanelRevealDuration =>
+      const Duration(milliseconds: meaningPanelRevealDurationMs);
+  static Duration get cardCrossFadeDuration =>
+      const Duration(milliseconds: cardCrossFadeDurationMs);
   static Duration get toggleDuration =>
       const Duration(milliseconds: toggleDurationMs);
   static Duration get slotGlowDuration =>

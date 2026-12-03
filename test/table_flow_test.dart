@@ -10,12 +10,14 @@ import 'package:arcana_table/app.dart';
 import 'package:arcana_table/config/animation_config.dart';
 import 'package:arcana_table/config/app_constants.dart';
 import 'package:arcana_table/logic/card_repository.dart';
+import 'package:arcana_table/logic/meaning_repository.dart';
 import 'package:arcana_table/logic/reading_controller.dart';
 import 'package:arcana_table/models/app_settings.dart';
 import 'package:arcana_table/providers/app_providers.dart';
 import 'package:arcana_table/widgets/card_grid.dart';
 import 'package:arcana_table/widgets/circular_reshuffle_button.dart';
 import 'package:arcana_table/widgets/focused_cards_view.dart';
+import 'package:arcana_table/widgets/meaning_panel.dart';
 import 'package:arcana_table/widgets/shuffle_animation.dart';
 import 'package:arcana_table/widgets/tarot_card_view.dart';
 
@@ -23,10 +25,18 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late CardLoadResult preloadedDeck;
+  late MeaningLoadResult preloadedMeaningsId;
 
   setUpAll(() {
     final raw = File(AppConstants.cardsJsonAsset).readAsStringSync();
     preloadedDeck = CardLoadResult(cards: CardRepository.parseAndValidate(raw));
+    final rawMeanings = File(
+      AppConstants.meaningsIdAsset,
+    ).readAsStringSync();
+    preloadedMeaningsId = MeaningRepository.parseMeanings(
+      rawMeanings,
+      expectedLanguage: 'id',
+    );
   });
 
   Future<ProviderContainer> pumpApp(
@@ -42,6 +52,7 @@ void main() {
       overrides: [
         initialSettingsProvider.overrideWithValue(initialSettings),
         deckLoadProvider.overrideWith((_) async => preloadedDeck),
+        meaningsLoadProvider.overrideWith((_) async => preloadedMeaningsId),
       ],
     );
     addTearDown(container.dispose);
@@ -210,7 +221,41 @@ void main() {
     );
 
     testWidgets(
-      'shows zero meaning panel/text even when showMeaning is toggled true in v0.1',
+      'shows zero MeaningPanel when showMeaning is false and shows MeaningPanel when true',
+      (tester) async {
+        final containerOff = await pumpApp(
+          tester,
+          initialSettings: const AppSettings(
+            showMeaning: false,
+            cardCount: 1,
+            showCardName: true,
+          ),
+        );
+
+        await tester.tap(find.text('Play'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lewati'));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(AnimationConfig.shuffleDuration);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Pilih Acak'));
+        await tester.pumpAndSettle();
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pumpAndSettle();
+
+        final pickedOff = containerOff.read(readingProvider).pickedCards.single;
+        expect(find.text(pickedOff.card.nameEn.toUpperCase()), findsOneWidget);
+        expect(find.byType(MeaningPanel), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'displays MeaningPanel immediately after first card reveal when showMeaning is true',
       (tester) async {
         final container = await pumpApp(
           tester,
@@ -234,11 +279,20 @@ void main() {
         await tester.tap(find.text('Pilih Acak'));
         await tester.pumpAndSettle();
 
+        // Sebelum dibuka, panel arti belum tampil.
+        expect(find.byType(MeaningPanel), findsNothing);
+
         await tester.sendKeyEvent(LogicalKeyboardKey.space);
         await tester.pumpAndSettle();
 
         final picked = container.read(readingProvider).pickedCards.single;
-        expect(find.text(picked.card.nameEn.toUpperCase()), findsOneWidget);
+        expect(find.byType(MeaningPanel), findsOneWidget);
+        expect(find.text('KARTU 1 / 1'), findsOneWidget);
+        expect(find.byKey(const Key('meaning_card_title')), findsOneWidget);
+        expect(find.text(picked.card.nameEn), findsOneWidget);
+        expect(find.byKey(const Key('meaning_body_text')), findsOneWidget);
+        // Caption uppercase di bawah kartu aktif tidak ganda saat mode arti ON.
+        expect(find.text(picked.card.nameEn.toUpperCase()), findsNothing);
       },
     );
 
