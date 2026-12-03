@@ -15,6 +15,7 @@ import '../widgets/card_grid.dart';
 import '../widgets/circular_reshuffle_button.dart';
 import '../widgets/deal_animation_overlay.dart';
 import '../widgets/focused_cards_view.dart';
+import '../widgets/meaning_toggle_button.dart';
 import '../widgets/shuffle_animation.dart';
 import '../widgets/slot_bar.dart';
 import '../widgets/table_backdrop.dart';
@@ -252,6 +253,16 @@ class _TableScreenState extends ConsumerState<TableScreen>
         delay: Duration(milliseconds: i * AnimationConfig.flightStaggerMs),
       );
     }
+  }
+
+  void _handleToggleMeaning() {
+    final settings = ref.read(settingsProvider);
+    _onUserActivity(settings);
+    final next = !settings.showMeaning;
+    if (next && ref.read(readingProvider).revealedSlotIndices.isNotEmpty) {
+      ref.read(readingProvider.notifier).syncActiveToLastRevealed();
+    }
+    ref.read(settingsProvider.notifier).setShowMeaning(next);
   }
 
   void _handleReshuffle() {
@@ -608,7 +619,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                           height: headerHeight,
                           child: Row(
                             children: [
-                              const SizedBox(width: 42),
+                              const SizedBox(width: 92),
                               Expanded(
                                 child: Center(
                                   child: isFocusOrReveal &&
@@ -636,7 +647,20 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                         ),
                                 ),
                               ),
-                              // Ikon mata arti cepat di 2.7 nanti ikut memakai effectiveCleanHidden.
+                              IgnorePointer(
+                                ignoring: effectiveCleanHidden,
+                                child: AnimatedOpacity(
+                                  key: const Key('meaning_toggle_opacity'),
+                                  opacity: effectiveCleanHidden ? 0.0 : 1.0,
+                                  duration: AnimationConfig.captionFadeDuration,
+                                  curve: AnimationConfig.curve,
+                                  child: MeaningToggleButton(
+                                    isMeaningVisible: settings.showMeaning,
+                                    onPressed: _handleToggleMeaning,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
                               IgnorePointer(
                                 ignoring: effectiveCleanHidden,
                                 child: AnimatedOpacity(

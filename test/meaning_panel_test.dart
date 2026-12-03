@@ -18,8 +18,11 @@ import 'package:arcana_table/models/card_meaning.dart';
 import 'package:arcana_table/models/drawn_card.dart';
 import 'package:arcana_table/models/tarot_card.dart';
 import 'package:arcana_table/providers/app_providers.dart';
+import 'package:arcana_table/services/settings_service.dart';
 import 'package:arcana_table/widgets/focused_cards_view.dart';
 import 'package:arcana_table/widgets/meaning_panel.dart';
+import 'package:arcana_table/widgets/meaning_toggle_button.dart';
+import 'package:arcana_table/widgets/tarot_card_view.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -354,5 +357,98 @@ void main() {
         },
       );
     }
+
+    testWidgets(
+      'quick meaning toggle handles pre-reveal ON, mid-reading ON (last revealed active), and OFF without losing open cards',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        final container = ProviderContainer(
+          overrides: [
+            initialSettingsProvider.overrideWithValue(
+              const AppSettings(
+                showMeaning: false,
+                cardCount: 3,
+                showCardName: true,
+              ),
+            ),
+            deckLoadProvider.overrideWith(
+              (_) async => CardLoadResult(cards: allCards),
+            ),
+            meaningsLoadProvider.overrideWith((_) async => idMeanings),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const ArcanaTableApp(),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+
+        await tester.tap(find.text('Play'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lewati'));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(AnimationConfig.shuffleDuration);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Pilih Acak'));
+        await tester.pumpAndSettle();
+
+        // 1) Nyalakan toggle arti saat belum ada kartu terbuka -> tetap deret besar tertutup.
+        await tester.tap(find.byType(MeaningToggleButton));
+        await tester.pumpAndSettle();
+        expect(container.read(settingsProvider).showMeaning, isTrue);
+        expect(find.byKey(const Key('focus_row_layout')), findsOneWidget);
+        expect(find.byType(MeaningPanel), findsNothing);
+        expect((await SettingsService().load()).showMeaning, isTrue);
+
+        // Matikan kembali sebelum membuka kartu.
+        await tester.tap(find.byType(MeaningToggleButton));
+        await tester.pumpAndSettle();
+        expect(container.read(settingsProvider).showMeaning, isFalse);
+
+        // Buka kartu indeks 1 dulu, lalu indeks 0 -> keduanya terbuka dengan arti OFF.
+        final rowCards = find.descendant(
+          of: find.byType(FocusedCardsView),
+          matching: find.byType(TarotCardView),
+        );
+        await tester.tap(rowCards.at(1));
+        await tester.pumpAndSettle();
+        await tester.tap(rowCards.at(0));
+        await tester.pumpAndSettle();
+        expect(container.read(readingProvider).revealedSlotIndices, {1, 0});
+        expect(find.byType(MeaningPanel), findsNothing);
+
+        // 2) Nyalakan toggle arti saat sebagian kartu sudah terbuka -> split dengan kartu terakhir dibuka (indeks 0 = KARTU 1 / 3).
+        await tester.tap(find.byType(MeaningToggleButton));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('focus_split_layout')), findsOneWidget);
+        expect(find.text('KARTU 1 / 3'), findsOneWidget);
+        final card0 = container.read(readingProvider).pickedCards[0].card;
+        expect(
+          find.text(idMeanings.meaningFor(card0.id)!.upright),
+          findsOneWidget,
+        );
+
+        // 3) Matikan toggle arti di tengah pembacaan -> kembali ke deret besar, kartu yang sudah dibuka tetap terbuka.
+        await tester.tap(find.byType(MeaningToggleButton));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('focus_row_layout')), findsOneWidget);
+        expect(find.byType(MeaningPanel), findsNothing);
+        expect(container.read(readingProvider).revealedSlotIndices, {1, 0});
+        expect(find.text(card0.nameEn.toUpperCase()), findsOneWidget);
+        expect((await SettingsService().load()).showMeaning, isFalse);
+      },
+    );
   });
 }

@@ -59,7 +59,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('SETTING'), findsOneWidget);
-      expect(find.text('Teks arti tersedia mulai v0.2'), findsOneWidget);
+      expect(find.text('Teks arti tersedia mulai v0.2'), findsNothing);
+      expect(
+        find.text('Menampilkan panel arti di samping kartu saat dibuka'),
+        findsOneWidget,
+      );
 
       final toggles = find.byType(AppToggle);
       expect(toggles, findsNWidgets(3));
@@ -110,7 +114,7 @@ void main() {
 
       const expectedTexts = [
         'Tampilkan Arti Kartu',
-        'Teks arti tersedia mulai v0.2',
+        'Menampilkan panel arti di samping kartu saat dibuka',
         'Bahasa Arti',
         'ID',
         'EN',
