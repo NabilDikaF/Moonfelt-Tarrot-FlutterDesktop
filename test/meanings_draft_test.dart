@@ -7,23 +7,25 @@ import 'package:arcana_table/config/app_constants.dart';
 import 'package:arcana_table/logic/card_repository.dart';
 
 void main() {
-  group('meanings_id.json Major Arcana draft (2.1a)', () {
-    test('contains 22 valid neutral-reflective Major Arcana entries', () {
+  group('meanings_id.json draft validation (Major + Cups)', () {
+    test('contains 36 valid neutral-reflective Major and Cups entries', () {
       final cardsRaw = File(AppConstants.cardsJsonAsset).readAsStringSync();
       final allCards = CardRepository.parseAndValidate(cardsRaw);
-      final majorCards = {
-        for (final card in allCards.where((c) => c.suit == 'major'))
+      final targetCards = {
+        for (final card in allCards.where(
+          (c) => c.suit == 'major' || c.suit == 'cups',
+        ))
           card.id: card,
       };
-      expect(majorCards.length, 22);
+      expect(targetCards.length, 36);
 
       final meaningsRaw = File('assets/data/meanings_id.json').readAsStringSync();
       final decoded = jsonDecode(meaningsRaw) as Map<String, dynamic>;
       expect(decoded['language'], 'id');
 
       final cardsMap = decoded['cards'] as Map<String, dynamic>;
-      expect(cardsMap.length, 22);
-      expect(cardsMap.keys.toSet(), majorCards.keys.toSet());
+      expect(cardsMap.length, 36);
+      expect(cardsMap.keys.toSet(), targetCards.keys.toSet());
 
       final forbiddenPronouns = RegExp(
         r'\b(kamu|anda|kamumu)\b',
@@ -32,7 +34,7 @@ void main() {
 
       for (final entry in cardsMap.entries) {
         final item = entry.value as Map<String, dynamic>;
-        final card = majorCards[entry.key]!;
+        final card = targetCards[entry.key]!;
         expect(item['name'], card.nameEn);
 
         final keywords = List<String>.from(item['keywords'] as List<dynamic>);
@@ -64,6 +66,12 @@ void main() {
       expect(
         List<String>.from(tower['keywords'] as List<dynamic>),
         contains('pengungkapan'),
+      );
+
+      final fiveOfCups = cardsMap['cups_05'] as Map<String, dynamic>;
+      expect(
+        (fiveOfCups['upright'] as String).toLowerCase(),
+        contains('berdiri'),
       );
     });
   });
