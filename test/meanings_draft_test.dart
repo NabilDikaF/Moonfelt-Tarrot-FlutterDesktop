@@ -34,6 +34,11 @@ void main() {
         'pembawaan': 2,
       };
       final countsBySuit = <String, Map<String, int>>{};
+      final minorStemLimits = {
+        'tenang': RegExp(r'\b\w*tenang\w*\b'),
+        'jernih': RegExp(r'\b\w*jernih\w*\b'),
+      };
+      final minorStemCountsBySuit = <String, Map<String, int>>{};
 
       for (final entry in cardsMap.entries) {
         final item = entry.value as Map<String, dynamic>;
@@ -73,6 +78,17 @@ void main() {
           final matches = RegExp('\\b$tracked\\b').allMatches(lower).length;
           suitCounts[tracked] = suitCounts[tracked]! + matches;
         }
+        if (card.suit != 'major') {
+          final minorCounts = minorStemCountsBySuit.putIfAbsent(
+            card.suit,
+            () => {for (final stem in minorStemLimits.keys) stem: 0},
+          );
+          for (final stemEntry in minorStemLimits.entries) {
+            minorCounts[stemEntry.key] =
+                minorCounts[stemEntry.key]! +
+                stemEntry.value.allMatches(lower).length;
+          }
+        }
       }
 
       for (final suitEntry in countsBySuit.entries) {
@@ -83,6 +99,17 @@ void main() {
             lessThanOrEqualTo(maxAllowed),
             reason:
                 'Suit ${suitEntry.key} repeats "${wordEntry.key}" ${wordEntry.value} times (max $maxAllowed)',
+          );
+        }
+      }
+
+      for (final suitEntry in minorStemCountsBySuit.entries) {
+        for (final stemEntry in suitEntry.value.entries) {
+          expect(
+            stemEntry.value,
+            lessThanOrEqualTo(4),
+            reason:
+                'Minor suit ${suitEntry.key} repeats "${stemEntry.key}" derivatives ${stemEntry.value} times (max 4)',
           );
         }
       }

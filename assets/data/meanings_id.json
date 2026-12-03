@@ -394,19 +394,19 @@
     "swords_02": {
       "name": "Two of Swords",
       "keywords": ["kebuntuan", "penundaan", "menimbang"],
-      "upright": "Duduk membelakangi air dengan mata tertutup dan dua pedang bersilang seimbang, sosok ini menahan diri di depan dua opsi yang sama berat. Menunda keputusan memberi ruang tenang sementara, hingga pikiran siap membuka kembali fakta yang dihindari.",
+      "upright": "Duduk membelakangi air dengan mata tertutup dan dua pedang bersilang seimbang, sosok ini menahan diri di depan dua opsi yang sama berat. Menunda keputusan memberi jeda sementara, hingga pikiran siap membuka kembali fakta yang dihindari.",
       "reversed": null
     },
     "swords_03": {
       "name": "Three of Swords",
       "keywords": ["sakit hati", "duka", "kejujuran pahit"],
-      "upright": "Hati yang tertembus tiga pedang di bawah awan hujan menampakkan rasa kecewa atau luka batin yang sulit dielakkan. Mengakui perasaan pedih apa adanya tidak mengubah keadaan seketika, namun memberi ruang tenang agar beban itu perlahan terurai.",
+      "upright": "Hati yang tertembus tiga pedang di bawah awan hujan menampakkan rasa kecewa atau luka batin yang sulit dielakkan. Mengakui perasaan pedih apa adanya tidak mengubah keadaan seketika, namun memberi ruang agar beban itu perlahan terurai.",
       "reversed": null
     },
     "swords_04": {
       "name": "Four of Swords",
       "keywords": ["istirahat", "pemulihan pikiran", "hening"],
-      "upright": "Di ruang tenang berlampu kaca patri, sosok yang berbaring sejenak menepi dari riuh pikiran dan perdebatan. Jeda yang disengaja memulihkan kejernihan batin, sehingga langkah berikutnya lahir dari kepala dingin, bukan dari kelelahan.",
+      "upright": "Di ruang tenang berjendela kaca patri, sosok yang berbaring sejenak menepi dari riuh pikiran dan perdebatan. Jeda yang disengaja memulihkan kejernihan batin, sehingga langkah berikutnya lahir dari kepala dingin, bukan dari kelelahan.",
       "reversed": null
     },
     "swords_05": {
@@ -430,19 +430,19 @@
     "swords_08": {
       "name": "Eight of Swords",
       "keywords": ["rasa terjebak", "keraguan", "ruang gerak"],
-      "upright": "Sosok bermata tertutup berdiri di antara delapan pedang dengan ikatan yang sebenarnya tampak longgar. Dalam keadaan bimbang, rasa terjebak bisa terasa jauh lebih besar daripada batas nyatanya, padahal celah kecil untuk melangkah pelan tetap tersedia.",
+      "upright": "Sosok bermata tertutup berdiri di antara delapan pedang dengan ikatan yang tampak longgar. Rasa terjebak memang bisa terasa sangat nyata, dan di tengah kebimbangan itu, celah kecil untuk melangkah pelan mungkin masih ada.",
       "reversed": null
     },
     "swords_09": {
       "name": "Nine of Swords",
       "keywords": ["kekhawatiran", "pikiran berat", "malam gelisah"],
-      "upright": "Di ruang gelap, sosok itu duduk di ranjang dengan tangan menutupi wajah saat sembilan pedang menggantung di dinding belakangnya. Pikiran yang berputar terlalu kencang pada malam hari mudah memperbesar kekhawatiran melebihi ukuran masalah sebenarnya.",
+      "upright": "Di ruang gelap, sosok itu duduk di ranjang dengan tangan menutupi wajah saat sembilan pedang menggantung di dinding belakangnya. Pikiran yang berputar di tengah malam mudah membuat kekhawatiran terasa lebih besar, dan menceritakannya pada orang tepercaya dapat membantu meringankannya.",
       "reversed": null
     },
     "swords_10": {
       "name": "Ten of Swords",
       "keywords": ["titik jenuh", "akhir babak", "fajar baru"],
-      "upright": "Sosok yang terbaring lelah di tepi air menandai titik jenuh dari persoalan panjang yang menguras pikiran. Meski langit di atas masih gelap, garis fajar mulai terbit di cakrawala sebagai penanda bahwa fase terberat berangsur usai.",
+      "upright": "Sosok yang terbaring di tepi air menandai titik jenuh dari persoalan panjang yang menguras pikiran. Meski langit di atasnya masih gelap, garis fajar di cakrawala dapat dibaca sebagai tanda bahwa fase terberat mulai mereda.",
       "reversed": null
     },
     "swords_11": {
@@ -466,7 +466,7 @@
     "swords_14": {
       "name": "King of Swords",
       "keywords": ["nalar jernih", "integritas", "keputusan tegas"],
-      "upright": "Raja yang memegang pedang tegak di depan langit berawan mengutamakan logika jernih, integritas, dan pertimbangan adil saat menimbang perkara. Keteguhan nalarnya memberi arah yang jelas ketika suasana sedang dipenuhi kebingungan.",
+      "upright": "Raja yang memegang pedang tegak di depan langit berawan mengutamakan logika jernih, integritas, dan pertimbangan adil saat menimbang persoalan. Keteguhan nalarnya memberi arah yang jelas ketika suasana sedang dipenuhi kebingungan.",
       "reversed": null
     }
   }
