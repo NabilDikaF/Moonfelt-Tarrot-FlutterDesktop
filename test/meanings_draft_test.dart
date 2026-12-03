@@ -7,22 +7,19 @@ import 'package:arcana_table/config/app_constants.dart';
 import 'package:arcana_table/logic/card_repository.dart';
 
 void main() {
-  group('meanings_id.json draft validation (Major + Cups + Wands + Pentacles)', () {
-    test('contains 64 valid entries and respects per-suit repetition caps', () {
+  group('meanings_id.json full 78-card validation (2.1a + 2.1b)', () {
+    test('contains all 78 valid entries with style, repetition, and safety guardrails', () {
       final cardsRaw = File(AppConstants.cardsJsonAsset).readAsStringSync();
       final allCards = CardRepository.parseAndValidate(cardsRaw);
-      final targetCards = {
-        for (final card in allCards.where((c) => c.suit != 'swords'))
-          card.id: card,
-      };
-      expect(targetCards.length, 64);
+      final targetCards = {for (final card in allCards) card.id: card};
+      expect(targetCards.length, AppConstants.totalCards);
 
       final meaningsRaw = File('assets/data/meanings_id.json').readAsStringSync();
       final decoded = jsonDecode(meaningsRaw) as Map<String, dynamic>;
       expect(decoded['language'], 'id');
 
       final cardsMap = decoded['cards'] as Map<String, dynamic>;
-      expect(cardsMap.length, 64);
+      expect(cardsMap.length, AppConstants.totalCards);
       expect(cardsMap.keys.toSet(), targetCards.keys.toSet());
 
       final forbiddenPronouns = RegExp(
@@ -37,6 +34,11 @@ void main() {
         'pembawaan': 2,
       };
       final countsBySuit = <String, Map<String, int>>{};
+      final minorStemLimits = {
+        'tenang': RegExp(r'\b\w*tenang\w*\b'),
+        'jernih': RegExp(r'\b\w*jernih\w*\b'),
+      };
+      final minorStemCountsBySuit = <String, Map<String, int>>{};
 
       for (final entry in cardsMap.entries) {
         final item = entry.value as Map<String, dynamic>;
@@ -76,6 +78,17 @@ void main() {
           final matches = RegExp('\\b$tracked\\b').allMatches(lower).length;
           suitCounts[tracked] = suitCounts[tracked]! + matches;
         }
+        if (card.suit != 'major') {
+          final minorCounts = minorStemCountsBySuit.putIfAbsent(
+            card.suit,
+            () => {for (final stem in minorStemLimits.keys) stem: 0},
+          );
+          for (final stemEntry in minorStemLimits.entries) {
+            minorCounts[stemEntry.key] =
+                minorCounts[stemEntry.key]! +
+                stemEntry.value.allMatches(lower).length;
+          }
+        }
       }
 
       for (final suitEntry in countsBySuit.entries) {
@@ -90,6 +103,17 @@ void main() {
         }
       }
 
+      for (final suitEntry in minorStemCountsBySuit.entries) {
+        for (final stemEntry in suitEntry.value.entries) {
+          expect(
+            stemEntry.value,
+            lessThanOrEqualTo(4),
+            reason:
+                'Minor suit ${suitEntry.key} repeats "${stemEntry.key}" derivatives ${stemEntry.value} times (max 4)',
+          );
+        }
+      }
+
       final tower = cardsMap['major_16'] as Map<String, dynamic>;
       expect(
         List<String>.from(tower['keywords'] as List<dynamic>),
@@ -100,6 +124,28 @@ void main() {
       expect(
         (fiveOfCups['upright'] as String).toLowerCase(),
         contains('berdiri'),
+      );
+
+      final clinicalOrGraphic = RegExp(
+        r'\b(depresi|trauma|gangguan|kematian|bunuh|darah)\b',
+        caseSensitive: false,
+      );
+      for (final id in const [
+        'swords_03',
+        'swords_08',
+        'swords_09',
+        'swords_10',
+      ]) {
+        final text = (cardsMap[id] as Map<String, dynamic>)['upright'] as String;
+        expect(clinicalOrGraphic.hasMatch(text), isFalse, reason: 'Check $id');
+      }
+
+      final sevenOfSwords =
+          (cardsMap['swords_07'] as Map<String, dynamic>)['upright'] as String;
+      expect(
+        RegExp(r'\b(curi|mencuri|pencurian|tipu|menipu|penipuan)\b', caseSensitive: false)
+            .hasMatch(sevenOfSwords),
+        isFalse,
       );
     });
   });
