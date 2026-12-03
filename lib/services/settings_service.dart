@@ -12,6 +12,7 @@ class SettingsService {
 
   static const String keyShowMeaning = 'showMeaning';
   static const String keyCardCount = 'cardCount';
+  static const String keyLanguage = 'language';
   static const String keyShowCardName = 'showCardName';
   static const String keyCleanMode = 'cleanMode';
   static const String keyCleanModeDelaySec = 'cleanModeDelaySec';
@@ -23,6 +24,7 @@ class SettingsService {
       final prefs = await _prefsFactory();
       final rawShowMeaning = prefs.get(keyShowMeaning);
       final rawCardCount = prefs.get(keyCardCount);
+      final rawLanguage = prefs.get(keyLanguage);
       final rawShowCardName = prefs.get(keyShowCardName);
       final rawCleanMode = prefs.get(keyCleanMode);
       final rawCleanDelay = prefs.get(keyCleanModeDelaySec);
@@ -33,6 +35,10 @@ class SettingsService {
               rawCardCount <= AppConstants.maxCardCount
           ? rawCardCount
           : AppConstants.defaultCardCount;
+      final language = rawLanguage is String &&
+              AppConstants.supportedLanguages.contains(rawLanguage)
+          ? rawLanguage
+          : AppConstants.defaultLanguage;
       final showCardName = rawShowCardName is bool ? rawShowCardName : true;
       final cleanMode = rawCleanMode is bool
           ? rawCleanMode
@@ -46,6 +52,7 @@ class SettingsService {
       return AppSettings(
         showMeaning: showMeaning,
         cardCount: cardCount,
+        language: language,
         showCardName: showCardName,
         cleanMode: cleanMode,
         cleanModeDelaySec: cleanModeDelaySec,
@@ -63,6 +70,10 @@ class SettingsService {
       await prefs.setInt(
         keyCardCount,
         AppSettings.clampCardCount(settings.cardCount),
+      );
+      await prefs.setString(
+        keyLanguage,
+        AppSettings.normalizeLanguage(settings.language),
       );
       await prefs.setBool(keyShowCardName, settings.showCardName);
       await prefs.setBool(keyCleanMode, settings.cleanMode);

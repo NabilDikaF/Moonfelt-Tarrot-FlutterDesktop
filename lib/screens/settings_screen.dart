@@ -100,6 +100,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     onChanged: notifier.setShowMeaning,
                                   ),
                                   const _SubtleSeparator(),
+                                  _LanguageRow(
+                                    language: settings.language,
+                                    onSelected: notifier.setLanguage,
+                                  ),
+                                  const _SubtleSeparator(),
                                   const Text(
                                     'Jumlah Kartu Dipilih',
                                     style: AppTheme.bodyStyle,
@@ -232,9 +237,47 @@ class _SubtleSeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceSm + 4),
+      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceSm + 2),
       height: 1,
       color: AppTheme.glassHighlight,
+    );
+  }
+}
+
+class _LanguageRow extends StatelessWidget {
+  const _LanguageRow({
+    required this.language,
+    required this.onSelected,
+  });
+
+  final String language;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Bahasa Arti', style: AppTheme.bodyStyle),
+              SizedBox(height: AppTheme.spaceXs),
+              Text(
+                'Mengubah nama dan teks arti kartu',
+                style: AppTheme.captionStyle,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppTheme.spaceLg),
+        AppChoiceChips<String>(
+          options: AppConstants.supportedLanguages,
+          selected: language,
+          labelBuilder: (lang) => lang.toUpperCase(),
+          onSelected: onSelected,
+        ),
+      ],
     );
   }
 }

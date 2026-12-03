@@ -69,7 +69,9 @@ void main() {
       await tester.tap(toggles.at(2));
       await tester.pumpAndSettle();
 
-      // Pilih jumlah kartu = 3 dan naikkan jeda mode bersih 5 -> 6.
+      // Pilih bahasa EN, jumlah kartu = 3, dan naikkan jeda mode bersih 5 -> 6.
+      await tester.tap(find.text('EN'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('3'));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.add));
@@ -79,6 +81,7 @@ void main() {
       final saved = await service.load();
       expect(saved.showMeaning, isTrue);
       expect(saved.cardCount, 3);
+      expect(saved.language, 'en');
       expect(saved.showCardName, isTrue);
       expect(saved.cleanMode, isTrue);
       expect(saved.cleanModeDelaySec, 6);
@@ -108,6 +111,9 @@ void main() {
       const expectedTexts = [
         'Tampilkan Arti Kartu',
         'Teks arti tersedia mulai v0.2',
+        'Bahasa Arti',
+        'ID',
+        'EN',
         'Jumlah Kartu Dipilih',
         'Tampilkan Nama Kartu',
         'Mode Bersih',

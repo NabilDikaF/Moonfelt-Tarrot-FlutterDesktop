@@ -16,6 +16,7 @@ void main() {
 
       expect(settings.showMeaning, isFalse);
       expect(settings.cardCount, 7);
+      expect(settings.language, 'id');
       expect(settings.showCardName, isTrue);
       expect(settings.cleanMode, isFalse);
       expect(settings.cleanModeDelaySec, 5);
@@ -29,6 +30,7 @@ void main() {
         const AppSettings(
           showMeaning: true,
           cardCount: 3,
+          language: 'en',
           showCardName: false,
           cleanMode: true,
           cleanModeDelaySec: 12,
@@ -39,6 +41,7 @@ void main() {
 
       expect(reloaded.showMeaning, isTrue);
       expect(reloaded.cardCount, 3);
+      expect(reloaded.language, 'en');
       expect(reloaded.showCardName, isFalse);
       expect(reloaded.cleanMode, isTrue);
       expect(reloaded.cleanModeDelaySec, 12);
@@ -48,6 +51,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         SettingsService.keyShowMeaning: 'bukan_bool',
         SettingsService.keyCardCount: 'tujuh',
+        SettingsService.keyLanguage: 123,
         SettingsService.keyShowCardName: 123,
         SettingsService.keyCleanMode: 'ya',
         SettingsService.keyCleanModeDelaySec: 'lima',
@@ -58,6 +62,7 @@ void main() {
 
       expect(settings.showMeaning, isFalse);
       expect(settings.cardCount, 7);
+      expect(settings.language, 'id');
       expect(settings.showCardName, isTrue);
       expect(settings.cleanMode, isFalse);
       expect(settings.cleanModeDelaySec, 5);
@@ -82,6 +87,18 @@ void main() {
           settings.cleanModeDelaySec,
           5,
           reason: 'Failed for invalidDelay=$invalidDelay',
+        );
+      }
+      for (final invalidLang in ['jp', 'ID', '', 'fr']) {
+        SharedPreferences.setMockInitialValues({
+          SettingsService.keyLanguage: invalidLang,
+        });
+        final service = SettingsService();
+        final settings = await service.load();
+        expect(
+          settings.language,
+          'id',
+          reason: 'Failed for invalidLang=$invalidLang',
         );
       }
     });

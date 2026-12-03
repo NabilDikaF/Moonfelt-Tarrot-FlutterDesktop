@@ -6,6 +6,8 @@ abstract final class AppConstants {
   static const int minCardCount = 1;
   static const int maxCardCount = 7;
   static const int defaultCardCount = 7;
+  static const String defaultLanguage = 'id';
+  static const List<String> supportedLanguages = ['id', 'en'];
   static const bool defaultCleanMode = false;
   static const int defaultCleanModeDelaySec = 5;
   static const int minCleanModeDelaySec = 2;
@@ -24,8 +26,13 @@ abstract final class AppConstants {
   static const double cardAspectRatio = 720.0 / 1230.0;
 
   static const String cardsJsonAsset = 'assets/data/cards.json';
+  static const String meaningsIdAsset = 'assets/data/meanings_id.json';
+  static const String meaningsEnAsset = 'assets/data/meanings_en.json';
   static const String cardBackAsset = 'assets/cards/back.webp';
   static const String tableBackgroundAsset = 'assets/table/table.webp';
+
+  static String meaningsAssetForLanguage(String language) =>
+      language == 'en' ? meaningsEnAsset : meaningsIdAsset;
 
   static const Set<String> validSuits = {
     'major',

@@ -6,6 +6,7 @@ import '../config/animation_config.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../models/drawn_card.dart';
+import '../models/tarot_card.dart';
 import 'tarot_card_view.dart';
 
 /// Tampilan kartu terpilih yang membesar dan berjejer di tengah layar
@@ -22,6 +23,7 @@ class FocusedCardsView extends StatefulWidget {
     this.onCardTap,
     this.onCardFlipComplete,
     this.backImageProvider,
+    this.cardNameResolver,
   });
 
   final List<DrawnCard> pickedCards;
@@ -33,6 +35,7 @@ class FocusedCardsView extends StatefulWidget {
   final ValueChanged<int>? onCardTap;
   final ValueChanged<int>? onCardFlipComplete;
   final ImageProvider? backImageProvider;
+  final String Function(TarotCard card)? cardNameResolver;
 
   @override
   State<FocusedCardsView> createState() => _FocusedCardsViewState();
@@ -156,6 +159,11 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
                           !widget.isFocusing &&
                           !widget.revealedSlotIndices.contains(i),
                       backImageProvider: widget.backImageProvider,
+                      displayName:
+                          widget.cardNameResolver?.call(
+                            widget.pickedCards[i].card,
+                          ) ??
+                          widget.pickedCards[i].card.nameEn,
                       onTap: widget.onCardTap == null
                           ? null
                           : () => widget.onCardTap!(i),
@@ -184,6 +192,7 @@ class _FocusedCardSlot extends StatelessWidget {
     required this.canTap,
     required this.onTap,
     required this.onFlipComplete,
+    required this.displayName,
     this.backImageProvider,
   });
 
@@ -195,6 +204,7 @@ class _FocusedCardSlot extends StatelessWidget {
   final bool canTap;
   final VoidCallback? onTap;
   final VoidCallback? onFlipComplete;
+  final String displayName;
   final ImageProvider? backImageProvider;
 
   @override
@@ -228,7 +238,7 @@ class _FocusedCardSlot extends StatelessWidget {
               curve: AnimationConfig.curve,
               child: Center(
                 child: Text(
-                  drawnCard.card.nameEn.toUpperCase(),
+                  displayName.toUpperCase(),
                   style: AppTheme.cardCaptionStyle,
                   textAlign: TextAlign.center,
                   maxLines: 2,

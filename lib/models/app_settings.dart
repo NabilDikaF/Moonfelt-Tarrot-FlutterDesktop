@@ -5,6 +5,7 @@ class AppSettings {
   const AppSettings({
     this.showMeaning = false,
     this.cardCount = AppConstants.defaultCardCount,
+    this.language = AppConstants.defaultLanguage,
     this.showCardName = true,
     this.cleanMode = AppConstants.defaultCleanMode,
     this.cleanModeDelaySec = AppConstants.defaultCleanModeDelaySec,
@@ -12,6 +13,7 @@ class AppSettings {
 
   final bool showMeaning;
   final int cardCount;
+  final String language;
   final bool showCardName;
   final bool cleanMode;
   final int cleanModeDelaySec;
@@ -20,6 +22,13 @@ class AppSettings {
     if (count < AppConstants.minCardCount) return AppConstants.minCardCount;
     if (count > AppConstants.maxCardCount) return AppConstants.maxCardCount;
     return count;
+  }
+
+  static String normalizeLanguage(String value) {
+    if (AppConstants.supportedLanguages.contains(value)) {
+      return value;
+    }
+    return AppConstants.defaultLanguage;
   }
 
   static int clampCleanModeDelaySec(int seconds) {
@@ -35,6 +44,7 @@ class AppSettings {
   AppSettings copyWith({
     bool? showMeaning,
     int? cardCount,
+    String? language,
     bool? showCardName,
     bool? cleanMode,
     int? cleanModeDelaySec,
@@ -42,6 +52,7 @@ class AppSettings {
     return AppSettings(
       showMeaning: showMeaning ?? this.showMeaning,
       cardCount: clampCardCount(cardCount ?? this.cardCount),
+      language: normalizeLanguage(language ?? this.language),
       showCardName: showCardName ?? this.showCardName,
       cleanMode: cleanMode ?? this.cleanMode,
       cleanModeDelaySec: clampCleanModeDelaySec(
@@ -57,6 +68,7 @@ class AppSettings {
           runtimeType == other.runtimeType &&
           showMeaning == other.showMeaning &&
           cardCount == other.cardCount &&
+          language == other.language &&
           showCardName == other.showCardName &&
           cleanMode == other.cleanMode &&
           cleanModeDelaySec == other.cleanModeDelaySec;
@@ -65,6 +77,7 @@ class AppSettings {
   int get hashCode => Object.hash(
         showMeaning,
         cardCount,
+        language,
         showCardName,
         cleanMode,
         cleanModeDelaySec,
