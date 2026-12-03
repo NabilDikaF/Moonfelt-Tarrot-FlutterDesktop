@@ -31,6 +31,7 @@ abstract final class AppTheme {
   static const double glassBlurSigma = 16.0;
   static const Color slotRecessedFill = Color(0x73090C11);
   static const Color slotRecessedDeep = Color(0x9905070A);
+  static const Color dialogScrim = Color(0x9905070A);
 
   static const Color surface = Color(0xFF15181F);
   static const Color surfaceElevated = Color(0xFF28303E);

@@ -11,10 +11,12 @@ import '../config/app_theme.dart';
 import '../logic/reading_controller.dart';
 import '../models/app_settings.dart';
 import '../providers/app_providers.dart';
+import '../widgets/app_button.dart';
 import '../widgets/card_grid.dart';
 import '../widgets/circular_reshuffle_button.dart';
 import '../widgets/deal_animation_overlay.dart';
 import '../widgets/focused_cards_view.dart';
+import '../widgets/glass_panel.dart';
 import '../widgets/meaning_toggle_button.dart';
 import '../widgets/shuffle_animation.dart';
 import '../widgets/slot_bar.dart';
@@ -66,6 +68,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
   int _dealSetupGeneration = -1;
   Timer? _cleanModeTimer;
   bool _isCleanHidden = false;
+  bool _showExitConfirmation = false;
   bool _cleanModeConfigured = false;
   int _lastCleanDelaySec = -1;
 
@@ -281,8 +284,46 @@ class _TableScreenState extends ConsumerState<TableScreen>
     }
   }
 
+  void _exitToMenuNow() {
+    _cleanModeTimer?.cancel();
+    _cleanModeTimer = null;
+    _cancelAllFlights();
+    ref.read(readingProvider.notifier).reset();
+    ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
+  }
+
+  void _handleBackRequest() {
+    final settings = ref.read(settingsProvider);
+    _onUserActivity(settings);
+    if (_showExitConfirmation) {
+      _dismissExitConfirmation();
+      return;
+    }
+    if (ref.read(readingProvider).pickedCards.isEmpty) {
+      _exitToMenuNow();
+      return;
+    }
+    _cleanModeTimer?.cancel();
+    _cleanModeTimer = null;
+    setState(() {
+      _isCleanHidden = false;
+      _showExitConfirmation = true;
+    });
+  }
+
+  void _dismissExitConfirmation() {
+    if (!_showExitConfirmation) return;
+    setState(() {
+      _showExitConfirmation = false;
+    });
+    _resetCleanModeTimer(ref.read(settingsProvider));
+    if (mounted && !_focusNode.hasFocus) {
+      _focusNode.requestFocus();
+    }
+  }
+
   void _completeDealingNow() {
-    if (ref.read(readingProvider).phase != ReadingPhase.dealing) {
+    if (!mounted || ref.read(readingProvider).phase != ReadingPhase.dealing) {
       return;
     }
     setState(() {
@@ -317,8 +358,10 @@ class _TableScreenState extends ConsumerState<TableScreen>
     final readingState = ref.read(readingProvider);
 
     if (key == LogicalKeyboardKey.escape) {
-      ref.read(readingProvider.notifier).reset();
-      ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
+      _handleBackRequest();
+      return KeyEventResult.handled;
+    }
+    if (_showExitConfirmation) {
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.keyR) {
@@ -383,7 +426,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
       }
     }
 
-    final effectiveCleanHidden = settings.cleanMode && _isCleanHidden;
+    final effectiveCleanHidden =
+        settings.cleanMode && _isCleanHidden && !_showExitConfirmation;
 
     if (readingState.readingGeneration != _lastGeneration) {
       _lastGeneration = readingState.readingGeneration;
@@ -483,6 +527,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                             cardWidth: AnimationConfig.shuffleDeckCardWidth,
                             backImageProvider: _sharedBackProvider,
                             onComplete: () {
+                              if (!mounted) return;
                               ref.read(readingProvider.notifier).onShuffleComplete();
                             },
                           )
@@ -587,6 +632,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                             meaningResolver: (card) =>
                                 meaningsResult?.meaningFor(card.id),
                             onFocusComplete: () {
+                              if (!mounted) return;
                               ref.read(readingProvider.notifier).onFocusComplete();
                               if (mounted && !_focusNode.hasFocus) {
                                 _focusNode.requestFocus();
@@ -619,7 +665,29 @@ class _TableScreenState extends ConsumerState<TableScreen>
                           height: headerHeight,
                           child: Row(
                             children: [
-                              const SizedBox(width: 92),
+                              SizedBox(
+                                width: 176,
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: IgnorePointer(
+                                    ignoring: effectiveCleanHidden,
+                                    child: AnimatedOpacity(
+                                      key: const Key('table_back_opacity'),
+                                      opacity: effectiveCleanHidden ? 0.0 : 1.0,
+                                      duration:
+                                          AnimationConfig.captionFadeDuration,
+                                      curve: AnimationConfig.curve,
+                                      child: AppButton(
+                                        key: const Key('table_back_button'),
+                                        label: 'Kembali',
+                                        leadingIcon: Icons.arrow_back,
+                                        variant: AppButtonVariant.subtle,
+                                        onPressed: _handleBackRequest,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                               Expanded(
                                 child: Center(
                                   child: isFocusOrReveal &&
@@ -647,36 +715,120 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                         ),
                                 ),
                               ),
-                              IgnorePointer(
-                                ignoring: effectiveCleanHidden,
-                                child: AnimatedOpacity(
-                                  key: const Key('meaning_toggle_opacity'),
-                                  opacity: effectiveCleanHidden ? 0.0 : 1.0,
-                                  duration: AnimationConfig.captionFadeDuration,
-                                  curve: AnimationConfig.curve,
-                                  child: MeaningToggleButton(
-                                    isMeaningVisible: settings.showMeaning,
-                                    onPressed: _handleToggleMeaning,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              IgnorePointer(
-                                ignoring: effectiveCleanHidden,
-                                child: AnimatedOpacity(
-                                  key: const Key('reshuffle_opacity'),
-                                  opacity: effectiveCleanHidden ? 0.0 : 1.0,
-                                  duration: AnimationConfig.captionFadeDuration,
-                                  curve: AnimationConfig.curve,
-                                  child: CircularReshuffleButton(
-                                    enabled: readingState.canReshuffle,
-                                    onPressed: _handleReshuffle,
+                              SizedBox(
+                                width: 176,
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IgnorePointer(
+                                        ignoring: effectiveCleanHidden,
+                                        child: AnimatedOpacity(
+                                          key: const Key('meaning_toggle_opacity'),
+                                          opacity:
+                                              effectiveCleanHidden ? 0.0 : 1.0,
+                                          duration:
+                                              AnimationConfig.captionFadeDuration,
+                                          curve: AnimationConfig.curve,
+                                          child: MeaningToggleButton(
+                                            isMeaningVisible:
+                                                settings.showMeaning,
+                                            onPressed: _handleToggleMeaning,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      IgnorePointer(
+                                        ignoring: effectiveCleanHidden,
+                                        child: AnimatedOpacity(
+                                          key: const Key('reshuffle_opacity'),
+                                          opacity:
+                                              effectiveCleanHidden ? 0.0 : 1.0,
+                                          duration:
+                                              AnimationConfig.captionFadeDuration,
+                                          curve: AnimationConfig.curve,
+                                          child: CircularReshuffleButton(
+                                            enabled: readingState.canReshuffle,
+                                            onPressed: _handleReshuffle,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
                             ],
                           ),
                         ),
+                        if (_showExitConfirmation)
+                          Positioned.fill(
+                            key: const Key('exit_confirmation_overlay'),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: _dismissExitConfirmation,
+                              child: ColoredBox(
+                                color: AppTheme.dialogScrim,
+                                child: Center(
+                                  child: GestureDetector(
+                                    onTap: () {},
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 420,
+                                      ),
+                                      child: GlassPanel(
+                                        padding: const EdgeInsets.all(
+                                          AppTheme.spaceLg,
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              'Kembali ke menu? Pembacaan saat ini akan hilang.',
+                                              style: AppTheme.bodyStyle,
+                                            ),
+                                            const SizedBox(
+                                              height: AppTheme.spaceLg,
+                                            ),
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.end,
+                                              children: [
+                                                AppButton(
+                                                  key: const Key(
+                                                    'exit_cancel_button',
+                                                  ),
+                                                  label: 'Batal',
+                                                  variant:
+                                                      AppButtonVariant.subtle,
+                                                  onPressed:
+                                                      _dismissExitConfirmation,
+                                                ),
+                                                const SizedBox(
+                                                  width: AppTheme.spaceSm + 4,
+                                                ),
+                                                AppButton(
+                                                  key: const Key(
+                                                    'exit_confirm_button',
+                                                  ),
+                                                  label: 'Kembali',
+                                                  variant:
+                                                      AppButtonVariant.primary,
+                                                  onPressed: _exitToMenuNow,
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                       ],
                     );
                   },

@@ -87,6 +87,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 350));
 
         expect(container.read(readingProvider).phase, ReadingPhase.picking);
+        expect(opacityOf(tester, const Key('table_back_opacity')), 1.0);
         expect(opacityOf(tester, const Key('picking_hint_opacity')), 1.0);
         expect(opacityOf(tester, const Key('meaning_toggle_opacity')), 1.0);
         expect(opacityOf(tester, const Key('reshuffle_opacity')), 1.0);
@@ -97,6 +98,7 @@ void main() {
         await tester.pump(const Duration(seconds: 2));
         await tester.pump(const Duration(milliseconds: 350));
 
+        expect(opacityOf(tester, const Key('table_back_opacity')), 0.0);
         expect(opacityOf(tester, const Key('picking_hint_opacity')), 0.0);
         expect(opacityOf(tester, const Key('meaning_toggle_opacity')), 0.0);
         expect(opacityOf(tester, const Key('reshuffle_opacity')), 0.0);
@@ -121,6 +123,7 @@ void main() {
         await gesture.moveTo(const Offset(360, 280));
         await tester.pump(const Duration(milliseconds: 350));
 
+        expect(opacityOf(tester, const Key('table_back_opacity')), 1.0);
         expect(opacityOf(tester, const Key('picking_hint_opacity')), 1.0);
         expect(opacityOf(tester, const Key('reshuffle_opacity')), 1.0);
         expect(opacityOf(tester, const Key('slotbar_counter_opacity')), 1.0);
@@ -211,14 +214,21 @@ void main() {
         await tester.pump(const Duration(seconds: 2));
         await tester.pump(const Duration(milliseconds: 350));
 
+        expect(opacityOf(tester, const Key('table_back_opacity')), 0.0);
         expect(opacityOf(tester, const Key('meaning_toggle_opacity')), 0.0);
         expect(opacityOf(tester, const Key('reshuffle_opacity')), 0.0);
         expect(find.byType(MeaningPanel), findsOneWidget);
         expect(find.byKey(const Key('split_mini_strip')), findsOneWidget);
         expect(find.byKey(const Key('reading_question_banner')), findsOneWidget);
 
+        // Esc tetap berfungsi walau mode bersih aktif dan tombol Kembali tersembunyi.
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pump(const Duration(milliseconds: 200));
+        expect(find.byKey(const Key('exit_confirmation_overlay')), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('exit_confirm_button')));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Play'), findsOneWidget);
       },
     );
   });

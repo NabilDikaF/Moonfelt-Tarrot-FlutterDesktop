@@ -74,6 +74,7 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
   }
 
   void _onStatusChanged(AnimationStatus status) {
+    if (!mounted) return;
     if (status == AnimationStatus.completed && !_completed) {
       _completed = true;
       widget.onComplete();
