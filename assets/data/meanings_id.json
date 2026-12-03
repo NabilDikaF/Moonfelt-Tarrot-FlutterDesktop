@@ -384,6 +384,90 @@
       "keywords": ["keandalan", "pengelolaan matang", "ketenangan praktis"],
       "upright": "Raja yang duduk mantap di takhta berukir banteng di tengah kebun anggur mencerminkan kematangan dalam mengelola sumber daya serta menjaga kestabilan. Sikap tenang dan terukur ini menumbuhkan rasa aman bagi sekitar tanpa perlu pamer berlebihan.",
       "reversed": null
+    },
+    "swords_01": {
+      "name": "Ace of Swords",
+      "keywords": ["kejelasan", "gagasan tajam", "kejujuran"],
+      "upright": "Pedang tegak yang menembus mahkota di atas puncak gunung membawa kejernihan pikiran di tengah persoalan rumit. Gagasan baru terasa tajam dan langsung pada inti, membuka jalan bagi keputusan yang jujur serta percakapan yang lugas.",
+      "reversed": null
+    },
+    "swords_02": {
+      "name": "Two of Swords",
+      "keywords": ["kebuntuan", "penundaan", "menimbang"],
+      "upright": "Duduk membelakangi air dengan mata tertutup dan dua pedang bersilang seimbang, sosok ini menahan diri di depan dua opsi yang sama berat. Menunda keputusan memberi ruang tenang sementara, hingga pikiran siap membuka kembali fakta yang dihindari.",
+      "reversed": null
+    },
+    "swords_03": {
+      "name": "Three of Swords",
+      "keywords": ["sakit hati", "duka", "kejujuran pahit"],
+      "upright": "Hati yang tertembus tiga pedang di bawah awan hujan menampakkan rasa kecewa atau luka batin yang sulit dielakkan. Mengakui perasaan pedih apa adanya tidak mengubah keadaan seketika, namun memberi ruang tenang agar beban itu perlahan terurai.",
+      "reversed": null
+    },
+    "swords_04": {
+      "name": "Four of Swords",
+      "keywords": ["istirahat", "pemulihan pikiran", "hening"],
+      "upright": "Di ruang tenang berlampu kaca patri, sosok yang berbaring sejenak menepi dari riuh pikiran dan perdebatan. Jeda yang disengaja memulihkan kejernihan batin, sehingga langkah berikutnya lahir dari kepala dingin, bukan dari kelelahan.",
+      "reversed": null
+    },
+    "swords_05": {
+      "name": "Five of Swords",
+      "keywords": ["konflik", "ego", "biaya menang"],
+      "upright": "Di bawah langit berawan kasar, satu sosok mengumpulkan pedang sementara dua figur lain berjalan pergi dengan bahu turun. Kemenangan dalam perdebatan terasa hampa ketika hubungan merenggang dan semua pihak pulang membawa rasa letih.",
+      "reversed": null
+    },
+    "swords_06": {
+      "name": "Six of Swords",
+      "keywords": ["transisi", "menjauh dari riuh", "perairan tenang"],
+      "upright": "Perahu yang mengangkut enam pedang melaju pelan meninggalkan air berombak menuju sisi sungai yang lebih tenang. Perpindahan dari fase berat tidak selalu terasa ringan sejak awal, tetapi jarak perlahan membantu pikiran bernapas lebih lega.",
+      "reversed": null
+    },
+    "swords_07": {
+      "name": "Seven of Swords",
+      "keywords": ["strategi", "penghindaran", "pertimbangan diam"],
+      "upright": "Sosok yang melangkah pelan membawa lima pedang menjauhi tenda menyoroti pendekatan taktis, penghindaran konflik terbuka, atau rencana yang disimpan diam-diam. Memilih jalur memutar bisa menghemat tenaga, namun tetap patut menimbang apa yang tertinggal di belakang.",
+      "reversed": null
+    },
+    "swords_08": {
+      "name": "Eight of Swords",
+      "keywords": ["rasa terjebak", "keraguan", "ruang gerak"],
+      "upright": "Sosok bermata tertutup berdiri di antara delapan pedang dengan ikatan yang sebenarnya tampak longgar. Dalam keadaan bimbang, rasa terjebak bisa terasa jauh lebih besar daripada batas nyatanya, padahal celah kecil untuk melangkah pelan tetap tersedia.",
+      "reversed": null
+    },
+    "swords_09": {
+      "name": "Nine of Swords",
+      "keywords": ["kekhawatiran", "pikiran berat", "malam gelisah"],
+      "upright": "Di ruang gelap, sosok itu duduk di ranjang dengan tangan menutupi wajah saat sembilan pedang menggantung di dinding belakangnya. Pikiran yang berputar terlalu kencang pada malam hari mudah memperbesar kekhawatiran melebihi ukuran masalah sebenarnya.",
+      "reversed": null
+    },
+    "swords_10": {
+      "name": "Ten of Swords",
+      "keywords": ["titik jenuh", "akhir babak", "fajar baru"],
+      "upright": "Sosok yang terbaring lelah di tepi air menandai titik jenuh dari persoalan panjang yang menguras pikiran. Meski langit di atas masih gelap, garis fajar mulai terbit di cakrawala sebagai penanda bahwa fase terberat berangsur usai.",
+      "reversed": null
+    },
+    "swords_11": {
+      "name": "Page of Swords",
+      "keywords": ["kritis", "waspada", "rasa penasaran"],
+      "upright": "Di bawah awan yang ditiup angin kencang, sosok muda menggenggam pedang tegak sambil menoleh penuh kewaspadaan. Pikiran yang lincah gemar bertanya, mengamati celah, dan menguji gagasan sebelum menerima sesuatu mentah-mentah.",
+      "reversed": null
+    },
+    "swords_12": {
+      "name": "Knight of Swords",
+      "keywords": ["tangkas", "lugas", "gegas"],
+      "upright": "Penunggang yang memacu kudanya menembus angin kencang dengan pedang teracung memperlihatkan pikiran cepat, lugas, dan berani langsung ke pokok masalah. Laju yang tajam ini mampu memotong kebingungan, walau tutur yang terlalu keras dapat menyinggung perasaan sekitar.",
+      "reversed": null
+    },
+    "swords_13": {
+      "name": "Queen of Swords",
+      "keywords": ["kejernihan", "batas tegas", "objektif"],
+      "upright": "Duduk tegak di ketinggian awan dengan pedang lurus dan satu tangan terbuka, sang ratu menghargai kejujuran yang jernih tanpa berbelit. Pengalaman membuatnya terampil membaca situasi secara objektif serta menetapkan batas yang sehat.",
+      "reversed": null
+    },
+    "swords_14": {
+      "name": "King of Swords",
+      "keywords": ["nalar jernih", "integritas", "keputusan tegas"],
+      "upright": "Raja yang memegang pedang tegak di depan langit berawan mengutamakan logika jernih, integritas, dan pertimbangan adil saat menimbang perkara. Keteguhan nalarnya memberi arah yang jelas ketika suasana sedang dipenuhi kebingungan.",
+      "reversed": null
     }
   }
 }
