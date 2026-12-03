@@ -216,6 +216,174 @@
       "keywords": ["kematangan emosi", "ketenangan", "kebijaksanaan"],
       "upright": "Takhta yang mengapung di atas laut bergelora menandakan kematangan emosi yang tetap teduh meski ombak bergejolak di sekitarnya. Pembawaan ini memadukan empati dengan kendali diri, sehingga mampu hadir dengan bijak tanpa ikut tenggelam dalam drama sesaat.",
       "reversed": null
+    },
+    "wands_01": {
+      "name": "Ace of Wands",
+      "keywords": ["percikan ide", "dorongan awal", "antusiasme"],
+      "upright": "Tangan dari awan yang menggenggam tongkat bertunas hijau memantik semangat baru untuk segera bergerak. Ada dorongan kreatif yang hangat dan segar, walau percikan awal tetap butuh tindakan nyata agar tidak padam begitu saja.",
+      "reversed": null
+    },
+    "wands_02": {
+      "name": "Two of Wands",
+      "keywords": ["perencanaan", "visi jauh", "keputusan"],
+      "upright": "Berdiri di tepi benteng sambil memegang bola dunia kecil, sosok ini menatap hamparan luas untuk menimbang langkah berikutnya. Rencana matang sedang disusun di tempat yang aman, sebelum keberanian diuji saat keluar dari batas nyaman.",
+      "reversed": null
+    },
+    "wands_03": {
+      "name": "Three of Wands",
+      "keywords": ["ekspansi", "menanti hasil", "jangkauan"],
+      "upright": "Langkah pertama telah dilepaskan, seperti kapal-kapal yang mulai berlayar menjauh di bawah tatapan sosok di antara tiga tongkat. Fase ini mengundang kesabaran untuk melihat dampak usaha meluas, sambil tetap bersiap menyambut peluang di cakrawala.",
+      "reversed": null
+    },
+    "wands_04": {
+      "name": "Four of Wands",
+      "keywords": ["tonggak capaian", "syukuran", "kehangatan"],
+      "upright": "Empat tongkat berhiaskan karangan bunga membentuk gerbang hangat yang merayakan sebuah tonggak penting bersama orang sekitar. Berhenti sejenak untuk mensyukuri pencapaian kecil dapat memberi napas baru sebelum melanjutkan perjalanan yang lebih panjang.",
+      "reversed": null
+    },
+    "wands_05": {
+      "name": "Five of Wands",
+      "keywords": ["persaingan", "gesekan", "adu gagasan"],
+      "upright": "Lima sosok saling mengayunkan tongkat dalam keriuhan yang tampak kacau, namun lebih mirip latihan adu gagasan daripada permusuhan sungguhan. Gesekan pendapat bisa menguras tenaga, tetapi juga mampu mengasah ketajaman bila dikelola tanpa ego berlebihan.",
+      "reversed": null
+    },
+    "wands_06": {
+      "name": "Six of Wands",
+      "keywords": ["pengakuan", "kepercayaan diri", "kemajuan"],
+      "upright": "Penunggang kuda bermahkota laurel yang disambut kerumunan menyoroti momen ketika kerja keras mulai memperoleh pengakuan terbuka. Rasa bangga yang sehat dapat memperkuat keyakinan melangkah, selama pujian tidak membuat kewaspadaan mengendur.",
+      "reversed": null
+    },
+    "wands_07": {
+      "name": "Seven of Wands",
+      "keywords": ["keteguhan", "pertahanan", "keberanian"],
+      "upright": "Berdiri di tanah yang lebih tinggi sambil menahan enam tongkat dari bawah, figur ini menunjukkan sikap teguh mempertahankan prinsip di tengah tekanan. Situasi terasa menantang, namun posisi yang jelas tetap memberi ruang untuk bertahan.",
+      "reversed": null
+    },
+    "wands_08": {
+      "name": "Eight of Wands",
+      "keywords": ["kecepatan", "momentum", "kabar cepat"],
+      "upright": "Delapan tongkat yang melesat serentak melintasi langit cerah menandai tempo yang tiba-tiba melaju kencang setelah hambatan terbuka. Ketika perubahan datang beruntun, tanggapan yang gesit sekaligus terarah membantu menjaga kendali di tengah laju cepat.",
+      "reversed": null
+    },
+    "wands_09": {
+      "name": "Nine of Wands",
+      "keywords": ["daya tahan", "kewaspadaan", "hampir selesai"],
+      "upright": "Lelah dari rintangan sebelumnya tampak pada sosok berkepala diperban yang tetap berdiri menjaga pagar delapan tongkat. Sisa tenaga mungkin terasa tipis, namun ketabahan dan kewaspadaan yang tersisa sanggup membawa langkah melewati tahap terakhir.",
+      "reversed": null
+    },
+    "wands_10": {
+      "name": "Ten of Wands",
+      "keywords": ["beban berlebih", "tanggung jawab", "prioritas"],
+      "upright": "Membungkuk memikul sepuluh tongkat sekaligus hingga pandangannya tertutup, sosok ini menampakkan beban tanggung jawab yang mulai melampaui batas wajar. Menurunkan sebagian tugas atau membagi peran bisa memulihkan napas agar tujuan tetap tercapai.",
+      "reversed": null
+    },
+    "wands_11": {
+      "name": "Page of Wands",
+      "keywords": ["eksplorasi", "semangat baru", "keingintahuan"],
+      "upright": "Sosok muda di tengah gurun yang menatap tongkat bertunasnya memancarkan pembawaan antusias, gemar bereksperimen, dan cepat menangkap gagasan segar. Sikap ini membawa gairah belajar hal baru, walau ketekunan tetap diperlukan agar minat tidak cepat padam.",
+      "reversed": null
+    },
+    "wands_12": {
+      "name": "Knight of Wands",
+      "keywords": ["daya dobrak", "energi tinggi", "spontan"],
+      "upright": "Penunggang yang memacu kudanya melompat di gurun memperlihatkan pembawaan berani, gesit, dan penuh gairah mengeksekusi rencana. Dorongan bertindak cepat ini mampu memecah kebuntuan, asalkan tidak berubah menjadi langkah tergesa yang mengabaikan rincian penting.",
+      "reversed": null
+    },
+    "wands_13": {
+      "name": "Queen of Wands",
+      "keywords": ["karisma", "kemandirian", "daya tarik"],
+      "upright": "Duduk tegak memegang bunga matahari dengan kucing hitam tenang di hadapannya, sosok ratu ini menampilkan rasa percaya diri yang hangat dan mandiri. Sikap tegas sekaligus ramah tersebut menghidupkan suasana tanpa perlu mendominasi orang lain.",
+      "reversed": null
+    },
+    "wands_14": {
+      "name": "King of Wands",
+      "keywords": ["kepemimpinan", "visi besar", "ketegasan"],
+      "upright": "Raja bermahkota api yang menggenggam tongkat hidup di atas takhta berukir singa mencerminkan pembawaan visioner yang berani mengarahkan gagasan besar. Sikap ini menggerakkan sekitar lewat teladan yang mantap, selama tetap mau mendengar masukan berbeda.",
+      "reversed": null
+    },
+    "pentacles_01": {
+      "name": "Ace of Pentacles",
+      "keywords": ["benih nyata", "peluang praktis", "fondasi"],
+      "upright": "Tangan dari awan yang menadah koin emas di atas taman berpagar lengkung membuka peluang praktis yang dapat dirawat sejak dini. Benih usaha atau keterampilan baru memerlukan kesabaran dan kerja rutin agar tumbuh menjadi pijakan kokoh.",
+      "reversed": null
+    },
+    "pentacles_02": {
+      "name": "Two of Pentacles",
+      "keywords": ["adaptasi", "keseimbangan", "keluwesan"],
+      "upright": "Dua koin yang diputar dalam lingkaran tak terhingga di depan ombak bergulung memperlihatkan usaha menjaga ritme di tengah tuntutan yang terus bergerak. Keluwesan mengatur waktu dan tenaga membantu prioritas harian tetap berjalan tanpa mudah goyah.",
+      "reversed": null
+    },
+    "pentacles_03": {
+      "name": "Three of Pentacles",
+      "keywords": ["kolaborasi", "keahlian", "kualitas kerja"],
+      "upright": "Kualitas kerja tumbuh jauh lebih kuat ketika keahlian yang berbeda saling melengkapi, seperti perajin yang memahat lengkungan batu bersama arsitek dan pengamatnya. Kesediaan mendengar masukan teknis membantu menyempurnakan karya sejak tahap pengerjaan.",
+      "reversed": null
+    },
+    "pentacles_04": {
+      "name": "Four of Pentacles",
+      "keywords": ["rasa aman", "pengendalian", "enggan berbagi"],
+      "upright": "Memeluk satu koin erat di dada sambil menginjak dua lainnya, sosok di depan kota ini memusatkan seluruh perhatian pada upaya menjaga rasa aman. Sikap hemat memang berguna, tetapi genggaman yang terlalu kaku dapat menghambat kelonggaran gerak.",
+      "reversed": null
+    },
+    "pentacles_05": {
+      "name": "Five of Pentacles",
+      "keywords": ["masa sulit", "kelelahan", "mencari bantuan"],
+      "upright": "Dua sosok berjalan menembus salju dingin tepat di samping jendela kaca patri yang menyala hangat. Masa serba terbatas memang terasa berat dan menguras semangat, namun dukungan atau jalan keluar terkadang berada lebih dekat daripada yang disangka.",
+      "reversed": null
+    },
+    "pentacles_06": {
+      "name": "Six of Pentacles",
+      "keywords": ["kedermawanan", "timbal balik", "berbagi"],
+      "upright": "Timbangan di satu tangan dan koin yang dibagikan dengan tangan lainnya menyoroti dinamika memberi serta menerima secara proporsional. Bantuan yang tulus maupun kesediaan menerima dukungan sama-sama membutuhkan kejujuran agar tidak menciptakan ketimpangan kuasa.",
+      "reversed": null
+    },
+    "pentacles_07": {
+      "name": "Seven of Pentacles",
+      "keywords": ["evaluasi proses", "kesabaran", "hasil bertahap"],
+      "upright": "Bersandar sejenak pada cangkul sambil mengamati semak berbuah tujuh koin, figur ini mengambil jeda untuk menilai arah usahanya. Hasil jangka panjang jarang mekar dalam semalam, sehingga meninjau metode kerja memberi arah lebih jernih daripada terburu-buru mencabut akarnya.",
+      "reversed": null
+    },
+    "pentacles_08": {
+      "name": "Eight of Pentacles",
+      "keywords": ["ketekunan", "latihan rutin", "penguasaan"],
+      "upright": "Perajin yang memahat koin satu per satu di bangku kerjanya menunjukkan nilai ketekunan dalam mengasah keterampilan secara berulang. Kemajuan yang tahan lama biasanya lahir dari perhatian pada detail kecil yang dikerjakan dengan sabar setiap hari.",
+      "reversed": null
+    },
+    "pentacles_09": {
+      "name": "Nine of Pentacles",
+      "keywords": ["kemandirian", "kematangan", "hasil disiplin"],
+      "upright": "Sosok tenang di tengah kebun anggur yang membiarkan elang bertengger di lengannya menggambarkan rasa cukup dan kemandirian yang tumbuh perlahan dari disiplin menjaga standar serta batas pribadi.",
+      "reversed": null
+    },
+    "pentacles_10": {
+      "name": "Ten of Pentacles",
+      "keywords": ["warisan nilai", "keberlanjutan", "kemapanan"],
+      "upright": "Suasana halaman batu yang teduh tempat beberapa generasi berkumpul menandakan usaha membangun pijakan yang bertahan melampaui kepentingan sesaat. Stabilitas yang utuh tidak hanya menyangkut materi, melainkan juga tradisi, kepercayaan, dan ruang aman yang diwariskan.",
+      "reversed": null
+    },
+    "pentacles_11": {
+      "name": "Page of Pentacles",
+      "keywords": ["tekun belajar", "praktis", "kesungguhan"],
+      "upright": "Sosok muda di padang hijau yang menatap koin di tangannya dengan saksama menampilkan sikap tekun belajar dan menghargai langkah dasar. Pembawaan ini tidak mengejar hasil instan, melainkan memilih memahami proses dari awal secara realistis.",
+      "reversed": null
+    },
+    "pentacles_12": {
+      "name": "Knight of Pentacles",
+      "keywords": ["konsistensi", "tanggung jawab", "ketelitian"],
+      "upright": "Penunggang berkuda hitam yang berhenti tenang di tepi ladang bajakan membawa pembawaan sabar, teliti, dan dapat diandalkan dalam menuntaskan kewajiban. Ritme kerja yang stabil ini menghasilkan fondasi kuat, meski rutinitas kadang terasa terlalu lamban atau kaku.",
+      "reversed": null
+    },
+    "pentacles_13": {
+      "name": "Queen of Pentacles",
+      "keywords": ["kepedulian praktis", "kehangatan", "pengelolaan"],
+      "upright": "Duduk di taman rimbun sambil memangku koin dengan tenang, sosok ratu ini memancarkan sikap peduli yang hangat sekaligus membumi. Pembawaan ini pandai merawat kenyamanan sekitar secara praktis, selama kebutuhan istirahat pribadi tidak ikut tersisih.",
+      "reversed": null
+    },
+    "pentacles_14": {
+      "name": "King of Pentacles",
+      "keywords": ["keandalan", "pengelolaan matang", "ketenangan praktis"],
+      "upright": "Raja yang duduk mantap di takhta berukir banteng di tengah kebun anggur mencerminkan pembawaan matang dalam mengelola sumber daya serta menjaga kestabilan. Sikap tenang dan terukur ini menumbuhkan rasa aman bagi sekitar tanpa perlu pamer berlebihan.",
+      "reversed": null
     }
   }
 }
