@@ -29,12 +29,13 @@ void main() {
         r'\b(kamu|anda|kamumu)\b',
         caseSensitive: false,
       );
-      const trackedWords = [
-        'sering',
-        'kadang',
-        'mencerminkan',
-        'menggambarkan',
-      ];
+      const trackedLimits = {
+        'sering': 4,
+        'kadang': 4,
+        'mencerminkan': 4,
+        'menggambarkan': 4,
+        'pembawaan': 2,
+      };
       final countsBySuit = <String, Map<String, int>>{};
 
       for (final entry in cardsMap.entries) {
@@ -68,10 +69,10 @@ void main() {
 
         final suitCounts = countsBySuit.putIfAbsent(
           card.suit,
-          () => {for (final w in trackedWords) w: 0},
+          () => {for (final w in trackedLimits.keys) w: 0},
         );
         final lower = upright.toLowerCase();
-        for (final tracked in trackedWords) {
+        for (final tracked in trackedLimits.keys) {
           final matches = RegExp('\\b$tracked\\b').allMatches(lower).length;
           suitCounts[tracked] = suitCounts[tracked]! + matches;
         }
@@ -79,11 +80,12 @@ void main() {
 
       for (final suitEntry in countsBySuit.entries) {
         for (final wordEntry in suitEntry.value.entries) {
+          final maxAllowed = trackedLimits[wordEntry.key]!;
           expect(
             wordEntry.value,
-            lessThanOrEqualTo(4),
+            lessThanOrEqualTo(maxAllowed),
             reason:
-                'Suit ${suitEntry.key} repeats "${wordEntry.key}" ${wordEntry.value} times',
+                'Suit ${suitEntry.key} repeats "${wordEntry.key}" ${wordEntry.value} times (max $maxAllowed)',
           );
         }
       }
