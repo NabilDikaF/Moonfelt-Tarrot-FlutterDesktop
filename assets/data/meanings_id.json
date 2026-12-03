@@ -142,7 +142,7 @@
     "cups_02": {
       "name": "Two of Cups",
       "keywords": ["saling percaya", "kedekatan", "kesetaraan"],
-      "upright": "Rasa saling menghargai tumbuh ketika dua pihak berani hadir secara setara, sebagaimana dua figur yang saling menyodorkan cawan dalam suasana akrab untuk merawat kedekatan, kesepakatan batin, atau percakapan yang jujur.",
+      "upright": "Rasa saling menghargai tumbuh ketika dua pihak berani hadir secara setara, sebagaimana dua figur yang saling menyodorkan cawan dalam suasana akrab. Ada ruang untuk merawat kedekatan, mencapai kesepakatan batin, atau menjaga percakapan yang jujur.",
       "reversed": null
     },
     "cups_03": {
@@ -165,7 +165,7 @@
     },
     "cups_06": {
       "name": "Six of Cups",
-      "keywords": ["nostalgia", "kenangan", "ketulusan"],
+      "keywords": ["nostalgia", "kenangan", "kepolosan"],
       "upright": "Kenangan lama mudah terbit kembali, mirip adegan cawan berisi bunga putih yang diberikan di halaman desa yang teduh. Mengingat masa lalu dapat menghangatkan hati, selama rasa rindu tidak menahan langkah dari kehidupan hari ini.",
       "reversed": null
     },
@@ -195,26 +195,26 @@
     },
     "cups_11": {
       "name": "Page of Cups",
-      "keywords": ["kepekaan", "imajinasi", "rasa ingin tahu"],
-      "upright": "Temperamen penuh rasa ingin tahu dan keterbukaan pada kejutan kecil, seperti tertegun melihat ikan menyembul dari cawan. Sikap yang lembut, imajinatif, dan bersedia belajar soal perasaan tanpa perlu berpura-pura serba tahu.",
+      "keywords": ["imajinasi", "rasa ingin tahu", "kejutan kecil"],
+      "upright": "Sosok muda yang tertegun melihat ikan menyembul dari cawannya menampilkan pembawaan penuh rasa ingin tahu dan terbuka pada kejutan kecil. Sikap ini lembut, imajinatif, dan bersedia belajar soal perasaan tanpa berpura-pura serba tahu.",
       "reversed": null
     },
     "cups_12": {
       "name": "Knight of Cups",
-      "keywords": ["idealisme", "ketulusan", "mengikuti hati"],
-      "upright": "Pendekatan yang digerakkan oleh idealisme, kehalusan budi, dan dorongan mengikuti panggilan hati dengan langkah tenang. Sikap ini membawa niat baik serta daya pesona, walau tetap perlu menjaga agar harapan tidak lepas dari kenyataan.",
+      "keywords": ["idealisme", "romantisme", "mengikuti hati"],
+      "upright": "Penunggang berkuda putih yang melangkah tenang sambil membawa cawan di depannya memperlihatkan idealisme, kehalusan budi, dan kecenderungan mengikuti panggilan hati. Niat baik dan daya pesonanya patut dihargai, selama harapan tetap berpijak pada kenyataan.",
       "reversed": null
     },
     "cups_13": {
       "name": "Queen of Cups",
       "keywords": ["empati", "keteduhan", "kepekaan batin"],
-      "upright": "Sikap yang hangat, penuh empati, dan mampu mendengarkan perasaan secara mendalam tanpa tergesa menghakimi, sekaligus tetap menjaga batas batin agar kepekaan terhadap sekitar tidak menguras ketenangan diri.",
+      "upright": "Duduk di tepi air sambil menatap cawan berhiasnya, sosok ratu ini menunjukkan empati yang dalam dan kemampuan mendengarkan tanpa tergesa menghakimi. Kepekaan seperti ini berharga, namun tetap perlu batas batin agar ketenangan diri tidak ikut terkuras.",
       "reversed": null
     },
     "cups_14": {
       "name": "King of Cups",
       "keywords": ["kematangan emosi", "ketenangan", "kebijaksanaan"],
-      "upright": "Kematangan emosi yang tetap teduh meski ombak di sekitar sedang bergejolak. Temperamen ini memadukan empati dengan kendali diri, sehingga mampu hadir bijaksana dan suportif tanpa ikut tenggelam dalam drama sesaat.",
+      "upright": "Takhta yang mengapung di atas laut bergelora menandakan kematangan emosi yang tetap teduh meski ombak bergejolak di sekitarnya. Pembawaan ini memadukan empati dengan kendali diri, sehingga mampu hadir dengan bijak tanpa ikut tenggelam dalam drama sesaat.",
       "reversed": null
     }
   }
