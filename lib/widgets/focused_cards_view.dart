@@ -5,12 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import '../config/animation_config.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
+import '../models/card_meaning.dart';
 import '../models/drawn_card.dart';
 import '../models/tarot_card.dart';
+import 'meaning_panel.dart';
 import 'tarot_card_view.dart';
 
-/// Tampilan kartu terpilih yang membesar dan berjejer di tengah layar
-/// pada fase `focusing` dan `revealing`.
+/// Tampilan kartu terpilih pada fase `focusing` dan `revealing`.
+/// Mode arti OFF (atau belum ada kartu terbuka): deret kartu besar di tengah.
+/// Mode arti ON setelah kartu pertama dibuka: kartu aktif besar di kiri,
+/// `MeaningPanel` di kanan, dan deret kartu mini di bawah.
 class FocusedCardsView extends StatefulWidget {
   const FocusedCardsView({
     super.key,
@@ -20,10 +24,17 @@ class FocusedCardsView extends StatefulWidget {
     required this.showCardName,
     required this.isFocusing,
     required this.onFocusComplete,
+    this.showMeaning = false,
+    this.activeSlotIndex,
+    this.lastRevealedSlotIndex,
     this.onCardTap,
+    this.onSelectActiveCard,
     this.onCardFlipComplete,
     this.backImageProvider,
     this.cardNameResolver,
+    this.meaningResolver,
+    this.topInset = 0.0,
+    this.meaningScrollController,
   });
 
   final List<DrawnCard> pickedCards;
@@ -32,10 +43,17 @@ class FocusedCardsView extends StatefulWidget {
   final bool showCardName;
   final bool isFocusing;
   final VoidCallback onFocusComplete;
+  final bool showMeaning;
+  final int? activeSlotIndex;
+  final int? lastRevealedSlotIndex;
   final ValueChanged<int>? onCardTap;
+  final ValueChanged<int>? onSelectActiveCard;
   final ValueChanged<int>? onCardFlipComplete;
   final ImageProvider? backImageProvider;
   final String Function(TarotCard card)? cardNameResolver;
+  final CardMeaning? Function(TarotCard card)? meaningResolver;
+  final double topInset;
+  final ScrollController? meaningScrollController;
 
   @override
   State<FocusedCardsView> createState() => _FocusedCardsViewState();
@@ -46,6 +64,7 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
   late final AnimationController _focusController;
   late final Animation<double> _curvedFocus;
   bool _reportedFocusComplete = false;
+  bool _hasEnteredSplit = false;
 
   @override
   void initState() {
@@ -62,6 +81,19 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
     _focusController.addStatusListener(_handleStatus);
     if (widget.isFocusing) {
       _focusController.forward();
+    }
+    _syncSplitFlag();
+  }
+
+  void _syncSplitFlag() {
+    if (!widget.showMeaning ||
+        widget.revealedSlotIndices.isEmpty ||
+        widget.isFocusing) {
+      _hasEnteredSplit = false;
+      return;
+    }
+    if (!_hasEnteredSplit && widget.flipCompletedSlots.isNotEmpty) {
+      _hasEnteredSplit = true;
     }
   }
 
@@ -83,6 +115,7 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
         ..reset()
         ..forward();
     }
+    _syncSplitFlag();
   }
 
   @override
@@ -92,6 +125,24 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
     super.dispose();
   }
 
+  String _resolveCardName(TarotCard card) =>
+      widget.cardNameResolver?.call(card) ?? card.nameEn;
+
+  int get _effectiveActiveSlot {
+    final active = widget.activeSlotIndex;
+    if (active != null && widget.revealedSlotIndices.contains(active)) {
+      return active;
+    }
+    final last = widget.lastRevealedSlotIndex;
+    if (last != null && widget.revealedSlotIndices.contains(last)) {
+      return last;
+    }
+    if (widget.revealedSlotIndices.isNotEmpty) {
+      return widget.revealedSlotIndices.last;
+    }
+    return 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final count = widget.pickedCards.length;
@@ -99,85 +150,444 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
       return const SizedBox.shrink();
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const outerPadding = AppTheme.spaceLg;
-        final spacing = count >= 6 ? AppTheme.spaceSm + 2 : AppTheme.spaceMd;
-        const captionHeight = 48.0;
+    final shouldShowSplit = _hasEnteredSplit &&
+        widget.showMeaning &&
+        !widget.isFocusing &&
+        widget.revealedSlotIndices.isNotEmpty;
 
-        final availW = math.max(240.0, constraints.maxWidth - outerPadding * 2);
-        final availH = math.max(
-          200.0,
-          constraints.maxHeight - outerPadding * 2 - captionHeight,
-        );
+    return Padding(
+      padding: EdgeInsets.only(top: widget.topInset),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return AnimatedBuilder(
+            animation: _curvedFocus,
+            builder: (context, child) {
+              final t = _curvedFocus.value;
+              final scale =
+                  AnimationConfig.focusStartScale +
+                  (1.0 - AnimationConfig.focusStartScale) * t;
+              final offsetY = (1.0 - t) * AnimationConfig.focusStartOffsetY;
 
-        final maxCardWidthByRow =
-            (availW - spacing * (count - 1)) / count;
-        final maxCardWidthByHeight =
-            availH * 0.78 * AppConstants.cardAspectRatio;
-        final cardWidth = math.min(
-          AppTheme.focusMaxCardWidth,
-          math.min(maxCardWidthByRow, maxCardWidthByHeight),
-        );
-        final frontCacheWidth = (cardWidth * 2).round().clamp(200, 480);
+              return Opacity(
+                opacity: t,
+                child: Transform.translate(
+                  offset: Offset(0, offsetY),
+                  child: Transform.scale(scale: scale, child: child),
+                ),
+              );
+            },
+            child: AnimatedSwitcher(
+              duration: AnimationConfig.splitTransitionDuration,
+              switchInCurve: AnimationConfig.curve,
+              switchOutCurve: AnimationConfig.curve,
+              child: shouldShowSplit
+                  ? _SplitMeaningLayout(
+                      key: const ValueKey('focus_split_layout'),
+                      constraints: constraints,
+                      pickedCards: widget.pickedCards,
+                      revealedSlotIndices: widget.revealedSlotIndices,
+                      flipCompletedSlots: widget.flipCompletedSlots,
+                      activeSlotIndex: _effectiveActiveSlot,
+                      backImageProvider: widget.backImageProvider,
+                      cardNameResolver: _resolveCardName,
+                      meaningResolver: widget.meaningResolver,
+                      onCardTap: widget.onCardTap,
+                      onSelectActiveCard: widget.onSelectActiveCard,
+                      onCardFlipComplete: widget.onCardFlipComplete,
+                      meaningScrollController: widget.meaningScrollController,
+                    )
+                  : _buildRowLayout(constraints, count),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
-        return AnimatedBuilder(
-          animation: _curvedFocus,
-          builder: (context, child) {
-            final t = _curvedFocus.value;
-            final scale =
-                AnimationConfig.focusStartScale +
-                (1.0 - AnimationConfig.focusStartScale) * t;
-            final offsetY = (1.0 - t) * AnimationConfig.focusStartOffsetY;
+  Widget _buildRowLayout(BoxConstraints constraints, int count) {
+    final vMargin = math.max(16.0, constraints.maxHeight * 0.028);
+    const outerPadding = AppTheme.spaceLg;
+    final spacing = count >= 6 ? AppTheme.spaceSm + 2 : AppTheme.spaceMd;
+    const captionHeight = 48.0;
 
-            return Opacity(
-              opacity: t,
-              child: Transform.translate(
-                offset: Offset(0, offsetY),
-                child: Transform.scale(scale: scale, child: child),
+    final availW = math.max(240.0, constraints.maxWidth - outerPadding * 2);
+    final availH = math.max(
+      180.0,
+      constraints.maxHeight - vMargin * 2 - captionHeight,
+    );
+
+    final maxCardWidthByRow = (availW - spacing * (count - 1)) / count;
+    final maxCardWidthByHeight = availH * 0.82 * AppConstants.cardAspectRatio;
+    final cardWidth = math.min(
+      AppTheme.focusMaxCardWidth,
+      math.min(maxCardWidthByRow, maxCardWidthByHeight),
+    );
+    final frontCacheWidth = (cardWidth * 2).round().clamp(200, 480);
+
+    return Center(
+      key: const ValueKey('focus_row_layout'),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: outerPadding,
+          vertical: vMargin,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < count; i++) ...[
+              if (i > 0) SizedBox(width: spacing),
+              _FocusedCardSlot(
+                drawnCard: widget.pickedCards[i],
+                cardWidth: cardWidth,
+                frontCacheWidth: frontCacheWidth,
+                isFaceUp: widget.revealedSlotIndices.contains(i),
+                showCaption:
+                    !widget.showMeaning &&
+                    widget.showCardName &&
+                    widget.flipCompletedSlots.contains(i),
+                canTap:
+                    !widget.isFocusing &&
+                    !widget.revealedSlotIndices.contains(i),
+                backImageProvider: widget.backImageProvider,
+                displayName: _resolveCardName(widget.pickedCards[i].card),
+                onTap: widget.onCardTap == null
+                    ? null
+                    : () => widget.onCardTap!(i),
+                onFlipComplete: widget.onCardFlipComplete == null
+                    ? null
+                    : () => widget.onCardFlipComplete!(i),
               ),
-            );
-          },
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: outerPadding),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SplitMeaningLayout extends StatefulWidget {
+  const _SplitMeaningLayout({
+    super.key,
+    required this.constraints,
+    required this.pickedCards,
+    required this.revealedSlotIndices,
+    required this.flipCompletedSlots,
+    required this.activeSlotIndex,
+    required this.cardNameResolver,
+    this.backImageProvider,
+    this.meaningResolver,
+    this.onCardTap,
+    this.onSelectActiveCard,
+    this.onCardFlipComplete,
+    this.meaningScrollController,
+  });
+
+  final BoxConstraints constraints;
+  final List<DrawnCard> pickedCards;
+  final Set<int> revealedSlotIndices;
+  final Set<int> flipCompletedSlots;
+  final int activeSlotIndex;
+  final String Function(TarotCard card) cardNameResolver;
+  final ImageProvider? backImageProvider;
+  final CardMeaning? Function(TarotCard card)? meaningResolver;
+  final ValueChanged<int>? onCardTap;
+  final ValueChanged<int>? onSelectActiveCard;
+  final ValueChanged<int>? onCardFlipComplete;
+  final ScrollController? meaningScrollController;
+
+  @override
+  State<_SplitMeaningLayout> createState() => _SplitMeaningLayoutState();
+}
+
+class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _panelRevealController;
+  late final Animation<double> _curvedPanelReveal;
+  late bool _activeIsFreshFlip;
+  late int _displayedMeaningSlot;
+
+  @override
+  void initState() {
+    super.initState();
+    _panelRevealController = AnimationController(
+      vsync: this,
+      duration: AnimationConfig.meaningPanelRevealDuration,
+    );
+    _curvedPanelReveal = CurvedAnimation(
+      parent: _panelRevealController,
+      curve: AnimationConfig.curve,
+    );
+
+    final initialSlot = widget.activeSlotIndex;
+    _activeIsFreshFlip = !widget.flipCompletedSlots.contains(initialSlot);
+    _displayedMeaningSlot = initialSlot;
+    _panelRevealController.value = _activeIsFreshFlip ? 0.0 : 1.0;
+  }
+
+  @override
+  void didUpdateWidget(covariant _SplitMeaningLayout oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.activeSlotIndex != oldWidget.activeSlotIndex) {
+      final newSlot = widget.activeSlotIndex;
+      if (!widget.flipCompletedSlots.contains(newSlot)) {
+        _activeIsFreshFlip = true;
+        _panelRevealController.value = 0.0;
+      } else {
+        _activeIsFreshFlip = false;
+        _displayedMeaningSlot = newSlot;
+        _panelRevealController.value = 1.0;
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _panelRevealController.dispose();
+    super.dispose();
+  }
+
+  void _handleActiveMidpoint(int slot) {
+    if (!mounted || slot != widget.activeSlotIndex) return;
+    setState(() {
+      _displayedMeaningSlot = slot;
+    });
+    _panelRevealController.forward(from: 0.0);
+  }
+
+  void _handleActiveFlipComplete(int slot) {
+    widget.onCardFlipComplete?.call(slot);
+    if (!mounted || slot != widget.activeSlotIndex) return;
+    if (_displayedMeaningSlot != slot) {
+      setState(() {
+        _displayedMeaningSlot = slot;
+      });
+    }
+    if (_panelRevealController.value < 1.0 &&
+        !_panelRevealController.isAnimating) {
+      _panelRevealController.forward(from: _panelRevealController.value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final count = widget.pickedCards.length;
+    final activeSlot = widget.activeSlotIndex.clamp(0, count - 1);
+    final meaningSlot = _displayedMeaningSlot.clamp(0, count - 1);
+
+    final vMargin = math.max(16.0, widget.constraints.maxHeight * 0.024);
+    final contentBudget = math.max(240.0, widget.constraints.maxHeight - vMargin * 3);
+    final miniStripHeight = (contentBudget * 0.175).clamp(92.0, 160.0);
+    final topAreaHeight = math.max(160.0, contentBudget - miniStripHeight);
+
+    final availW = math.max(
+      320.0,
+      widget.constraints.maxWidth - AppTheme.tableCornerClearance * 2,
+    );
+    final gapX = (availW * 0.035).clamp(24.0, 48.0);
+    final activeCardHeight = math.min(topAreaHeight * 0.90, 540.0);
+    final activeCardWidth = math.min(
+      activeCardHeight * AppConstants.cardAspectRatio,
+      availW * 0.34,
+    );
+    final panelWidth = math.min(
+      availW - activeCardWidth - gapX,
+      (widget.constraints.maxWidth * 0.54).clamp(560.0, 780.0),
+    );
+    final activeFrontCacheW = (activeCardWidth * 2).round().clamp(240, 640);
+
+    final miniSpacing = count >= 6 ? 12.0 : 14.0;
+    final miniCardHeight = math.max(
+      68.0,
+      miniStripHeight - AnimationConfig.miniCardActiveLiftPx - 8.0,
+    );
+    final miniCardWidth = math.min(
+      miniCardHeight * AppConstants.cardAspectRatio,
+      (availW - miniSpacing * math.max(0, count - 1)) / count,
+    );
+    final miniCacheW = (miniCardWidth * 2).round().clamp(100, 240);
+
+    final activeCard = widget.pickedCards[activeSlot].card;
+    final displayedCard = widget.pickedCards[meaningSlot].card;
+
+    final Widget largeCardChild = _activeIsFreshFlip
+        ? TarotCardView(
+            key: ValueKey('active_flip_$activeSlot'),
+            card: activeCard,
+            isFaceUp: true,
+            flipFromBackOnMount: true,
+            backImageProvider: widget.backImageProvider,
+            frontCacheWidth: activeFrontCacheW,
+            backCacheWidth: activeFrontCacheW,
+            elevation: 0.65,
+            onFlipMidpoint: () => _handleActiveMidpoint(activeSlot),
+            onFlipComplete: () => _handleActiveFlipComplete(activeSlot),
+          )
+        : AnimatedSwitcher(
+            duration: AnimationConfig.cardCrossFadeDuration,
+            switchInCurve: AnimationConfig.curve,
+            switchOutCurve: AnimationConfig.curve,
+            child: TarotCardView(
+              key: ValueKey('active_open_$activeSlot'),
+              card: activeCard,
+              isFaceUp: true,
+              flipFromBackOnMount: false,
+              backImageProvider: widget.backImageProvider,
+              frontCacheWidth: activeFrontCacheW,
+              backCacheWidth: activeFrontCacheW,
+              elevation: 0.65,
+            ),
+          );
+
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppTheme.tableCornerClearance,
+        vertical: vMargin,
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: topAreaHeight,
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: activeCardWidth,
+                    child: Center(child: largeCardChild),
+                  ),
+                  SizedBox(width: gapX),
+                  SizedBox(
+                    width: panelWidth,
+                    child: AnimatedBuilder(
+                      animation: _curvedPanelReveal,
+                      builder: (context, child) {
+                        final t = _curvedPanelReveal.value;
+                        final offsetX =
+                            (1.0 - t) * AnimationConfig.meaningPanelSlideOffsetX;
+                        return Opacity(
+                          opacity: t,
+                          child: Transform.translate(
+                            offset: Offset(offsetX, 0),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: AnimatedSwitcher(
+                        duration: _activeIsFreshFlip
+                            ? Duration.zero
+                            : AnimationConfig.cardCrossFadeDuration,
+                        switchInCurve: AnimationConfig.curve,
+                        switchOutCurve: AnimationConfig.curve,
+                        child: MeaningPanel(
+                          key: ValueKey('meaning_panel_$meaningSlot'),
+                          card: displayedCard,
+                          displayName: widget.cardNameResolver(displayedCard),
+                          cardPosition: meaningSlot + 1,
+                          totalCards: count,
+                          meaning: widget.meaningResolver?.call(displayedCard),
+                          maxHeight: topAreaHeight,
+                          scrollController: widget.meaningScrollController,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: vMargin),
+          SizedBox(
+            key: const Key('split_mini_strip'),
+            height: miniStripHeight,
+            child: Center(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (var i = 0; i < count; i++) ...[
-                    if (i > 0) SizedBox(width: spacing),
-                    _FocusedCardSlot(
-                      drawnCard: widget.pickedCards[i],
-                      cardWidth: cardWidth,
-                      frontCacheWidth: frontCacheWidth,
+                    if (i > 0) SizedBox(width: miniSpacing),
+                    _MiniStripCard(
+                      key: ValueKey('mini_card_$i'),
+                      card: widget.pickedCards[i].card,
+                      width: miniCardWidth,
+                      cacheWidth: miniCacheW,
                       isFaceUp: widget.revealedSlotIndices.contains(i),
-                      showCaption:
-                          widget.showCardName &&
-                          widget.flipCompletedSlots.contains(i),
-                      canTap:
-                          !widget.isFocusing &&
-                          !widget.revealedSlotIndices.contains(i),
+                      isActive: i == activeSlot,
                       backImageProvider: widget.backImageProvider,
-                      displayName:
-                          widget.cardNameResolver?.call(
-                            widget.pickedCards[i].card,
-                          ) ??
-                          widget.pickedCards[i].card.nameEn,
-                      onTap: widget.onCardTap == null
+                      onTap: () {
+                        if (widget.revealedSlotIndices.contains(i)) {
+                          widget.onSelectActiveCard?.call(i);
+                        } else {
+                          widget.onCardTap?.call(i);
+                        }
+                      },
+                      onFlipComplete: i == activeSlot
                           ? null
-                          : () => widget.onCardTap!(i),
-                      onFlipComplete: widget.onCardFlipComplete == null
-                          ? null
-                          : () => widget.onCardFlipComplete!(i),
+                          : () {
+                              if (!widget.flipCompletedSlots.contains(i)) {
+                                widget.onCardFlipComplete?.call(i);
+                              }
+                            },
                     ),
                   ],
                 ],
               ),
             ),
           ),
-        );
-      },
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniStripCard extends StatelessWidget {
+  const _MiniStripCard({
+    super.key,
+    required this.card,
+    required this.width,
+    required this.cacheWidth,
+    required this.isFaceUp,
+    required this.isActive,
+    required this.onTap,
+    this.onFlipComplete,
+    this.backImageProvider,
+  });
+
+  final TarotCard card;
+  final double width;
+  final int cacheWidth;
+  final bool isFaceUp;
+  final bool isActive;
+  final VoidCallback onTap;
+  final VoidCallback? onFlipComplete;
+  final ImageProvider? backImageProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    final liftY = isActive ? -AnimationConfig.miniCardActiveLiftPx : 0.0;
+
+    return AnimatedContainer(
+      duration: AnimationConfig.hoverDuration,
+      curve: AnimationConfig.curve,
+      transform: Matrix4.translationValues(0.0, liftY, 0.0),
+      width: width,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: TarotCardView(
+          card: card,
+          isFaceUp: isFaceUp,
+          isHighlighted: isActive,
+          backImageProvider: backImageProvider,
+          frontCacheWidth: cacheWidth,
+          backCacheWidth: cacheWidth,
+          elevation: isActive ? 0.45 : 0.15,
+          onTap: onTap,
+          onFlipComplete: onFlipComplete,
+        ),
+      ),
     );
   }
 }

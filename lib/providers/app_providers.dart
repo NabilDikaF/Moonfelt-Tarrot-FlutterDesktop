@@ -161,6 +161,14 @@ class ReadingNotifier extends Notifier<ReadingState> {
     state = _controller.revealAt(state, slotIndex);
   }
 
+  void selectActiveSlot(int slotIndex) {
+    state = _controller.selectActiveSlot(state, slotIndex);
+  }
+
+  void syncActiveToLastRevealed() {
+    state = _controller.syncActiveToLastRevealed(state);
+  }
+
   void reshuffle(List<TarotCard> baseDeck) {
     final settings = ref.read(settingsProvider);
     _pendingQuestion = '';

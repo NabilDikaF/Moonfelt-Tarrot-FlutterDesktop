@@ -17,7 +17,9 @@ class TarotCardView extends StatefulWidget {
     this.frontCacheWidth,
     this.backCacheWidth,
     this.onTap,
+    this.onFlipMidpoint,
     this.onFlipComplete,
+    this.flipFromBackOnMount = false,
     this.isHighlighted = false,
     this.elevation = 0.0,
   });
@@ -28,7 +30,9 @@ class TarotCardView extends StatefulWidget {
   final int? frontCacheWidth;
   final int? backCacheWidth;
   final VoidCallback? onTap;
+  final VoidCallback? onFlipMidpoint;
   final VoidCallback? onFlipComplete;
+  final bool flipFromBackOnMount;
   final bool isHighlighted;
 
   /// Ketinggian relatif kartu dari meja (`0.0` di meja hingga `1.0` melayang tinggi).
@@ -42,32 +46,48 @@ class _TarotCardViewState extends State<TarotCardView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _flipController;
   late final Animation<double> _curvedFlip;
+  bool _reportedFlipMidpoint = false;
   bool _reportedFlipComplete = false;
 
   @override
   void initState() {
     super.initState();
+    final startsFaceUp = widget.isFaceUp && !widget.flipFromBackOnMount;
+    _reportedFlipMidpoint = startsFaceUp;
     _flipController = AnimationController(
       vsync: this,
       duration: AnimationConfig.flipDuration,
-      value: widget.isFaceUp ? 1.0 : 0.0,
+      value: startsFaceUp ? 1.0 : 0.0,
     );
     _curvedFlip = CurvedAnimation(
       parent: _flipController,
       curve: AnimationConfig.curve,
     );
+    _curvedFlip.addListener(_handleFlipProgress);
     _flipController.addStatusListener(_handleStatusChanged);
+    if (widget.isFaceUp && widget.flipFromBackOnMount) {
+      _flipController.forward();
+    }
+  }
+
+  void _handleFlipProgress() {
+    if (widget.isFaceUp &&
+        !_reportedFlipMidpoint &&
+        _curvedFlip.value >= 0.5) {
+      _reportedFlipMidpoint = true;
+      widget.onFlipMidpoint?.call();
+    }
   }
 
   @override
   void didUpdateWidget(covariant TarotCardView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isFaceUp != oldWidget.isFaceUp) {
+      _reportedFlipMidpoint = false;
+      _reportedFlipComplete = false;
       if (widget.isFaceUp) {
-        _reportedFlipComplete = false;
         _flipController.forward();
       } else {
-        _reportedFlipComplete = false;
         _flipController.reverse();
       }
     }
@@ -84,6 +104,7 @@ class _TarotCardViewState extends State<TarotCardView>
 
   @override
   void dispose() {
+    _curvedFlip.removeListener(_handleFlipProgress);
     _flipController.removeStatusListener(_handleStatusChanged);
     _flipController.dispose();
     super.dispose();
