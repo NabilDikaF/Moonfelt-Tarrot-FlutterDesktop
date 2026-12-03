@@ -269,7 +269,7 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
   }
 
   void _onTick() {
-    if (_finished || _schedule == null) return;
+    if (!mounted || _finished || _schedule == null) return;
     final schedule = _schedule!;
     final elapsedMs = _controller.value * schedule.totalMs;
     final newlyLanded = <int>[];
@@ -286,6 +286,7 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
   }
 
   void _onStatusChanged(AnimationStatus status) {
+    if (!mounted) return;
     if (status == AnimationStatus.completed && !_finished) {
       _finished = true;
       widget.onComplete();
