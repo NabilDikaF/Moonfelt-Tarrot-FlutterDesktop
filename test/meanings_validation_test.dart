@@ -148,6 +148,9 @@ void main() {
       // Reversed yang valid & cukup berbeda harus lolos.
       final customId = cloneDoc(validIdDoc);
       final cards = customId['cards'] as Map<String, dynamic>;
+      for (final value in cards.values) {
+        (value as Map<String, dynamic>)['reversed'] = null;
+      }
       final fool = cards['major_00'] as Map<String, dynamic>;
       fool['reversed'] =
           'Keraguan kerap menahan lompatan pertama, atau justru mendorong keputusan yang diambil terlalu cepat tanpa menakar risiko. Memberi jeda sejenak membantu memilah mana dorongan tulus dan mana sikap tergesa.';
@@ -196,6 +199,9 @@ void main() {
     test('enforces ID reversed deterministic, word limit, opener, and me- opener guards', () {
       final customId = cloneDoc(validIdDoc);
       final cards = customId['cards'] as Map<String, dynamic>;
+      for (final value in cards.values) {
+        (value as Map<String, dynamic>)['reversed'] = null;
+      }
 
       // Kata pasti ("sudah dekat", "pasti", "akan", "tidak menghapus") harus ditolak,
       // sedangkan "belum tentu menghapus" boleh lolos.
@@ -258,21 +264,28 @@ void main() {
       );
     });
 
-    test('enforces terasa max 4, disability metaphor ban (ID/EN), and explicit derived word counting', () {
+    test('enforces terasa limits (upright 6 / reversed 4), reversed tampak max 4, disability metaphor ban (ID/EN), and explicit derived word counting', () {
       final customId = cloneDoc(validIdDoc);
       final idCards = customId['cards'] as Map<String, dynamic>;
+      for (final value in idCards.values) {
+        (value as Map<String, dynamic>)['reversed'] = null;
+      }
 
-      // 1) "terasa" 5 kali di reversed suit cups ditolak, dan "melakukan" tidak memicu "akan".
+      // 0) upright "terasa" > 6 pada Major ditolak (6 masih lolos).
+      final major00 = idCards['major_00'] as Map<String, dynamic>;
+      major00['upright'] = '${major00['upright']} Langkah awalnya terasa ringan.';
+
+      // 1) "terasa" 5 kali dan "tampak" 5 kali di reversed suit cups ditolak, dan "melakukan" tidak memicu "akan".
       (idCards['cups_01'] as Map<String, dynamic>)['reversed'] =
-          'Perubahan mungkin terasa pelan saat batin sedang melakukan penyesuaian diri yang tenang setelah hari panjang berlalu tanpa kegaduhan berarti.';
+          'Perubahan mungkin terasa pelan saat batin tampak melakukan penyesuaian diri yang tenang setelah hari panjang berlalu tanpa kegaduhan berarti.';
       (idCards['cups_02'] as Map<String, dynamic>)['reversed'] =
-          'Jarak batin bisa terasa canggung ketika dua pihak belum menyamakan langkah dalam percakapan yang cukup hangat hari ini.';
+          'Jarak batin bisa terasa canggung dan tampak renggang ketika dua pihak belum menyamakan langkah dalam percakapan hari ini.';
       (idCards['cups_03'] as Map<String, dynamic>)['reversed'] =
-          'Riuh keramaian dapat terasa melelahkan bila ruang untuk menarik napas sendiri hampir tidak mendapat tempat yang tenang.';
+          'Riuh keramaian dapat terasa melelahkan bila ruang yang tampak tenang untuk menarik napas sendiri hampir tidak mendapat tempat.';
       (idCards['cups_04'] as Map<String, dynamic>)['reversed'] =
-          'Suasana datar mulai terasa melonggar pelan seiring minat baru hadir tanpa perlu dipaksa mekar sebelum waktunya.';
+          'Suasana datar mulai terasa melonggar pelan seiring minat baru yang tampak sederhana hadir tanpa perlu dipaksa mekar.';
       (idCards['cups_05'] as Map<String, dynamic>)['reversed'] =
-          'Duka lama masih terasa samar di balik langkah tenang yang berusaha menata ulang hari demi hari secara sabar.';
+          'Duka lama masih terasa samar di balik langkah tenang yang tampak sabar menata ulang hari demi hari secara perlahan.';
 
       // 2) Turunan eksplisit: kadang + terkadang + kadang-kadang (= 3, aman),
       // ditambah 1 lagi (= 4) pada wands reversed -> ditolak; kerap + kerapkali pada pentacles = 2 -> aman.
@@ -307,7 +320,19 @@ void main() {
       );
       expect(
         idErrors.any(
+          (e) => e.contains('[id:major] Word "terasa" repeated 7 times (max 6).'),
+        ),
+        isTrue,
+      );
+      expect(
+        idErrors.any(
           (e) => e.contains('[id:cups] Reversed word "terasa" repeated 5 times (max 4).'),
+        ),
+        isTrue,
+      );
+      expect(
+        idErrors.any(
+          (e) => e.contains('[id:cups] Reversed word "tampak" repeated 5 times (max 4).'),
         ),
         isTrue,
       );

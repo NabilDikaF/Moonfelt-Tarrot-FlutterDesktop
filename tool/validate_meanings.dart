@@ -232,7 +232,7 @@ List<String> validateMeaningsJson({
           'mencerminkan': 4,
           'menggambarkan': 4,
           'pembawaan': 2,
-          'terasa': 4,
+          'terasa': 6,
         }
       : const {
           'often': 4,
@@ -251,6 +251,7 @@ List<String> validateMeaningsJson({
     'mudah': 3,
     'sebenarnya': 3,
     'terasa': 4,
+    'tampak': 4,
   };
   final minorStemPatterns = isId
       ? {
