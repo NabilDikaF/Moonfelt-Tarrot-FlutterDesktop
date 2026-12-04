@@ -256,7 +256,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     if (_showCredits)
                       _CreditsOverlay(
-                        maxDialogHeight: outerConstraints.maxHeight * 0.78,
+                        maxDialogHeight: outerConstraints.maxHeight * 0.84,
                         onClose: _closeCredits,
                       ),
                   ],
@@ -579,13 +579,14 @@ class _CreditsOverlay extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onClose,
         child: ColoredBox(
+          key: const Key('credits_scrim'),
           color: AppTheme.dialogScrim,
           child: Center(
             child: GestureDetector(
               onTap: () {},
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: 580,
+                  maxWidth: AppTheme.creditsDialogMaxWidth,
                   maxHeight: maxDialogHeight,
                 ),
                 child: GlassPanel(
@@ -603,17 +604,59 @@ class _CreditsOverlay extends StatelessWidget {
                       const SizedBox(height: AppTheme.spaceMd),
                       Flexible(
                         child: SingleChildScrollView(
-                          child: SelectableText(
-                            AppConstants.assetCreditsText,
-                            key: const Key('settings_credits_text'),
-                            style: AppTheme.bodyStyle,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (var i = 0;
+                                  i < AppConstants.assetCreditsEntries.length;
+                                  i++) ...[
+                                if (i > 0)
+                                  const SizedBox(height: AppTheme.spaceSm + 4),
+                                Text(
+                                  AppConstants.assetCreditsEntries[i].label
+                                      .toUpperCase(),
+                                  style: AppTheme.creditsLabelStyle,
+                                ),
+                                const SizedBox(height: AppTheme.spaceXs),
+                                if (AppConstants
+                                    .assetCreditsEntries[i].text.isNotEmpty)
+                                  SelectableText(
+                                    AppConstants.assetCreditsEntries[i].text,
+                                    key: i == 0
+                                        ? const Key('settings_credits_text')
+                                        : Key('credits_entry_text_$i'),
+                                    style: AppTheme.creditsBodyStyle,
+                                  ),
+                                if (AppConstants.assetCreditsEntries[i].url !=
+                                    null) ...[
+                                  if (AppConstants
+                                      .assetCreditsEntries[i].text.isNotEmpty)
+                                    const SizedBox(height: 2),
+                                  SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: SelectableText(
+                                      AppConstants.assetCreditsEntries[i].url!,
+                                      key: Key('credits_url_$i'),
+                                      maxLines: 1,
+                                      style: AppTheme.creditsUrlStyle,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ],
                           ),
                         ),
                       ),
                       const SizedBox(height: AppTheme.spaceLg),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
+                          const Expanded(
+                            child: Text(
+                              'Tekan Esc untuk menutup',
+                              style: AppTheme.captionStyle,
+                            ),
+                          ),
                           AppButton(
                             key: const Key('credits_close_button'),
                             label: 'Tutup',

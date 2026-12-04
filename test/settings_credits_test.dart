@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,12 +8,28 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:arcana_table/app.dart';
 import 'package:arcana_table/config/app_constants.dart';
+import 'package:arcana_table/config/app_theme.dart';
 import 'package:arcana_table/logic/card_repository.dart';
 import 'package:arcana_table/providers/app_providers.dart';
 import 'package:arcana_table/widgets/glass_panel.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    final jakarta = FontLoader(AppTheme.bodyFont)
+      ..addFont(
+        File('assets/fonts/PlusJakartaSans-Regular.ttf')
+            .readAsBytes()
+            .then(ByteData.sublistView),
+      )
+      ..addFont(
+        File('assets/fonts/PlusJakartaSans-Medium.ttf')
+            .readAsBytes()
+            .then(ByteData.sublistView),
+      );
+    await jakarta.load();
+  });
 
   Widget createTestApp() {
     return ProviderScope(
@@ -24,14 +42,14 @@ void main() {
     );
   }
 
-  group('Settings Credits Overlay (3.7)', () {
+  group('Settings Credits Overlay (3.7 + V9)', () {
     for (final size in const [
       Size(1280, 720),
       Size(1280, 800),
       Size(1920, 1080),
     ]) {
       testWidgets(
-        'displays Kredit button and scrollable SelectableText GlassPanel overlay without overflow at ${size.width.toInt()}x${size.height.toInt()}',
+        'displays structured labeled Kredit overlay with unbroken URLs, dialogScrim, and Esc hint at ${size.width.toInt()}x${size.height.toInt()}',
         (tester) async {
           SharedPreferences.setMockInitialValues({});
           tester.view.physicalSize = size;
@@ -51,22 +69,64 @@ void main() {
           expect(btnRect.bottom, lessThanOrEqualTo(size.height));
           expect(tester.takeException(), isNull);
 
-          // Buka panel Kredit -> tampil GlassPanel dengan SelectableText dan tombol Tutup.
+          // Buka panel Kredit -> tampil GlassPanel dengan scrim gelap sama seperti dialog keluar.
           await tester.tap(kreditBtn);
           await tester.pump();
-          expect(find.byKey(const Key('credits_overlay')), findsOneWidget);
+          final overlay = find.byKey(const Key('credits_overlay'));
+          expect(overlay, findsOneWidget);
           expect(find.byType(AlertDialog), findsNothing);
-          expect(
-            find.descendant(
-              of: find.byKey(const Key('credits_overlay')),
-              matching: find.byType(GlassPanel),
-            ),
-            findsOneWidget,
+
+          final scrim = tester.widget<ColoredBox>(
+            find.byKey(const Key('credits_scrim')),
           );
-          final selectable = tester.widget<SelectableText>(
-            find.byKey(const Key('settings_credits_text')),
+          expect(scrim.color, AppTheme.dialogScrim);
+
+          final creditsPanelFinder = find.descendant(
+            of: overlay,
+            matching: find.byType(GlassPanel),
           );
-          expect(selectable.data, AppConstants.assetCreditsText);
+          expect(creditsPanelFinder, findsOneWidget);
+          final innerWidth =
+              tester.getRect(creditsPanelFinder).width - AppTheme.spaceLg * 2;
+
+          // Cek seluruh blok label + isi verbatim + URL utuh pada satu baris tanpa memisahkan "https://".
+          for (var i = 0; i < AppConstants.assetCreditsEntries.length; i++) {
+            final entry = AppConstants.assetCreditsEntries[i];
+            expect(find.text(entry.label.toUpperCase()), findsOneWidget);
+
+            if (entry.text.isNotEmpty) {
+              final textKey = i == 0
+                  ? const Key('settings_credits_text')
+                  : Key('credits_entry_text_$i');
+              final textWidget = tester.widget<SelectableText>(
+                find.byKey(textKey),
+              );
+              expect(textWidget.data, entry.text);
+            }
+
+            if (entry.url != null) {
+              final urlFinder = find.byKey(Key('credits_url_$i'));
+              final urlWidget = tester.widget<SelectableText>(urlFinder);
+              expect(urlWidget.data, entry.url);
+              expect(urlWidget.maxLines, 1);
+
+              final urlRect = tester.getRect(urlFinder);
+              expect(urlRect.height, lessThanOrEqualTo(30.0));
+
+              final painter = TextPainter(
+                text: TextSpan(text: entry.url!, style: AppTheme.creditsUrlStyle),
+                textDirection: TextDirection.ltr,
+                maxLines: 1,
+              )..layout();
+              expect(
+                painter.width,
+                lessThanOrEqualTo(innerWidth),
+                reason: 'URL ${entry.url} should fit in single line within panel',
+              );
+            }
+          }
+
+          expect(find.text('Tekan Esc untuk menutup'), findsOneWidget);
 
           final closeBtn = find.byKey(const Key('credits_close_button'));
           final closeRect = tester.getRect(closeBtn);
@@ -76,17 +136,17 @@ void main() {
           // Esc menutup panel Kredit dan TETAP berada di layar Setting (bukan kembali ke menu).
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
           await tester.pump();
-          expect(find.byKey(const Key('credits_overlay')), findsNothing);
+          expect(overlay, findsNothing);
           expect(find.text('SETTING'), findsOneWidget);
 
-          // Buka ulang, tap teks SelectableText, lalu Esc -> tetap menutup overlay tanpa keluar ke menu.
+          // Buka ulang, tap salah satu URL SelectableText, lalu Esc -> tetap menutup overlay tanpa keluar ke menu.
           await tester.tap(kreditBtn);
           await tester.pump();
-          await tester.tap(find.byKey(const Key('settings_credits_text')));
+          await tester.tap(find.byKey(const Key('credits_url_1')));
           await tester.pump();
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
           await tester.pump();
-          expect(find.byKey(const Key('credits_overlay')), findsNothing);
+          expect(overlay, findsNothing);
           expect(find.text('SETTING'), findsOneWidget);
 
           // Tutup lewat tombol Tutup juga menutup panel Kredit.
@@ -94,7 +154,7 @@ void main() {
           await tester.pump();
           await tester.tap(closeBtn);
           await tester.pump();
-          expect(find.byKey(const Key('credits_overlay')), findsNothing);
+          expect(overlay, findsNothing);
           expect(find.text('SETTING'), findsOneWidget);
 
           // Esc saat panel Kredit tertutup baru kembali ke menu utama.

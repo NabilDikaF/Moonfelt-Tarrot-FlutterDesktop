@@ -31,7 +31,7 @@ abstract final class AppTheme {
   static const double glassBlurSigma = 16.0;
   static const Color slotRecessedFill = Color(0x73090C11);
   static const Color slotRecessedDeep = Color(0x9905070A);
-  static const Color dialogScrim = Color(0x9905070A);
+  static const Color dialogScrim = Color(0xBF05070A);
 
   static const Color surface = Color(0xFF15181F);
   static const Color surfaceElevated = Color(0xFF28303E);
@@ -47,6 +47,7 @@ abstract final class AppTheme {
   static const double backButtonLeft = tableCornerClearance;
   static const double backButtonTop = spaceMd;
   static const double exitConfirmDialogMaxWidth = 460.0;
+  static const double creditsDialogMaxWidth = 600.0;
   static const Color choiceChipFill = Color(0x9912161E);
   static const Color choiceChipBorder = Color(0x2EFFFFFF);
 
@@ -385,6 +386,30 @@ abstract final class AppTheme {
     fontSize: 14,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.8,
+    color: textPrimary,
+  );
+
+  static const TextStyle creditsLabelStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.4,
+    color: accent,
+  );
+
+  static const TextStyle creditsBodyStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+    color: textPrimary,
+  );
+
+  static const TextStyle creditsUrlStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    height: 1.4,
     color: textPrimary,
   );
 

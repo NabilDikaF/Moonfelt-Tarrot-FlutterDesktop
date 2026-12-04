@@ -40,6 +40,42 @@ abstract final class AppConstants {
       'diberi nama sesuai ID kartu. Aplikasi ini tidak dibuat atau didukung oleh '
       'pembuat karya asli. Font: Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).';
 
+  static const List<({String label, String text, String? url})>
+  assetCreditsEntries = [
+    (
+      label: 'Desain kartu',
+      text: "'78 Tarot Cards' oleh Ashley L.",
+      url: null,
+    ),
+    (
+      label: 'Sumber',
+      text: '',
+      url: 'https://www.figma.com/file/yQeAoM73OwapusySMBjkuw',
+    ),
+    (
+      label: 'Lisensi',
+      text: 'CC BY 4.0',
+      url: 'https://creativecommons.org/licenses/by/4.0/',
+    ),
+    (
+      label: 'Perubahan',
+      text:
+          'Karya asli diadaptasi: diubah ukurannya menjadi 720x1230 piksel, '
+          'dikonversi ke format WebP, dan diberi nama sesuai ID kartu.',
+      url: null,
+    ),
+    (
+      label: 'Catatan',
+      text: 'Aplikasi ini tidak dibuat atau didukung oleh pembuat karya asli.',
+      url: null,
+    ),
+    (
+      label: 'Font',
+      text: 'Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).',
+      url: null,
+    ),
+  ];
+
   static String meaningsAssetForLanguage(String language) =>
       language == 'en' ? meaningsEnAsset : meaningsIdAsset;
 
