@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../providers/app_providers.dart';
+import '../widgets/app_back_button.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_choice_chips.dart';
 import '../widgets/app_toggle.dart';
@@ -86,30 +87,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 return Stack(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppTheme.tableCornerClearance,
-                        vertical: AppTheme.spaceMd + 2,
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTheme.backButtonLeft,
+                        AppTheme.backButtonTop,
+                        AppTheme.backButtonLeft,
+                        AppTheme.spaceMd,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              AppButton(
-                                label: 'Kembali',
-                                leadingIcon: Icons.arrow_back,
-                                variant: AppButtonVariant.subtle,
-                                onPressed: _backToMenu,
-                              ),
-                              const SizedBox(width: AppTheme.spaceLg),
-                              const Text('SETTING', style: AppTheme.headingStyle),
-                            ],
+                          SizedBox(
+                            height: AppTheme.buttonHeightSmall,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                AppBackButton(
+                                  key: const Key('settings_back_button'),
+                                  onPressed: _backToMenu,
+                                ),
+                                const SizedBox(width: AppTheme.spaceLg),
+                                Text(
+                                  'SETTING',
+                                  style: AppTheme.headingStyle.copyWith(
+                                    height: 1.0,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: AppTheme.spaceMd),
                           Expanded(
                             child: LayoutBuilder(
                               builder: (context, constraints) {
                                 final settingsPanel = ConstrainedBox(
+                                  key: const Key('settings_main_panel'),
                                   constraints: const BoxConstraints(maxWidth: 600),
                                   child: GlassPanel(
                                     padding: const EdgeInsets.symmetric(
@@ -186,20 +197,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 );
 
                                 final keybindsPanel = ConstrainedBox(
+                                  key: const Key('settings_keybinds_panel'),
                                   constraints: const BoxConstraints(maxWidth: 420),
                                   child: const _KeybindsPanel(),
                                 );
 
                                 if (constraints.maxWidth >= 920) {
                                   return Center(
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      children: [
-                                        Flexible(child: settingsPanel),
-                                        const SizedBox(width: AppTheme.spaceLg),
-                                        keybindsPanel,
-                                      ],
+                                    child: SingleChildScrollView(
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Flexible(child: settingsPanel),
+                                          const SizedBox(width: AppTheme.spaceLg),
+                                          keybindsPanel,
+                                        ],
+                                      ),
                                     ),
                                   );
                                 }
@@ -602,6 +618,7 @@ class _CreditsOverlay extends StatelessWidget {
                             key: const Key('credits_close_button'),
                             label: 'Tutup',
                             variant: AppButtonVariant.subtle,
+                            size: AppButtonSize.medium,
                             onPressed: onClose,
                           ),
                         ],

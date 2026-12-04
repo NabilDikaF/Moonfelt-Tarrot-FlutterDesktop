@@ -46,8 +46,8 @@ class _CircularReshuffleButtonState extends State<CircularReshuffleButton> {
           child: AnimatedContainer(
             duration: AnimationConfig.hoverDuration,
             curve: AnimationConfig.curve,
-            width: 44,
-            height: 44,
+            width: AppTheme.buttonHeightSmall,
+            height: AppTheme.buttonHeightSmall,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: bgColor,
@@ -61,7 +61,7 @@ class _CircularReshuffleButtonState extends State<CircularReshuffleButton> {
             child: Icon(
               Icons.refresh_rounded,
               color: iconColor,
-              size: 22,
+              size: 20,
             ),
           ),
         ),

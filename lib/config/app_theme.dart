@@ -41,6 +41,12 @@ abstract final class AppTheme {
 
   static const double choiceChipWidth = 44.0;
   static const double choiceChipHeight = 40.0;
+  static const double buttonHeightLarge = 56.0;
+  static const double buttonHeightMedium = 44.0;
+  static const double buttonHeightSmall = 40.0;
+  static const double backButtonLeft = tableCornerClearance;
+  static const double backButtonTop = spaceMd;
+  static const double exitConfirmDialogMaxWidth = 460.0;
   static const Color choiceChipFill = Color(0x9912161E);
   static const Color choiceChipBorder = Color(0x2EFFFFFF);
 
@@ -371,6 +377,14 @@ abstract final class AppTheme {
     fontSize: 14,
     fontWeight: FontWeight.w500,
     letterSpacing: 1.2,
+    color: textPrimary,
+  );
+
+  static const TextStyle choiceChipTextStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.8,
     color: textPrimary,
   );
 
