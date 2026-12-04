@@ -14,6 +14,7 @@ class SettingsService {
   static const String keyCardCount = 'cardCount';
   static const String keyLanguage = 'language';
   static const String keyShowCardName = 'showCardName';
+  static const String keyAllowReversed = 'allowReversed';
   static const String keyCleanMode = 'cleanMode';
   static const String keyCleanModeDelaySec = 'cleanModeDelaySec';
 
@@ -26,6 +27,7 @@ class SettingsService {
       final rawCardCount = prefs.get(keyCardCount);
       final rawLanguage = prefs.get(keyLanguage);
       final rawShowCardName = prefs.get(keyShowCardName);
+      final rawAllowReversed = prefs.get(keyAllowReversed);
       final rawCleanMode = prefs.get(keyCleanMode);
       final rawCleanDelay = prefs.get(keyCleanModeDelaySec);
 
@@ -40,6 +42,9 @@ class SettingsService {
           ? rawLanguage
           : AppConstants.defaultLanguage;
       final showCardName = rawShowCardName is bool ? rawShowCardName : true;
+      final allowReversed = rawAllowReversed is bool
+          ? rawAllowReversed
+          : AppConstants.defaultAllowReversed;
       final cleanMode = rawCleanMode is bool
           ? rawCleanMode
           : AppConstants.defaultCleanMode;
@@ -54,6 +59,7 @@ class SettingsService {
         cardCount: cardCount,
         language: language,
         showCardName: showCardName,
+        allowReversed: allowReversed,
         cleanMode: cleanMode,
         cleanModeDelaySec: cleanModeDelaySec,
       );
@@ -76,6 +82,7 @@ class SettingsService {
         AppSettings.normalizeLanguage(settings.language),
       );
       await prefs.setBool(keyShowCardName, settings.showCardName);
+      await prefs.setBool(keyAllowReversed, settings.allowReversed);
       await prefs.setBool(keyCleanMode, settings.cleanMode);
       await prefs.setInt(
         keyCleanModeDelaySec,

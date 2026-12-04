@@ -63,6 +63,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
   final List<_FlyingCardEntry> _flights = [];
   final Set<int> _flipCompletedSlots = {};
   final Set<int> _hiddenDuringDeal = {};
+  final Set<String> _warnedReversedFallbackIds = {};
   bool _startedInitialReading = false;
   int _lastGeneration = -1;
   int _dealSetupGeneration = -1;
@@ -277,6 +278,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     _cancelAllFlights();
     _flipCompletedSlots.clear();
     _hiddenDuringDeal.clear();
+    _warnedReversedFallbackIds.clear();
     _dealSetupGeneration = -1;
     ref.read(readingProvider.notifier).reshuffle(deckLoad.cards);
     if (!_focusNode.hasFocus) {
@@ -288,6 +290,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     _cleanModeTimer?.cancel();
     _cleanModeTimer = null;
     _cancelAllFlights();
+    _warnedReversedFallbackIds.clear();
     ref.read(readingProvider.notifier).reset();
     ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
   }
@@ -434,6 +437,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
       _cancelAllFlights();
       _flipCompletedSlots.clear();
       _hiddenDuringDeal.clear();
+      _warnedReversedFallbackIds.clear();
       _dealSetupGeneration = -1;
     }
 
@@ -621,6 +625,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                             flipCompletedSlots: _flipCompletedSlots,
                             showCardName: settings.showCardName,
                             showMeaning: settings.showMeaning,
+                            language: settings.language,
                             activeSlotIndex: readingState.activeSlotIndex,
                             lastRevealedSlotIndex: readingState.lastRevealedSlotIndex,
                             isFocusing:
@@ -629,8 +634,27 @@ class _TableScreenState extends ConsumerState<TableScreen>
                             backImageProvider: _sharedBackProvider,
                             cardNameResolver: (card) =>
                                 meaningsResult?.displayNameFor(card) ?? card.nameEn,
-                            meaningResolver: (card) =>
-                                meaningsResult?.meaningFor(card.id),
+                            meaningResolver: (card) {
+                              final meaning = meaningsResult?.meaningFor(card.id);
+                              if (settings.showMeaning &&
+                                  meaning != null &&
+                                  !meaning.hasReversedText) {
+                                final isCardReversed = readingState.pickedCards.any(
+                                  (d) =>
+                                      d.card.id == card.id &&
+                                      d.reversed,
+                                );
+                                if (isCardReversed &&
+                                    _warnedReversedFallbackIds.add(
+                                      '${settings.language}:${card.id}',
+                                    )) {
+                                  debugPrint(
+                                    'Reversed meaning fallback to upright for ${card.id} (${settings.language}).',
+                                  );
+                                }
+                              }
+                              return meaning;
+                            },
                             onFocusComplete: () {
                               if (!mounted) return;
                               ref.read(readingProvider.notifier).onFocusComplete();

@@ -7,6 +7,7 @@ class AppSettings {
     this.cardCount = AppConstants.defaultCardCount,
     this.language = AppConstants.defaultLanguage,
     this.showCardName = true,
+    this.allowReversed = AppConstants.defaultAllowReversed,
     this.cleanMode = AppConstants.defaultCleanMode,
     this.cleanModeDelaySec = AppConstants.defaultCleanModeDelaySec,
   });
@@ -15,6 +16,7 @@ class AppSettings {
   final int cardCount;
   final String language;
   final bool showCardName;
+  final bool allowReversed;
   final bool cleanMode;
   final int cleanModeDelaySec;
 
@@ -46,6 +48,7 @@ class AppSettings {
     int? cardCount,
     String? language,
     bool? showCardName,
+    bool? allowReversed,
     bool? cleanMode,
     int? cleanModeDelaySec,
   }) {
@@ -54,6 +57,7 @@ class AppSettings {
       cardCount: clampCardCount(cardCount ?? this.cardCount),
       language: normalizeLanguage(language ?? this.language),
       showCardName: showCardName ?? this.showCardName,
+      allowReversed: allowReversed ?? this.allowReversed,
       cleanMode: cleanMode ?? this.cleanMode,
       cleanModeDelaySec: clampCleanModeDelaySec(
         cleanModeDelaySec ?? this.cleanModeDelaySec,
@@ -70,6 +74,7 @@ class AppSettings {
           cardCount == other.cardCount &&
           language == other.language &&
           showCardName == other.showCardName &&
+          allowReversed == other.allowReversed &&
           cleanMode == other.cleanMode &&
           cleanModeDelaySec == other.cleanModeDelaySec;
 
@@ -79,6 +84,7 @@ class AppSettings {
         cardCount,
         language,
         showCardName,
+        allowReversed,
         cleanMode,
         cleanModeDelaySec,
       );

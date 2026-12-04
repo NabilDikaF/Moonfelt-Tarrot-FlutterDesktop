@@ -70,6 +70,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
     await ref.read(settingsServiceProvider).save(state);
   }
 
+  Future<void> setAllowReversed(bool value) async {
+    state = state.copyWith(allowReversed: value);
+    await ref.read(settingsServiceProvider).save(state);
+  }
+
   Future<void> setCleanMode(bool value) async {
     state = state.copyWith(cleanMode: value);
     await ref.read(settingsServiceProvider).save(state);
@@ -123,6 +128,7 @@ class ReadingNotifier extends Notifier<ReadingState> {
     state = _controller.startReading(
       baseDeck,
       targetCount: settings.cardCount,
+      allowReversed: settings.allowReversed,
       previousGeneration: state.readingGeneration,
       maxTiltDeg: AnimationConfig.tableTiltDegMax,
       question: question,
@@ -176,6 +182,7 @@ class ReadingNotifier extends Notifier<ReadingState> {
       state,
       baseDeck,
       targetCount: settings.cardCount,
+      allowReversed: settings.allowReversed,
       maxTiltDeg: AnimationConfig.tableTiltDegMax,
     );
   }

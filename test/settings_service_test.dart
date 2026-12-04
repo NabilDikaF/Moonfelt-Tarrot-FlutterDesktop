@@ -18,6 +18,7 @@ void main() {
       expect(settings.cardCount, 7);
       expect(settings.language, 'id');
       expect(settings.showCardName, isTrue);
+      expect(settings.allowReversed, isFalse);
       expect(settings.cleanMode, isFalse);
       expect(settings.cleanModeDelaySec, 5);
     });
@@ -32,6 +33,7 @@ void main() {
           cardCount: 3,
           language: 'en',
           showCardName: false,
+          allowReversed: true,
           cleanMode: true,
           cleanModeDelaySec: 12,
         ),
@@ -43,6 +45,7 @@ void main() {
       expect(reloaded.cardCount, 3);
       expect(reloaded.language, 'en');
       expect(reloaded.showCardName, isFalse);
+      expect(reloaded.allowReversed, isTrue);
       expect(reloaded.cleanMode, isTrue);
       expect(reloaded.cleanModeDelaySec, 12);
     });
@@ -53,6 +56,7 @@ void main() {
         SettingsService.keyCardCount: 'tujuh',
         SettingsService.keyLanguage: 123,
         SettingsService.keyShowCardName: 123,
+        SettingsService.keyAllowReversed: 'ya',
         SettingsService.keyCleanMode: 'ya',
         SettingsService.keyCleanModeDelaySec: 'lima',
       });
@@ -64,6 +68,7 @@ void main() {
       expect(settings.cardCount, 7);
       expect(settings.language, 'id');
       expect(settings.showCardName, isTrue);
+      expect(settings.allowReversed, isFalse);
       expect(settings.cleanMode, isFalse);
       expect(settings.cleanModeDelaySec, 5);
     });

@@ -13,6 +13,7 @@ class TarotCardView extends StatefulWidget {
     super.key,
     this.card,
     this.isFaceUp = false,
+    this.isReversed = false,
     this.backImageProvider,
     this.frontCacheWidth,
     this.backCacheWidth,
@@ -26,6 +27,9 @@ class TarotCardView extends StatefulWidget {
 
   final TarotCard? card;
   final bool isFaceUp;
+
+  /// Hanya memutar gambar sisi depan 180 derajat saat terbuka agar punggung kartu identik.
+  final bool isReversed;
   final ImageProvider? backImageProvider;
   final int? frontCacheWidth;
   final int? backCacheWidth;
@@ -143,6 +147,7 @@ class _TarotCardViewState extends State<TarotCardView>
                       elevation: effectiveElevation,
                       child: _FrontFace(
                         card: widget.card!,
+                        isReversed: widget.isReversed,
                         cacheWidth: widget.frontCacheWidth,
                       ),
                     ),
@@ -237,14 +242,19 @@ class _BackPlaceholder extends StatelessWidget {
 }
 
 class _FrontFace extends StatelessWidget {
-  const _FrontFace({required this.card, this.cacheWidth});
+  const _FrontFace({
+    required this.card,
+    this.isReversed = false,
+    this.cacheWidth,
+  });
 
   final TarotCard card;
+  final bool isReversed;
   final int? cacheWidth;
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
+    final image = Image.asset(
       card.image,
       fit: BoxFit.cover,
       cacheWidth: cacheWidth,
@@ -253,6 +263,16 @@ class _FrontFace extends StatelessWidget {
         debugPrint('Missing front image for ${card.id} (${card.image}): $error');
         return _MissingFrontPlaceholder(card: card);
       },
+    );
+
+    if (!isReversed) {
+      return image;
+    }
+
+    return Transform.rotate(
+      key: ValueKey('reversed_front_${card.id}'),
+      angle: math.pi,
+      child: image,
     );
   }
 }

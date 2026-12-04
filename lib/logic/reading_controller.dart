@@ -116,11 +116,15 @@ class ReadingController {
   ReadingState startReading(
     List<TarotCard> baseDeck, {
     required int targetCount,
+    bool allowReversed = false,
     int previousGeneration = 0,
     double maxTiltDeg = 1.5,
     String question = '',
   }) {
-    final shuffled = _deckService.shuffle(baseDeck);
+    final shuffled = _deckService.shuffle(
+      baseDeck,
+      allowReversed: allowReversed,
+    );
     final tilts = _deckService.generateTableTilts(
       shuffled.length,
       maxDeg: maxTiltDeg,
@@ -251,6 +255,7 @@ class ReadingController {
     ReadingState state,
     List<TarotCard> baseDeck, {
     required int targetCount,
+    bool allowReversed = false,
     double maxTiltDeg = 1.5,
   }) {
     if (state.isInputLocked) {
@@ -259,6 +264,7 @@ class ReadingController {
     return startReading(
       baseDeck,
       targetCount: targetCount,
+      allowReversed: allowReversed,
       previousGeneration: state.readingGeneration,
       maxTiltDeg: maxTiltDeg,
       question: '',

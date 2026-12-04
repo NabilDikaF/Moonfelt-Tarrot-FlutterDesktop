@@ -8,6 +8,7 @@ abstract final class AppConstants {
   static const int defaultCardCount = 7;
   static const String defaultLanguage = 'id';
   static const List<String> supportedLanguages = ['id', 'en'];
+  static const bool defaultAllowReversed = false;
   static const bool defaultCleanMode = false;
   static const int defaultCleanModeDelaySec = 5;
   static const int minCleanModeDelaySec = 2;
@@ -41,6 +42,9 @@ abstract final class AppConstants {
 
   static String meaningsAssetForLanguage(String language) =>
       language == 'en' ? meaningsEnAsset : meaningsIdAsset;
+
+  static String reversedLabelForLanguage(String language) =>
+      language == 'en' ? 'Reversed' : 'Terbalik';
 
   static const Set<String> validSuits = {
     'major',

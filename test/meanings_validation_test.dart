@@ -129,5 +129,68 @@ void main() {
         isTrue,
       );
     });
+
+    test('enforces requireReversed flag and reversed similarity/length/safety guards', () {
+      // Dengan requireReversed: true, reversed == null harus ditolak pada Gerbang Tahap 3.
+      final missingRevErrors = validateMeaningsJson(
+        rawJson: jsonEncode(validIdDoc),
+        expectedLanguage: 'id',
+        expectedCards: cardsMeta,
+        requireReversed: true,
+      );
+      expect(
+        missingRevErrors.any(
+          (e) => e.contains('"reversed" must be non-null for Gerbang Tahap 3'),
+        ),
+        isTrue,
+      );
+
+      // Reversed yang valid & cukup berbeda harus lolos.
+      final customId = cloneDoc(validIdDoc);
+      final cards = customId['cards'] as Map<String, dynamic>;
+      final fool = cards['major_00'] as Map<String, dynamic>;
+      fool['reversed'] =
+          'Keraguan kerap menahan lompatan pertama, atau justru mendorong keputusan yang diambil terlalu cepat tanpa menakar risiko. Memberi jeda sejenak membantu memilah mana dorongan tulus dan mana sikap tergesa.';
+
+      final validRevErrors = validateMeaningsJson(
+        rawJson: jsonEncode(customId),
+        expectedLanguage: 'id',
+        expectedCards: cardsMeta,
+      );
+      expect(validRevErrors, isEmpty);
+
+      // Reversed dengan 4-gram identik dan Jaccard > 40% harus ditolak.
+      fool['reversed'] =
+          'Langkah ringan di bibir tebing menggambarkan awal baru yang diambil dengan rasa percaya sebelum seluruh jalannya terlihat, namun sikap tergesa tetap perlu diwaspadai.';
+      final dupErrors = validateMeaningsJson(
+        rawJson: jsonEncode(customId),
+        expectedLanguage: 'id',
+        expectedCards: cardsMeta,
+      );
+      expect(
+        dupErrors.any((e) => e.contains('repeats upright 4-gram')),
+        isTrue,
+      );
+      expect(
+        dupErrors.any((e) => e.contains('Jaccard similarity')),
+        isTrue,
+      );
+
+      // Reversed terlalu pendek (< 20 kata) atau mengandung "kamu" harus ditolak.
+      fool['reversed'] = 'Langkah kamu tertahan sejenak.';
+      final shortPronounErrors = validateMeaningsJson(
+        rawJson: jsonEncode(customId),
+        expectedLanguage: 'id',
+        expectedCards: cardsMeta,
+      );
+      expect(
+        shortPronounErrors.any((e) => e.contains('word count')),
+        isTrue,
+      );
+      expect(
+        shortPronounErrors.any((e) => e.contains('Forbidden second-person')),
+        isTrue,
+      );
+    });
   });
 }

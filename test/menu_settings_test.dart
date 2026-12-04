@@ -66,11 +66,13 @@ void main() {
       );
 
       final toggles = find.byType(AppToggle);
-      expect(toggles, findsNWidgets(3));
-      // Nyalakan toggle showMeaning (AppToggle pertama) dan Mode Bersih (ketiga).
+      expect(toggles, findsNWidgets(4));
+      // Nyalakan toggle showMeaning (0), Kartu Terbalik (2), dan Mode Bersih (3).
       await tester.tap(toggles.first);
       await tester.pumpAndSettle();
       await tester.tap(toggles.at(2));
+      await tester.pumpAndSettle();
+      await tester.tap(toggles.at(3));
       await tester.pumpAndSettle();
 
       // Pilih bahasa EN, jumlah kartu = 3, dan naikkan jeda mode bersih 5 -> 6.
@@ -78,6 +80,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('3'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byIcon(Icons.add));
       await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
 
@@ -87,6 +90,7 @@ void main() {
       expect(saved.cardCount, 3);
       expect(saved.language, 'en');
       expect(saved.showCardName, isTrue);
+      expect(saved.allowReversed, isTrue);
       expect(saved.cleanMode, isTrue);
       expect(saved.cleanModeDelaySec, 6);
 
@@ -120,10 +124,12 @@ void main() {
         'EN',
         'Jumlah Kartu Dipilih',
         'Tampilkan Nama Kartu',
+        'Kartu Terbalik',
         'Mode Bersih',
         'Jeda Mode Bersih',
         '5 dtk',
         'Tekan Esc untuk kembali ke menu utama.',
+        'Kredit',
         'KEYBINDS',
         'Space',
         'R',

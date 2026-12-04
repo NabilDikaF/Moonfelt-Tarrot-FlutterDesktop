@@ -49,11 +49,82 @@ List<CardMeta> parseCardsMeta(String cardsJsonRaw) {
   return result;
 }
 
+const _idStopwords = <String>{
+  'yang', 'dan', 'di', 'ke', 'dari', 'dengan', 'untuk', 'pada', 'atau', 'ini',
+  'itu', 'tidak', 'bisa', 'ada', 'dalam', 'agar', 'saat', 'lebih', 'juga',
+  'tetap', 'namun', 'tetapi', 'melainkan', 'tanpa', 'menjadi', 'sebelum',
+  'sebagai', 'oleh', 'sudah', 'belum', 'masih', 'secara', 'adalah', 'karena',
+  'jika', 'bila', 'akan', 'dapat', 'saja', 'mana', 'hingga', 'ketika', 'ikut',
+  'sama', 'serta', 'hal', 'diri',
+};
+
+const _enStopwords = <String>{
+  'the', 'a', 'an', 'and', 'or', 'but', 'yet', 'to', 'of', 'in', 'on', 'at',
+  'by', 'for', 'with', 'from', 'into', 'than', 'as', 'is', 'are', 'be', 'can',
+  'may', 'that', 'this', 'it', 'its', 'while', 'when', 'where', 'before',
+  'after', 'without', 'through', 'even', 'more', 'still', 'rather', 'instead',
+  'own', 'not', 'no', 'so', 'too',
+};
+
+List<String> _wordTokens(String text) => RegExp(r'[a-z]+')
+    .allMatches(text.toLowerCase())
+    .map((m) => m.group(0)!)
+    .toList();
+
+void _checkSafetyAndTone({
+  required List<String> errors,
+  required String text,
+  required String field,
+  required String cardId,
+  required bool isId,
+  required bool isEn,
+  required RegExp idForbiddenPronouns,
+  required RegExp enForbiddenPronouns,
+  required RegExp idClinical,
+  required RegExp enClinical,
+  required RegExp idTheft,
+  required RegExp enTheft,
+}) {
+  final lower = text.toLowerCase();
+  if (isId) {
+    if (text.startsWith('Kartu ini')) {
+      errors.add('[id:$cardId] Must not open with "Kartu ini" in "$field".');
+    }
+    if (idForbiddenPronouns.hasMatch(text)) {
+      errors.add('[id:$cardId] Forbidden second-person pronoun found in "$field".');
+    }
+    if (const {'swords_03', 'swords_08', 'swords_09', 'swords_10'}.contains(cardId) &&
+        idClinical.hasMatch(text)) {
+      errors.add('[id:$cardId] Clinical or graphic term detected in "$field".');
+    }
+    if (cardId == 'swords_07' && idTheft.hasMatch(text)) {
+      errors.add('[id:swords_07] Theft/fraud accusation detected in "$field".');
+    }
+  } else if (isEn) {
+    if (lower.startsWith('this card')) {
+      errors.add('[en:$cardId] Must not open with "This card" in "$field".');
+    }
+    if (enForbiddenPronouns.hasMatch(text)) {
+      errors.add(
+        '[en:$cardId] Forbidden second-person/deterministic phrasing found in "$field".',
+      );
+    }
+    if (const {'swords_03', 'swords_08', 'swords_09', 'swords_10'}.contains(cardId) &&
+        enClinical.hasMatch(text)) {
+      errors.add('[en:$cardId] Clinical or graphic term detected in "$field".');
+    }
+    if (cardId == 'swords_07' && enTheft.hasMatch(text)) {
+      errors.add('[en:swords_07] Theft/fraud accusation detected in "$field".');
+    }
+  }
+}
+
 /// Memvalidasi isi berkas `meanings_<lang>.json` terhadap daftar kartu kanonik dan pagar keamanan.
 List<String> validateMeaningsJson({
   required String rawJson,
   required String expectedLanguage,
   required List<CardMeta> expectedCards,
+  bool requireReversed = false,
 }) {
   final errors = <String>[];
   final Object? decoded;
@@ -178,8 +249,17 @@ List<String> validateMeaningsJson({
       }
     }
 
-    if (entry['reversed'] != null) {
-      errors.add('[$expectedLanguage:${card.id}] "reversed" must be null in v0.2.');
+    final rawReversed = entry['reversed'];
+    if (rawReversed == null) {
+      if (requireReversed) {
+        errors.add(
+          '[$expectedLanguage:${card.id}] "reversed" must be non-null for Gerbang Tahap 3.',
+        );
+      }
+    } else if (rawReversed is! String) {
+      errors.add(
+        '[$expectedLanguage:${card.id}] "reversed" must be a string or null.',
+      );
     }
 
     final upright = entry['upright'];
@@ -211,39 +291,97 @@ List<String> validateMeaningsJson({
     }
 
     final lower = upright.toLowerCase();
-    if (isId) {
-      if (upright.startsWith('Kartu ini')) {
-        errors.add('[id:${card.id}] Must not open with "Kartu ini".');
-      }
-      if (idForbiddenPronouns.hasMatch(upright)) {
-        errors.add('[id:${card.id}] Forbidden second-person pronoun found.');
-      }
-      if (card.id == 'cups_05' && !lower.contains('berdiri')) {
-        errors.add('[id:cups_05] Must mention remaining cups "berdiri".');
-      }
-      if (const {'swords_03', 'swords_08', 'swords_09', 'swords_10'}.contains(card.id) &&
-          idClinical.hasMatch(upright)) {
-        errors.add('[id:${card.id}] Clinical or graphic term detected.');
-      }
-      if (card.id == 'swords_07' && idTheft.hasMatch(upright)) {
-        errors.add('[id:swords_07] Theft/fraud accusation detected.');
-      }
-    } else if (isEn) {
-      if (lower.startsWith('this card')) {
-        errors.add('[en:${card.id}] Must not open with "This card".');
-      }
-      if (enForbiddenPronouns.hasMatch(upright)) {
-        errors.add('[en:${card.id}] Forbidden second-person/deterministic phrasing found.');
-      }
-      if (card.id == 'cups_05' && !lower.contains('standing')) {
-        errors.add('[en:cups_05] Must mention remaining cups "standing".');
-      }
-      if (const {'swords_03', 'swords_08', 'swords_09', 'swords_10'}.contains(card.id) &&
-          enClinical.hasMatch(upright)) {
-        errors.add('[en:${card.id}] Clinical or graphic term detected.');
-      }
-      if (card.id == 'swords_07' && enTheft.hasMatch(upright)) {
-        errors.add('[en:swords_07] Theft/fraud accusation detected.');
+    _checkSafetyAndTone(
+      errors: errors,
+      text: upright,
+      field: 'upright',
+      cardId: card.id,
+      isId: isId,
+      isEn: isEn,
+      idForbiddenPronouns: idForbiddenPronouns,
+      enForbiddenPronouns: enForbiddenPronouns,
+      idClinical: idClinical,
+      enClinical: enClinical,
+      idTheft: idTheft,
+      enTheft: enTheft,
+    );
+    if (isId && card.id == 'cups_05' && !lower.contains('berdiri')) {
+      errors.add('[id:cups_05] Must mention remaining cups "berdiri".');
+    } else if (isEn && card.id == 'cups_05' && !lower.contains('standing')) {
+      errors.add('[en:cups_05] Must mention remaining cups "standing".');
+    }
+
+    if (rawReversed is String) {
+      final revTrimmed = rawReversed.trim();
+      if (revTrimmed.isEmpty) {
+        errors.add('[$expectedLanguage:${card.id}] "reversed" must not be blank.');
+      } else {
+        final revSentences = revTrimmed
+            .split('.')
+            .map((s) => s.trim())
+            .where((s) => s.isNotEmpty)
+            .toList();
+        if (revSentences.isEmpty || revSentences.length > 2) {
+          errors.add(
+            '[$expectedLanguage:${card.id}] "reversed" must have 1..2 sentences (found ${revSentences.length}).',
+          );
+        }
+        final revWords = revTrimmed
+            .split(RegExp(r'\s+'))
+            .where((w) => w.isNotEmpty)
+            .toList();
+        if (revWords.length < 20 || revWords.length > 40) {
+          errors.add(
+            '[$expectedLanguage:${card.id}] "reversed" word count ${revWords.length} outside 20..40.',
+          );
+        }
+        _checkSafetyAndTone(
+          errors: errors,
+          text: revTrimmed,
+          field: 'reversed',
+          cardId: card.id,
+          isId: isId,
+          isEn: isEn,
+          idForbiddenPronouns: idForbiddenPronouns,
+          enForbiddenPronouns: enForbiddenPronouns,
+          idClinical: idClinical,
+          enClinical: enClinical,
+          idTheft: idTheft,
+          enTheft: enTheft,
+        );
+
+        // Pagar kemiripan terhadap teks upright pada kartu yang sama.
+        final upTokens = _wordTokens(upright);
+        final revTokens = _wordTokens(revTrimmed);
+        if (upTokens.length >= 4 && revTokens.length >= 4) {
+          final upFourGrams = <String>{
+            for (var i = 0; i <= upTokens.length - 4; i++)
+              upTokens.sublist(i, i + 4).join(' '),
+          };
+          for (var i = 0; i <= revTokens.length - 4; i++) {
+            final gram = revTokens.sublist(i, i + 4).join(' ');
+            if (upFourGrams.contains(gram)) {
+              errors.add(
+                '[$expectedLanguage:${card.id}] "reversed" repeats upright 4-gram "$gram".',
+              );
+              break;
+            }
+          }
+        }
+        final stopwords = isId ? _idStopwords : _enStopwords;
+        final upSet = upTokens.where((w) => !stopwords.contains(w)).toSet();
+        final revSet = revTokens.where((w) => !stopwords.contains(w)).toSet();
+        final union = {...upSet, ...revSet};
+        if (union.isNotEmpty) {
+          final overlap = upSet.intersection(revSet).toList()..sort();
+          final jaccard = overlap.length / union.length;
+          if (jaccard > 0.40) {
+            final pct = (jaccard * 100).toStringAsFixed(1);
+            errors.add(
+              '[$expectedLanguage:${card.id}] "reversed" Jaccard similarity $pct% > 40% (overlap: ${overlap.join(', ')}).',
+            );
+          }
+        }
       }
     }
 
@@ -299,6 +437,7 @@ List<String> validateMeaningsFiles({
     'id': 'assets/data/meanings_id.json',
     'en': 'assets/data/meanings_en.json',
   },
+  bool requireReversed = false,
 }) {
   final cardsFile = File(cardsPath);
   if (!cardsFile.existsSync()) {
@@ -325,6 +464,7 @@ List<String> validateMeaningsFiles({
         rawJson: file.readAsStringSync(),
         expectedLanguage: lang,
         expectedCards: cardsMeta,
+        requireReversed: requireReversed,
       ),
     );
   }
@@ -332,9 +472,11 @@ List<String> validateMeaningsFiles({
 }
 
 void main(List<String> args) {
-  final errors = validateMeaningsFiles();
+  final requireReversed = args.contains('--require-reversed');
+  final errors = validateMeaningsFiles(requireReversed: requireReversed);
   if (errors.isEmpty) {
-    stdout.writeln('OK: 78 cards validated for id and en.');
+    final suffix = requireReversed ? ' (reversed required)' : '';
+    stdout.writeln('OK: 78 cards validated for id and en$suffix.');
     exitCode = 0;
     return;
   }

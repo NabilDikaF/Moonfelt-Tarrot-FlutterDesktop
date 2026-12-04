@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:arcana_table/logic/card_repository.dart';
+import 'package:arcana_table/logic/deck_service.dart';
 import 'package:arcana_table/logic/reading_controller.dart';
 
 void main() {
@@ -120,6 +123,42 @@ void main() {
 
       expect(state.phase, ReadingPhase.shuffling);
       expect(state.question, isEmpty);
+    });
+
+    test('forwards allowReversed only when enabled and preserves orientation until reshuffle', () {
+      final deterministicController = ReadingController(
+        deckService: DeckService(random: Random(42)),
+      );
+
+      final uprightOnly = deterministicController.startReading(
+        baseDeck,
+        targetCount: 5,
+        allowReversed: false,
+      );
+      expect(uprightOnly.deck.every((e) => !e.reversed), isTrue);
+
+      var mixed = deterministicController.startReading(
+        baseDeck,
+        targetCount: 7,
+        allowReversed: true,
+      );
+      expect(mixed.deck.any((e) => e.reversed), isTrue);
+      expect(mixed.deck.any((e) => !e.reversed), isTrue);
+
+      mixed = deterministicController.onShuffleComplete(mixed);
+      mixed = deterministicController.onDealComplete(mixed);
+      final targetPos = mixed.deck[3].tablePosition;
+      final expectedReversed = mixed.deck[3].reversed;
+      mixed = deterministicController.pickCard(mixed, targetPos);
+      expect(mixed.pickedCards.single.reversed, expectedReversed);
+
+      final turnedOff = deterministicController.reshuffle(
+        mixed,
+        baseDeck,
+        targetCount: 5,
+        allowReversed: false,
+      );
+      expect(turnedOff.deck.every((e) => !e.reversed), isTrue);
     });
   });
 }
