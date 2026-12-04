@@ -23,6 +23,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final FocusNode _focusNode = FocusNode();
+  bool _showCredits = false;
 
   @override
   void dispose() {
@@ -32,6 +33,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _backToMenu() {
     ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
+  }
+
+  void _openCredits() {
+    setState(() {
+      _showCredits = true;
+    });
+  }
+
+  void _closeCredits() {
+    if (!_showCredits) return;
+    setState(() {
+      _showCredits = false;
+    });
+    if (mounted && !_focusNode.hasFocus) {
+      _focusNode.requestFocus();
+    }
   }
 
   @override
@@ -51,7 +68,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent &&
             event.logicalKey == LogicalKeyboardKey.escape) {
-          _backToMenu();
+          if (_showCredits) {
+            _closeCredits();
+          } else {
+            _backToMenu();
+          }
           return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;
@@ -60,136 +81,163 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         body: TableBackdrop(
           showCornerOrnaments: true,
           child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.tableCornerClearance,
-                vertical: AppTheme.spaceLg,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      AppButton(
-                        label: 'Kembali',
-                        leadingIcon: Icons.arrow_back,
-                        variant: AppButtonVariant.subtle,
-                        onPressed: _backToMenu,
+            child: LayoutBuilder(
+              builder: (context, outerConstraints) {
+                return Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.tableCornerClearance,
+                        vertical: AppTheme.spaceMd + 2,
                       ),
-                      const SizedBox(width: AppTheme.spaceLg),
-                      const Text('SETTING', style: AppTheme.headingStyle),
-                    ],
-                  ),
-                  const SizedBox(height: AppTheme.spaceMd),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final settingsPanel = ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 600),
-                          child: GlassPanel(
-                            padding: const EdgeInsets.all(AppTheme.spaceLg),
-                            child: SingleChildScrollView(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _SettingToggleRow(
-                                    title: 'Tampilkan Arti Kartu',
-                                    subtitle:
-                                        'Menampilkan panel arti di samping kartu saat dibuka',
-                                    value: settings.showMeaning,
-                                    onChanged: notifier.setShowMeaning,
-                                  ),
-                                  const _SubtleSeparator(),
-                                  _LanguageRow(
-                                    language: settings.language,
-                                    onSelected: notifier.setLanguage,
-                                  ),
-                                  const _SubtleSeparator(),
-                                  const Text(
-                                    'Jumlah Kartu Dipilih',
-                                    style: AppTheme.bodyStyle,
-                                  ),
-                                  const SizedBox(height: AppTheme.spaceXs),
-                                  const Text(
-                                    'Berlaku pada pembacaan berikutnya',
-                                    style: AppTheme.captionStyle,
-                                  ),
-                                  const SizedBox(height: AppTheme.spaceSm + 2),
-                                  AppChoiceChips<int>(
-                                    options: countOptions,
-                                    selected: settings.cardCount,
-                                    labelBuilder: (n) => '$n',
-                                    onSelected: notifier.setCardCount,
-                                  ),
-                                  const _SubtleSeparator(),
-                                  _SettingToggleRow(
-                                    title: 'Tampilkan Nama Kartu',
-                                    subtitle:
-                                        'Menampilkan caption nama di bawah kartu saat arti mati',
-                                    value: settings.showCardName,
-                                    onChanged: notifier.setShowCardName,
-                                  ),
-                                  const _SubtleSeparator(),
-                                  _SettingToggleRow(
-                                    title: 'Mode Bersih',
-                                    subtitle:
-                                        'Sembunyikan UI dan kursor di meja saat diam',
-                                    value: settings.cleanMode,
-                                    onChanged: notifier.setCleanMode,
-                                  ),
-                                  const _SubtleSeparator(),
-                                  _DelayStepperRow(
-                                    delaySec: settings.cleanModeDelaySec,
-                                    onChanged: notifier.setCleanModeDelaySec,
-                                  ),
-                                  const SizedBox(height: AppTheme.spaceMd),
-                                  const Text(
-                                    'Tekan Esc untuk kembali ke menu utama.',
-                                    style: AppTheme.captionStyle,
-                                  ),
-                                ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              AppButton(
+                                label: 'Kembali',
+                                leadingIcon: Icons.arrow_back,
+                                variant: AppButtonVariant.subtle,
+                                onPressed: _backToMenu,
                               ),
+                              const SizedBox(width: AppTheme.spaceLg),
+                              const Text('SETTING', style: AppTheme.headingStyle),
+                            ],
+                          ),
+                          const SizedBox(height: AppTheme.spaceMd),
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final settingsPanel = ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 600),
+                                  child: GlassPanel(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppTheme.spaceLg,
+                                      vertical: AppTheme.spaceMd + 2,
+                                    ),
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          _SettingToggleRow(
+                                            title: 'Tampilkan Arti Kartu',
+                                            subtitle:
+                                                'Menampilkan panel arti di samping kartu saat dibuka',
+                                            value: settings.showMeaning,
+                                            onChanged: notifier.setShowMeaning,
+                                          ),
+                                          const _SubtleSeparator(),
+                                          _LanguageRow(
+                                            language: settings.language,
+                                            onSelected: notifier.setLanguage,
+                                          ),
+                                          const _SubtleSeparator(),
+                                          const Text(
+                                            'Jumlah Kartu Dipilih',
+                                            style: AppTheme.bodyStyle,
+                                          ),
+                                          const SizedBox(height: AppTheme.spaceXs),
+                                          const Text(
+                                            'Berlaku pada pembacaan berikutnya',
+                                            style: AppTheme.captionStyle,
+                                          ),
+                                          const SizedBox(height: AppTheme.spaceSm + 2),
+                                          AppChoiceChips<int>(
+                                            options: countOptions,
+                                            selected: settings.cardCount,
+                                            labelBuilder: (n) => '$n',
+                                            onSelected: notifier.setCardCount,
+                                          ),
+                                          const _SubtleSeparator(),
+                                          _SettingToggleRow(
+                                            title: 'Tampilkan Nama Kartu',
+                                            subtitle:
+                                                'Menampilkan caption nama di bawah kartu saat arti mati',
+                                            value: settings.showCardName,
+                                            onChanged: notifier.setShowCardName,
+                                          ),
+                                          const _SubtleSeparator(),
+                                          _SettingToggleRow(
+                                            title: 'Mode Bersih',
+                                            subtitle:
+                                                'Sembunyikan UI dan kursor di meja saat diam',
+                                            value: settings.cleanMode,
+                                            onChanged: notifier.setCleanMode,
+                                          ),
+                                          const _SubtleSeparator(),
+                                          _DelayStepperRow(
+                                            delaySec: settings.cleanModeDelaySec,
+                                            onChanged: notifier.setCleanModeDelaySec,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+
+                                final keybindsPanel = ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 420),
+                                  child: const _KeybindsPanel(),
+                                );
+
+                                if (constraints.maxWidth >= 920) {
+                                  return Center(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      children: [
+                                        Flexible(child: settingsPanel),
+                                        const SizedBox(width: AppTheme.spaceLg),
+                                        keybindsPanel,
+                                      ],
+                                    ),
+                                  );
+                                }
+
+                                return Center(
+                                  child: SingleChildScrollView(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        settingsPanel,
+                                        const SizedBox(height: AppTheme.spaceLg),
+                                        keybindsPanel,
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
-                        );
-
-                        final keybindsPanel = ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 420),
-                          child: const _KeybindsPanel(),
-                        );
-
-                        if (constraints.maxWidth >= 920) {
-                          return Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Flexible(child: settingsPanel),
-                                const SizedBox(width: AppTheme.spaceLg),
-                                keybindsPanel,
-                              ],
-                            ),
-                          );
-                        }
-
-                        return Center(
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                settingsPanel,
-                                const SizedBox(height: AppTheme.spaceLg),
-                                keybindsPanel,
-                              ],
-                            ),
+                          const SizedBox(height: AppTheme.spaceSm),
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  'Tekan Esc untuk kembali ke menu utama.',
+                                  style: AppTheme.captionStyle,
+                                ),
+                              ),
+                              _FooterTextButton(
+                                key: const Key('settings_credits_button'),
+                                label: 'Kredit',
+                                onTap: _openCredits,
+                              ),
+                            ],
                           ),
-                        );
-                      },
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                    if (_showCredits)
+                      _CreditsOverlay(
+                        maxDialogHeight: outerConstraints.maxHeight * 0.78,
+                        onClose: _closeCredits,
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -238,7 +286,7 @@ class _SubtleSeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceSm + 2),
+      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceSm),
       height: 1,
       color: AppTheme.glassHighlight,
     );
@@ -438,6 +486,124 @@ class _KeybindsPanel extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FooterTextButton extends StatefulWidget {
+  const _FooterTextButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  State<_FooterTextButton> createState() => _FooterTextButtonState();
+}
+
+class _FooterTextButtonState extends State<_FooterTextButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.spaceSm,
+            vertical: AppTheme.spaceXs,
+          ),
+          child: Text(
+            widget.label,
+            style: AppTheme.captionStyle.copyWith(
+              color: _hovered ? AppTheme.accent : AppTheme.textPrimary,
+              decoration: TextDecoration.underline,
+              decorationColor: _hovered
+                  ? AppTheme.accent
+                  : AppTheme.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CreditsOverlay extends StatelessWidget {
+  const _CreditsOverlay({
+    required this.maxDialogHeight,
+    required this.onClose,
+  });
+
+  final double maxDialogHeight;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      key: const Key('credits_overlay'),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onClose,
+        child: ColoredBox(
+          color: AppTheme.dialogScrim,
+          child: Center(
+            child: GestureDetector(
+              onTap: () {},
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 580,
+                  maxHeight: maxDialogHeight,
+                ),
+                child: GlassPanel(
+                  padding: const EdgeInsets.all(AppTheme.spaceLg),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'KREDIT',
+                        style: AppTheme.labelStyle.copyWith(
+                          color: AppTheme.accent,
+                        ),
+                      ),
+                      const SizedBox(height: AppTheme.spaceMd),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: SelectableText(
+                            AppConstants.assetCreditsText,
+                            key: const Key('settings_credits_text'),
+                            style: AppTheme.bodyStyle,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppTheme.spaceLg),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          AppButton(
+                            key: const Key('credits_close_button'),
+                            label: 'Tutup',
+                            variant: AppButtonVariant.subtle,
+                            onPressed: onClose,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
