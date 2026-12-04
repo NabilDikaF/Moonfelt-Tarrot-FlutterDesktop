@@ -257,5 +257,108 @@ void main() {
         isTrue,
       );
     });
+
+    test('enforces terasa max 4, disability metaphor ban (ID/EN), and explicit derived word counting', () {
+      final customId = cloneDoc(validIdDoc);
+      final idCards = customId['cards'] as Map<String, dynamic>;
+
+      // 1) "terasa" 5 kali di reversed suit cups ditolak, dan "melakukan" tidak memicu "akan".
+      (idCards['cups_01'] as Map<String, dynamic>)['reversed'] =
+          'Perubahan mungkin terasa pelan saat batin sedang melakukan penyesuaian diri yang tenang setelah hari panjang berlalu tanpa kegaduhan berarti.';
+      (idCards['cups_02'] as Map<String, dynamic>)['reversed'] =
+          'Jarak batin bisa terasa canggung ketika dua pihak belum menyamakan langkah dalam percakapan yang cukup hangat hari ini.';
+      (idCards['cups_03'] as Map<String, dynamic>)['reversed'] =
+          'Riuh keramaian dapat terasa melelahkan bila ruang untuk menarik napas sendiri hampir tidak mendapat tempat yang tenang.';
+      (idCards['cups_04'] as Map<String, dynamic>)['reversed'] =
+          'Suasana datar mulai terasa melonggar pelan seiring minat baru hadir tanpa perlu dipaksa mekar sebelum waktunya.';
+      (idCards['cups_05'] as Map<String, dynamic>)['reversed'] =
+          'Duka lama masih terasa samar di balik langkah tenang yang berusaha menata ulang hari demi hari secara sabar.';
+
+      // 2) Turunan eksplisit: kadang + terkadang + kadang-kadang (= 3, aman),
+      // ditambah 1 lagi (= 4) pada wands reversed -> ditolak; kerap + kerapkali pada pentacles = 2 -> aman.
+      (idCards['wands_01'] as Map<String, dynamic>)['reversed'] =
+          'Ide segar kadang tertahan sebelum sempat dituangkan menjadi rencana kerja yang runtut dan siap diuji perlahan.';
+      (idCards['wands_02'] as Map<String, dynamic>)['reversed'] =
+          'Arah gerak terkadang mengabur saat terlalu banyak pilihan ditimbang berulang tanpa satu prioritas yang jernih.';
+      (idCards['wands_03'] as Map<String, dynamic>)['reversed'] =
+          'Harapan hasil kadang-kadang melambat di tengah jalan sehingga kesabaran menunggu buah usaha perlu dijaga tetap utuh.';
+      (idCards['wands_04'] as Map<String, dynamic>)['reversed'] =
+          'Perayaan kecil terkadang tertunda oleh agenda harian yang padat, walau pencapaian awal tetap layak diakui dengan hangat.';
+
+      (idCards['pentacles_01'] as Map<String, dynamic>)['reversed'] =
+          'Peluang praktis kerap membutuhkan fondasi sabar sebelum siap dijalankan sebagai usaha jangka panjang yang stabil.';
+      (idCards['pentacles_02'] as Map<String, dynamic>)['reversed'] =
+          'Pembagian waktu kerapkali bergeser ke satu sisi ketika terlalu banyak tugas mendesak muncul bersamaan.';
+
+      // 3) Metafora disabilitas di upright & reversed ID ditolak.
+      (idCards['cups_06'] as Map<String, dynamic>)['upright'] =
+          'Langkah yang pincang karena kenangan lama membuat suasana hari ini berjalan berat dan kurang leluasa berkembang maju bersama.';
+      (idCards['cups_07'] as Map<String, dynamic>)['reversed'] =
+          'Sikap buta terhadap tanda kecil membuat banyak rencana berputar tanpa hasil yang jelas dan memadai di kenyataan.';
+
+      final idErrors = validateMeaningsJson(
+        rawJson: jsonEncode(customId),
+        expectedLanguage: 'id',
+        expectedCards: cardsMeta,
+      );
+      expect(
+        idErrors.any((e) => e.contains('[id:cups_01] Deterministic phrasing')),
+        isFalse,
+      );
+      expect(
+        idErrors.any(
+          (e) => e.contains('[id:cups] Reversed word "terasa" repeated 5 times (max 4).'),
+        ),
+        isTrue,
+      );
+      expect(
+        idErrors.any(
+          (e) => e.contains('[id:wands] Reversed word "kadang" repeated 4 times (max 3).'),
+        ),
+        isTrue,
+      );
+      expect(
+        idErrors.any((e) => e.contains('[id:pentacles] Reversed word "kerap"')),
+        isFalse,
+      );
+      expect(
+        idErrors.any(
+          (e) => e.contains('[id:cups_06] Disability metaphor "pincang" not allowed in "upright".'),
+        ),
+        isTrue,
+      );
+      expect(
+        idErrors.any(
+          (e) => e.contains('[id:cups_07] Disability metaphor "buta" not allowed in "reversed".'),
+        ),
+        isTrue,
+      );
+
+      // 4) Metafora disabilitas EN di upright & reversed juga ditolak.
+      final customEn = cloneDoc(validEnDoc);
+      final enCards = customEn['cards'] as Map<String, dynamic>;
+      (enCards['cups_01'] as Map<String, dynamic>)['upright'] =
+          'Standing blind to gentle offers nearby keeps fresh feelings locked behind a quiet wall of careful habit and distant worry.';
+      (enCards['cups_02'] as Map<String, dynamic>)['reversed'] =
+          'A lame excuse between two friends can leave a warm bond paused for a quiet moment while both wait patiently.';
+
+      final enErrors = validateMeaningsJson(
+        rawJson: jsonEncode(customEn),
+        expectedLanguage: 'en',
+        expectedCards: cardsMeta,
+      );
+      expect(
+        enErrors.any(
+          (e) => e.contains('[en:cups_01] Disability metaphor "blind to" not allowed in "upright".'),
+        ),
+        isTrue,
+      );
+      expect(
+        enErrors.any(
+          (e) => e.contains('[en:cups_02] Disability metaphor "lame" not allowed in "reversed".'),
+        ),
+        isTrue,
+      );
+    });
   });
 }

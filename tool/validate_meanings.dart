@@ -66,6 +66,18 @@ const _idNonVerbMeWords = <String>{
 bool _isIdMeVerbOpener(String word) =>
     word.startsWith('me') && word.length >= 5 && !_idNonVerbMeWords.contains(word);
 
+RegExp _idTrackedWordPattern(String key) {
+  switch (key) {
+    case 'kadang':
+      // Daftar bentuk eksplisit; `kadang-kadang` lebih dulu agar dihitung 1 kali, bukan 2.
+      return RegExp(r'\b(kadang-kadang|terkadang|kadang)\b');
+    case 'kerap':
+      return RegExp(r'\b(kerapkali|kerap)\b');
+    default:
+      return RegExp('\\b$key\\b');
+  }
+}
+
 const _enStopwords = <String>{
   'the', 'a', 'an', 'and', 'or', 'but', 'yet', 'to', 'of', 'in', 'on', 'at',
   'by', 'for', 'with', 'from', 'into', 'than', 'as', 'is', 'are', 'be', 'can',
@@ -92,6 +104,8 @@ void _checkSafetyAndTone({
   required RegExp enClinical,
   required RegExp idTheft,
   required RegExp enTheft,
+  required RegExp idDisability,
+  required RegExp enDisability,
 }) {
   final lower = text.toLowerCase();
   if (isId) {
@@ -100,6 +114,12 @@ void _checkSafetyAndTone({
     }
     if (idForbiddenPronouns.hasMatch(text)) {
       errors.add('[id:$cardId] Forbidden second-person pronoun found in "$field".');
+    }
+    final disMatch = idDisability.firstMatch(text);
+    if (disMatch != null) {
+      errors.add(
+        '[id:$cardId] Disability metaphor "${disMatch.group(0)}" not allowed in "$field".',
+      );
     }
     if (const {'swords_03', 'swords_08', 'swords_09', 'swords_10'}.contains(cardId) &&
         idClinical.hasMatch(text)) {
@@ -115,6 +135,12 @@ void _checkSafetyAndTone({
     if (enForbiddenPronouns.hasMatch(text)) {
       errors.add(
         '[en:$cardId] Forbidden second-person/deterministic phrasing found in "$field".',
+      );
+    }
+    final disMatch = enDisability.firstMatch(text);
+    if (disMatch != null) {
+      errors.add(
+        '[en:$cardId] Disability metaphor "${disMatch.group(0)}" not allowed in "$field".',
       );
     }
     if (const {'swords_03', 'swords_08', 'swords_09', 'swords_10'}.contains(cardId) &&
@@ -190,6 +216,14 @@ List<String> validateMeaningsJson({
     r'\b(steal|stealing|stolen|theft|thief|fraud|cheat|cheating|deceive|deception|liar|lying)\b',
     caseSensitive: false,
   );
+  final idDisability = RegExp(
+    r'\b(pincang|lumpuh|buta|tuli|gila|cacat)\b',
+    caseSensitive: false,
+  );
+  final enDisability = RegExp(
+    r'\b(crippled|lame|blind to|deaf to|insane)\b',
+    caseSensitive: false,
+  );
 
   final trackedLimits = isId
       ? const {
@@ -198,6 +232,7 @@ List<String> validateMeaningsJson({
           'mencerminkan': 4,
           'menggambarkan': 4,
           'pembawaan': 2,
+          'terasa': 4,
         }
       : const {
           'often': 4,
@@ -215,6 +250,7 @@ List<String> validateMeaningsJson({
     'kadang': 3,
     'mudah': 3,
     'sebenarnya': 3,
+    'terasa': 4,
   };
   final minorStemPatterns = isId
       ? {
@@ -327,6 +363,8 @@ List<String> validateMeaningsJson({
       enClinical: enClinical,
       idTheft: idTheft,
       enTheft: enTheft,
+      idDisability: idDisability,
+      enDisability: enDisability,
     );
     if (isId && card.id == 'cups_05' && !lower.contains('berdiri')) {
       errors.add('[id:cups_05] Must mention remaining cups "berdiri".');
@@ -371,6 +409,8 @@ List<String> validateMeaningsJson({
           enClinical: enClinical,
           idTheft: idTheft,
           enTheft: enTheft,
+          idDisability: idDisability,
+          enDisability: enDisability,
         );
         if (isId) {
           final detMatch = idReversedDeterministic.firstMatch(revTrimmed);
@@ -386,7 +426,7 @@ List<String> validateMeaningsJson({
           );
           for (final word in idReversedWordLimits.keys) {
             revCounts[word] =
-                revCounts[word]! + RegExp('\\b$word\\b').allMatches(revLower).length;
+                revCounts[word]! + _idTrackedWordPattern(word).allMatches(revLower).length;
           }
           final openerCounts = revSentenceOpenersBySuit.putIfAbsent(
             card.suit,
@@ -449,7 +489,8 @@ List<String> validateMeaningsJson({
       () => {for (final word in trackedLimits.keys) word: 0},
     );
     for (final tracked in trackedLimits.keys) {
-      final matches = RegExp('\\b$tracked\\b').allMatches(lower).length;
+      final pattern = isId ? _idTrackedWordPattern(tracked) : RegExp('\\b$tracked\\b');
+      final matches = pattern.allMatches(lower).length;
       suitCounts[tracked] = suitCounts[tracked]! + matches;
     }
 
