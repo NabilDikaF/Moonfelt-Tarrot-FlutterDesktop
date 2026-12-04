@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../models/card_meaning.dart';
 import '../models/tarot_card.dart';
 import 'glass_panel.dart';
 
 /// Panel kaca di sisi kanan pada mode arti ON yang menampilkan judul,
-/// kata kunci, dan teks arti kartu aktif, dengan fallback tenang bila arti hilang.
+/// kata kunci, penanda orientasi, dan teks arti kartu aktif.
 class MeaningPanel extends StatelessWidget {
   const MeaningPanel({
     super.key,
@@ -14,6 +15,8 @@ class MeaningPanel extends StatelessWidget {
     required this.displayName,
     required this.cardPosition,
     required this.totalCards,
+    this.isReversed = false,
+    this.language = AppConstants.defaultLanguage,
     this.meaning,
     this.maxHeight,
     this.scrollController,
@@ -23,13 +26,15 @@ class MeaningPanel extends StatelessWidget {
   final String displayName;
   final int cardPosition;
   final int totalCards;
+  final bool isReversed;
+  final String language;
   final CardMeaning? meaning;
   final double? maxHeight;
   final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
-    final meaningText = meaning?.textForOrientation();
+    final meaningText = meaning?.textForOrientation(isReversed: isReversed);
 
     final content = GlassPanel(
       padding: const EdgeInsets.symmetric(
@@ -42,10 +47,38 @@ class MeaningPanel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'KARTU $cardPosition / $totalCards',
-              key: const Key('meaning_card_indicator'),
-              style: AppTheme.meaningIndicatorStyle,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'KARTU $cardPosition / $totalCards',
+                  key: const Key('meaning_card_indicator'),
+                  style: AppTheme.meaningIndicatorStyle,
+                ),
+                if (isReversed) ...[
+                  const SizedBox(width: AppTheme.spaceSm),
+                  Container(
+                    key: const Key('meaning_reversed_chip'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.accentSubtle,
+                      borderRadius: BorderRadius.circular(
+                        AppTheme.meaningKeywordRadius,
+                      ),
+                      border: Border.all(color: AppTheme.accent),
+                    ),
+                    child: Text(
+                      AppConstants.reversedLabelForLanguage(
+                        language,
+                      ).toUpperCase(),
+                      style: AppTheme.meaningReversedChipStyle,
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: AppTheme.spaceXs + 2),
             Text(

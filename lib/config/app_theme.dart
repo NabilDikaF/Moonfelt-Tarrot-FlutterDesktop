@@ -324,6 +324,14 @@ abstract final class AppTheme {
     color: accent,
   );
 
+  static const TextStyle meaningReversedChipStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.2,
+    color: accent,
+  );
+
   static const TextStyle meaningTitleStyle = TextStyle(
     fontFamily: displayFont,
     fontSize: 30,

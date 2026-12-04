@@ -160,6 +160,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           ),
                                           const _SubtleSeparator(),
                                           _SettingToggleRow(
+                                            title: 'Kartu Terbalik',
+                                            subtitle:
+                                                'Peluang 50% terbalik; berlaku pada pembacaan berikutnya',
+                                            value: settings.allowReversed,
+                                            onChanged: notifier.setAllowReversed,
+                                          ),
+                                          const _SubtleSeparator(),
+                                          _SettingToggleRow(
                                             title: 'Mode Bersih',
                                             subtitle:
                                                 'Sembunyikan UI dan kursor di meja saat diam',

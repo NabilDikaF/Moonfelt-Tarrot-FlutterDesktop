@@ -25,6 +25,7 @@ class FocusedCardsView extends StatefulWidget {
     required this.isFocusing,
     required this.onFocusComplete,
     this.showMeaning = false,
+    this.language = AppConstants.defaultLanguage,
     this.activeSlotIndex,
     this.lastRevealedSlotIndex,
     this.onCardTap,
@@ -44,6 +45,7 @@ class FocusedCardsView extends StatefulWidget {
   final bool isFocusing;
   final VoidCallback onFocusComplete;
   final bool showMeaning;
+  final String language;
   final int? activeSlotIndex;
   final int? lastRevealedSlotIndex;
   final ValueChanged<int>? onCardTap;
@@ -188,6 +190,7 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
                       revealedSlotIndices: widget.revealedSlotIndices,
                       flipCompletedSlots: widget.flipCompletedSlots,
                       activeSlotIndex: _effectiveActiveSlot,
+                      language: widget.language,
                       backImageProvider: widget.backImageProvider,
                       cardNameResolver: _resolveCardName,
                       meaningResolver: widget.meaningResolver,
@@ -242,6 +245,7 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
                 cardWidth: cardWidth,
                 frontCacheWidth: frontCacheWidth,
                 isFaceUp: widget.revealedSlotIndices.contains(i),
+                language: widget.language,
                 showCaption:
                     !widget.showMeaning &&
                     widget.showCardName &&
@@ -274,6 +278,7 @@ class _SplitMeaningLayout extends StatefulWidget {
     required this.revealedSlotIndices,
     required this.flipCompletedSlots,
     required this.activeSlotIndex,
+    required this.language,
     required this.cardNameResolver,
     this.backImageProvider,
     this.meaningResolver,
@@ -288,6 +293,7 @@ class _SplitMeaningLayout extends StatefulWidget {
   final Set<int> revealedSlotIndices;
   final Set<int> flipCompletedSlots;
   final int activeSlotIndex;
+  final String language;
   final String Function(TarotCard card) cardNameResolver;
   final ImageProvider? backImageProvider;
   final CardMeaning? Function(TarotCard card)? meaningResolver;
@@ -407,14 +413,17 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
     );
     final miniCacheW = (miniCardWidth * 2).round().clamp(100, 240);
 
-    final activeCard = widget.pickedCards[activeSlot].card;
-    final displayedCard = widget.pickedCards[meaningSlot].card;
+    final activeDrawn = widget.pickedCards[activeSlot];
+    final activeCard = activeDrawn.card;
+    final displayedDrawn = widget.pickedCards[meaningSlot];
+    final displayedCard = displayedDrawn.card;
 
     final Widget largeCardChild = _activeIsFreshFlip
         ? TarotCardView(
             key: ValueKey('active_flip_$activeSlot'),
             card: activeCard,
             isFaceUp: true,
+            isReversed: activeDrawn.reversed,
             flipFromBackOnMount: true,
             backImageProvider: widget.backImageProvider,
             frontCacheWidth: activeFrontCacheW,
@@ -431,6 +440,7 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
               key: ValueKey('active_open_$activeSlot'),
               card: activeCard,
               isFaceUp: true,
+              isReversed: activeDrawn.reversed,
               flipFromBackOnMount: false,
               backImageProvider: widget.backImageProvider,
               frontCacheWidth: activeFrontCacheW,
@@ -487,6 +497,8 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
                           displayName: widget.cardNameResolver(displayedCard),
                           cardPosition: meaningSlot + 1,
                           totalCards: count,
+                          isReversed: displayedDrawn.reversed,
+                          language: widget.language,
                           meaning: widget.meaningResolver?.call(displayedCard),
                           maxHeight: topAreaHeight,
                           scrollController: widget.meaningScrollController,
@@ -515,6 +527,7 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
                       width: miniCardWidth,
                       cacheWidth: miniCacheW,
                       isFaceUp: widget.revealedSlotIndices.contains(i),
+                      isReversed: widget.pickedCards[i].reversed,
                       isActive: i == activeSlot,
                       backImageProvider: widget.backImageProvider,
                       onTap: () {
@@ -550,6 +563,7 @@ class _MiniStripCard extends StatelessWidget {
     required this.width,
     required this.cacheWidth,
     required this.isFaceUp,
+    this.isReversed = false,
     required this.isActive,
     required this.onTap,
     this.onFlipComplete,
@@ -560,6 +574,7 @@ class _MiniStripCard extends StatelessWidget {
   final double width;
   final int cacheWidth;
   final bool isFaceUp;
+  final bool isReversed;
   final bool isActive;
   final VoidCallback onTap;
   final VoidCallback? onFlipComplete;
@@ -579,6 +594,7 @@ class _MiniStripCard extends StatelessWidget {
         child: TarotCardView(
           card: card,
           isFaceUp: isFaceUp,
+          isReversed: isReversed,
           isHighlighted: isActive,
           backImageProvider: backImageProvider,
           frontCacheWidth: cacheWidth,
@@ -598,6 +614,7 @@ class _FocusedCardSlot extends StatelessWidget {
     required this.cardWidth,
     required this.frontCacheWidth,
     required this.isFaceUp,
+    this.language = AppConstants.defaultLanguage,
     required this.showCaption,
     required this.canTap,
     required this.onTap,
@@ -610,6 +627,7 @@ class _FocusedCardSlot extends StatelessWidget {
   final double cardWidth;
   final int frontCacheWidth;
   final bool isFaceUp;
+  final String language;
   final bool showCaption;
   final bool canTap;
   final VoidCallback? onTap;
@@ -619,6 +637,10 @@ class _FocusedCardSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final captionText = drawnCard.reversed
+        ? '$displayName (${AppConstants.reversedLabelForLanguage(language)})'
+        : displayName;
+
     return SizedBox(
       width: cardWidth,
       child: Column(
@@ -631,6 +653,7 @@ class _FocusedCardSlot extends StatelessWidget {
             child: TarotCardView(
               card: drawnCard.card,
               isFaceUp: isFaceUp,
+              isReversed: drawnCard.reversed,
               backImageProvider: backImageProvider,
               frontCacheWidth: frontCacheWidth,
               backCacheWidth: frontCacheWidth,
@@ -648,7 +671,7 @@ class _FocusedCardSlot extends StatelessWidget {
               curve: AnimationConfig.curve,
               child: Center(
                 child: Text(
-                  displayName.toUpperCase(),
+                  captionText.toUpperCase(),
                   style: AppTheme.cardCaptionStyle,
                   textAlign: TextAlign.center,
                   maxLines: 2,

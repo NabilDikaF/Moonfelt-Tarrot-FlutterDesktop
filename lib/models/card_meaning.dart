@@ -14,9 +14,12 @@ class CardMeaning {
   final String upright;
   final String? reversed;
 
+  bool get hasReversedText =>
+      reversed != null && reversed!.trim().isNotEmpty;
+
   /// Mengembalikan teks arti sesuai orientasi kartu dengan fallback ke `upright`.
   String textForOrientation({bool isReversed = false}) {
-    if (isReversed && reversed != null && reversed!.trim().isNotEmpty) {
+    if (isReversed && hasReversedText) {
       return reversed!;
     }
     return upright;

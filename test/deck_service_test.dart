@@ -112,5 +112,24 @@ void main() {
       expect(tilts.length, 78);
       expect(tilts.every((angle) => angle >= -1.5 && angle <= 1.5), isTrue);
     });
+
+    test('shuffle with allowReversed produces ~50/50 orientation distribution', () {
+      const trials = 200;
+      var reversedCount = 0;
+      const total = trials * AppConstants.totalCards;
+
+      for (var t = 0; t < trials; t++) {
+        final shuffled = deckService.shuffle(deck78, allowReversed: true);
+        expect(
+          shuffled.map((e) => e.card.id).toSet().length,
+          AppConstants.totalCards,
+        );
+        reversedCount += shuffled.where((e) => e.reversed).length;
+      }
+
+      final ratio = reversedCount / total;
+      expect(ratio, greaterThan(0.45));
+      expect(ratio, lessThan(0.55));
+    });
   });
 }
