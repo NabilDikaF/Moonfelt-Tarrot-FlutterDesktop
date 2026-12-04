@@ -3,7 +3,7 @@
   "cards": {
     "major_00": {
       "name": "The Fool",
-      "keywords": ["fresh start", "spontaneity", "courage"],
+      "keywords": ["fresh start", "spontaneity", "faith"],
       "upright": "A light step along the cliff's edge illustrates a new beginning taken in trust before the whole path is visible. The mood brings refreshing spontaneity alongside a gentle reminder to stay attentive to the ground underfoot.",
       "reversed": null
     },
@@ -27,7 +27,7 @@
     },
     "major_04": {
       "name": "The Emperor",
-      "keywords": ["structure", "firmness", "responsibility"],
+      "keywords": ["structure", "firmness", "stability"],
       "upright": "A solid stone throne before steep mountains conveys order, clear boundaries, and measured leadership. A steady stance keeps situations grounded, provided firmness does not harden into rigidity that shuts down open dialogue.",
       "reversed": null
     },
@@ -69,7 +69,7 @@
     },
     "major_11": {
       "name": "Justice",
-      "keywords": ["balance", "honesty", "objectivity"],
+      "keywords": ["justice", "honesty", "objectivity"],
       "upright": "Level scales and an upright sword call for clear observation without bias or excuses. Choices tend to carry consequences aligned with their intent, making honest regard for facts the steadiest path toward fair decisions.",
       "reversed": null
     },
@@ -153,7 +153,7 @@
     },
     "wands_04": {
       "name": "Four of Wands",
-      "keywords": ["milestone", "celebration", "warmth"],
+      "keywords": ["milestone", "celebration", "joy"],
       "upright": "Four wands crowned with garlands frame a welcoming threshold celebrating an important milestone alongside supportive company. Pausing briefly to appreciate smaller victories restores energy before continuing along a longer road.",
       "reversed": null
     },
@@ -171,7 +171,7 @@
     },
     "wands_07": {
       "name": "Seven of Wands",
-      "keywords": ["conviction", "defense", "courage"],
+      "keywords": ["conviction", "defense", "firm stance"],
       "upright": "Holding higher ground against six wands rising from below, the figure shows steady resolve in defending personal principles under pressure. The stance feels demanding, yet a clear position still leaves solid room to stand firm.",
       "reversed": null
     },
@@ -189,7 +189,7 @@
     },
     "wands_10": {
       "name": "Ten of Wands",
-      "keywords": ["overload", "responsibility", "priorities"],
+      "keywords": ["overload", "delegation", "priorities"],
       "upright": "Hunching forward under ten heavy staves that block the view ahead reveals responsibilities growing beyond sustainable limits. Setting down nonessential tasks or sharing the weight helps restore breathing room so goals remain reachable.",
       "reversed": null
     },
@@ -207,7 +207,7 @@
     },
     "wands_13": {
       "name": "Queen of Wands",
-      "keywords": ["charisma", "independence", "magnetism"],
+      "keywords": ["charisma", "presence", "magnetism"],
       "upright": "Seated upright holding a sunflower with a composed black cat nearby, this queen radiates warm self-assurance and independence. Her blend of firmness and friendliness energizes any room without needing to overshadow others.",
       "reversed": null
     },
@@ -268,7 +268,7 @@
     "cups_09": {
       "name": "Nine of Cups",
       "keywords": ["contentment", "gratitude", "comfort"],
-      "upright": "Relaxing comfortably in front of nine neatly arranged cups signals heartfelt satisfaction with good outcomes earned so far. Appreciating what has arrived supports genuine gratitude without letting ease turn into complacency.",
+      "upright": "Sitting relaxed before nine neatly lined cups conveys heartfelt satisfaction with the good things already achieved. Gratitude helps enjoy this comfort fully, without letting healthy awareness slip into complacency.",
       "reversed": null
     },
     "cups_10": {
@@ -286,7 +286,7 @@
     "cups_12": {
       "name": "Knight of Cups",
       "keywords": ["idealism", "romance", "following the heart"],
-      "upright": "A rider on a white horse advancing steadily with an outstretched cup expresses idealism, grace, and readiness to follow heartfelt inspiration. Sincere intentions and charm carry real warmth, provided hopes stay anchored in reality.",
+      "upright": "A rider on a white horse advancing steadily with an outstretched cup expresses idealism, gentleness of manner, and readiness to follow the heart's call. Good intentions and quiet charm deserve appreciation, provided hopes stay anchored in reality.",
       "reversed": null
     },
     "cups_13": {
@@ -339,8 +339,8 @@
     },
     "swords_07": {
       "name": "Seven of Swords",
-      "keywords": ["strategy", "avoidance", "quiet planning"],
-      "upright": "A figure slipping away quietly with five blades past distant tents points to tactical maneuvering, avoiding open confrontation, or plans kept private. Taking an indirect route can conserve energy, though what gets left behind deserves careful thought.",
+      "keywords": ["strategy", "shortcuts", "avoidance"],
+      "upright": "A figure walking slowly away from distant tents with five blades highlights tactical moves, shortcuts, or actions kept quiet. Choosing an indirect route may avoid open friction, yet its effect on trust still merits careful thought.",
       "reversed": null
     },
     "swords_08": {
@@ -358,7 +358,7 @@
     "swords_10": {
       "name": "Ten of Swords",
       "keywords": ["exhaustion point", "chapter closing", "early dawn"],
-      "upright": "A weary figure resting along the water's edge marks a point of saturation after a long, draining struggle. Although skies overhead remain dark, pale dawn along the horizon signals that the hardest stretch is beginning to ease.",
+      "upright": "A figure lying by the water with ten swords along the back marks a saturation point after a long, draining struggle. Though the sky above stays dark, dawn on the horizon suggests the heaviest phase is beginning to ease.",
       "reversed": null
     },
     "swords_11": {
@@ -369,7 +369,7 @@
     },
     "swords_12": {
       "name": "Knight of Swords",
-      "keywords": ["swiftness", "directness", "haste"],
+      "keywords": ["swiftness", "directness", "impulsiveness"],
       "upright": "A rider charging into fierce winds with blade raised displays quick thinking, blunt honesty, and nerve to strike straight toward the core. Such sharp pace cuts through confusion rapidly, though overly blunt words can bruise nearby feelings.",
       "reversed": null
     },
@@ -436,7 +436,7 @@
     "pentacles_09": {
       "name": "Nine of Pentacles",
       "keywords": ["self-reliance", "maturity", "earned grace"],
-      "upright": "Standing composed amid lush grapevines with a hooded falcon perched on one arm portrays quiet sufficiency and independence, cultivated slowly through steady standards and thoughtful personal boundaries.",
+      "upright": "A composed figure amid lush grapevines with a falcon perched on one arm illustrates quiet sufficiency and mature independence. That bearing grows gradually out of steady discipline in upholding personal standards and boundaries.",
       "reversed": null
     },
     "pentacles_10": {
@@ -459,7 +459,7 @@
     },
     "pentacles_13": {
       "name": "Queen of Pentacles",
-      "keywords": ["practical care", "warmth", "stewardship"],
+      "keywords": ["practical care", "attentiveness", "stewardship"],
       "upright": "Seated inside a lush garden cradling a single coin, this queen radiates grounded warmth and attentive care. She nurtures everyday comfort skillfully for those around her, provided personal rest does not get crowded out.",
       "reversed": null
     },

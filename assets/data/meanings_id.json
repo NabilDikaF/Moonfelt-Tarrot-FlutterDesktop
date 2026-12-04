@@ -3,7 +3,7 @@
   "cards": {
     "major_00": {
       "name": "The Fool",
-      "keywords": ["awal baru", "spontanitas", "keberanian"],
+      "keywords": ["awal baru", "spontanitas", "keyakinan"],
       "upright": "Langkah ringan di bibir tebing menggambarkan awal baru yang diambil dengan rasa percaya sebelum seluruh jalannya terlihat. Ada semangat spontan yang menyegarkan, sekaligus pengingat lembut agar tetap peka pada pijakan di bawah kaki.",
       "reversed": null
     },
@@ -27,7 +27,7 @@
     },
     "major_04": {
       "name": "The Emperor",
-      "keywords": ["struktur", "ketegasan", "tanggung jawab"],
+      "keywords": ["struktur", "ketegasan", "stabilitas"],
       "upright": "Takhta batu yang kokoh di depan jajaran gunung memberi kesan ketertiban, batas yang jelas, dan kendali yang terukur. Sikap mantap membantu situasi tetap stabil, selama ketegasan itu tidak berubah menjadi kekakuan yang menutup ruang dialog.",
       "reversed": null
     },
@@ -57,7 +57,7 @@
     },
     "major_09": {
       "name": "The Hermit",
-      "keywords": ["perenungan", "kemandirian", "kejernihan"],
+      "keywords": ["perenungan", "kesendirian", "kejernihan"],
       "upright": "Berdiri sendiri di puncak bersalju dengan lentera bintang yang hanya menerangi satu langkah ke depan, adegan ini mengajak menepi sejenak dari kebisingan. Jarak hening membantu menemukan kejujuran batin, asal tidak berubah menjadi pengasingan berkepanjangan.",
       "reversed": null
     },
@@ -69,7 +69,7 @@
     },
     "major_11": {
       "name": "Justice",
-      "keywords": ["keseimbangan", "kejujuran", "objektivitas"],
+      "keywords": ["keadilan", "kejujuran", "objektivitas"],
       "upright": "Timbangan seimbang dan pedang yang terangkat lurus menuntut pandangan jernih tanpa bias atau pembenaran diri. Pilihan cenderung membawa konsekuensi yang selaras dengan niatnya, sehingga kejujuran terhadap fakta menjadi jalan paling tenang untuk mengambil keputusan.",
       "reversed": null
     },
@@ -87,7 +87,7 @@
     },
     "major_14": {
       "name": "Temperance",
-      "keywords": ["keselarasan", "kesabaran", "keseimbangan"],
+      "keywords": ["keselarasan", "kesabaran", "moderasi"],
       "upright": "Air yang dituang perlahan di antara dua cawan oleh sosok bersayap memadukan unsur berbeda hingga menemukan takaran yang pas. Proses yang tenang dan terukur ini mengundang kesabaran alih-alih dorongan mengambil langkah ekstrem.",
       "reversed": null
     },
@@ -184,7 +184,7 @@
     "cups_09": {
       "name": "Nine of Cups",
       "keywords": ["kepuasan", "rasa syukur", "kenyamanan"],
-      "upright": "Duduk santai di depan sembilan cawan yang berjajar rapi mencerminkan kepuasan hati atas hal-hal baik yang telah tercapai, sambil tetap menjaga rasa syukur agar kenyamanan tidak berubah menjadi sikap lengah.",
+      "upright": "Duduk santai di depan sembilan cawan yang berjajar rapi mencerminkan kepuasan hati atas hal-hal baik yang telah tercapai. Rasa syukur membantu menikmati kenyamanan ini sepenuhnya, tanpa membuat kewaspadaan berubah menjadi sikap lengah.",
       "reversed": null
     },
     "cups_10": {
@@ -202,7 +202,7 @@
     "cups_12": {
       "name": "Knight of Cups",
       "keywords": ["idealisme", "romantisme", "mengikuti hati"],
-      "upright": "Penunggang berkuda putih yang melangkah tenang sambil membawa cawan di depannya memperlihatkan idealisme, kehalusan budi, dan kecenderungan mengikuti panggilan hati. Niat baik dan daya pesonanya patut dihargai, selama harapan tetap berpijak pada kenyataan.",
+      "upright": "Penunggang berkuda putih yang melangkah tenang sambil membawa cawan di depannya memperlihatkan idealisme, kelembutan sikap, dan kecenderungan mengikuti panggilan hati. Niat baik dan daya pesonanya patut dihargai, selama harapan tetap berpijak pada kenyataan.",
       "reversed": null
     },
     "cups_13": {
@@ -237,7 +237,7 @@
     },
     "wands_04": {
       "name": "Four of Wands",
-      "keywords": ["tonggak capaian", "syukuran", "kehangatan"],
+      "keywords": ["tonggak capaian", "syukuran", "sukacita"],
       "upright": "Empat tongkat berhiaskan karangan bunga membentuk gerbang hangat yang merayakan sebuah tonggak penting bersama orang sekitar. Berhenti sejenak untuk mensyukuri pencapaian kecil dapat memberi napas baru sebelum melanjutkan perjalanan yang lebih panjang.",
       "reversed": null
     },
@@ -255,7 +255,7 @@
     },
     "wands_07": {
       "name": "Seven of Wands",
-      "keywords": ["keteguhan", "pertahanan", "keberanian"],
+      "keywords": ["keteguhan", "pertahanan", "pendirian"],
       "upright": "Berdiri di tanah yang lebih tinggi sambil menahan enam tongkat dari bawah, figur ini menunjukkan sikap teguh mempertahankan prinsip di tengah tekanan. Situasi terasa menantang, namun posisi yang jelas tetap memberi ruang untuk bertahan.",
       "reversed": null
     },
@@ -273,7 +273,7 @@
     },
     "wands_10": {
       "name": "Ten of Wands",
-      "keywords": ["beban berlebih", "tanggung jawab", "prioritas"],
+      "keywords": ["beban berlebih", "delegasi", "prioritas"],
       "upright": "Membungkuk memikul sepuluh tongkat sekaligus hingga pandangannya tertutup, sosok ini menampakkan beban tanggung jawab yang mulai melampaui batas wajar. Menurunkan sebagian tugas atau membagi peran bisa memulihkan napas agar tujuan tetap tercapai.",
       "reversed": null
     },
@@ -291,7 +291,7 @@
     },
     "wands_13": {
       "name": "Queen of Wands",
-      "keywords": ["karisma", "kemandirian", "daya tarik"],
+      "keywords": ["karisma", "wibawa", "daya tarik"],
       "upright": "Duduk tegak memegang bunga matahari dengan kucing hitam tenang di hadapannya, sosok ratu ini menampilkan rasa percaya diri yang hangat dan mandiri. Sikap tegas sekaligus ramah tersebut menghidupkan suasana tanpa perlu mendominasi orang lain.",
       "reversed": null
     },
@@ -352,7 +352,7 @@
     "pentacles_09": {
       "name": "Nine of Pentacles",
       "keywords": ["kemandirian", "kematangan", "hasil disiplin"],
-      "upright": "Sosok tenang di tengah kebun anggur yang membiarkan elang bertengger di lengannya menggambarkan rasa cukup dan kemandirian yang tumbuh perlahan dari disiplin menjaga standar serta batas pribadi.",
+      "upright": "Sosok tenang di tengah kebun anggur dengan elang bertengger di lengannya menggambarkan rasa cukup dan kemandirian yang matang. Sikap itu tumbuh perlahan dari disiplin menjaga standar serta batas pribadi.",
       "reversed": null
     },
     "pentacles_10": {
@@ -375,7 +375,7 @@
     },
     "pentacles_13": {
       "name": "Queen of Pentacles",
-      "keywords": ["kepedulian praktis", "kehangatan", "pengelolaan"],
+      "keywords": ["kepedulian praktis", "ketelatenan", "pengelolaan"],
       "upright": "Duduk di taman rimbun sambil memangku koin dengan tenang, sang ratu memancarkan sikap peduli yang hangat sekaligus membumi. Ia pandai merawat kenyamanan sekitar secara praktis, selama kebutuhan istirahat pribadi tidak ikut tersisih.",
       "reversed": null
     },
@@ -423,8 +423,8 @@
     },
     "swords_07": {
       "name": "Seven of Swords",
-      "keywords": ["strategi", "penghindaran", "pertimbangan diam"],
-      "upright": "Sosok yang melangkah pelan membawa lima pedang menjauhi tenda menyoroti pendekatan taktis, penghindaran konflik terbuka, atau rencana yang disimpan diam-diam. Memilih jalur memutar bisa menghemat tenaga, namun tetap patut menimbang apa yang tertinggal di belakang.",
+      "keywords": ["strategi", "jalan pintas", "penghindaran"],
+      "upright": "Sosok yang melangkah pelan membawa lima pedang menjauhi tenda menyoroti langkah taktis, jalan pintas, atau tindakan yang disimpan diam-diam. Memilih jalur memutar memang bisa menghindari gesekan terbuka, namun tetap patut ditimbang dampaknya pada kepercayaan.",
       "reversed": null
     },
     "swords_08": {
@@ -442,7 +442,7 @@
     "swords_10": {
       "name": "Ten of Swords",
       "keywords": ["titik jenuh", "akhir babak", "fajar baru"],
-      "upright": "Sosok yang terbaring di tepi air menandai titik jenuh dari persoalan panjang yang menguras pikiran. Meski langit di atasnya masih gelap, garis fajar di cakrawala dapat dibaca sebagai tanda bahwa fase terberat mulai mereda.",
+      "upright": "Sosok yang terbaring di tepi air dengan sepuluh pedang di punggungnya menandai titik jenuh dari persoalan panjang yang menguras pikiran. Meski langit di atasnya masih gelap, garis fajar di cakrawala dapat dibaca sebagai tanda bahwa fase terberat mulai mereda.",
       "reversed": null
     },
     "swords_11": {
@@ -453,7 +453,7 @@
     },
     "swords_12": {
       "name": "Knight of Swords",
-      "keywords": ["tangkas", "lugas", "gegas"],
+      "keywords": ["tangkas", "lugas", "impulsif"],
       "upright": "Penunggang yang memacu kudanya menembus angin kencang dengan pedang teracung memperlihatkan pikiran cepat, lugas, dan berani langsung ke pokok masalah. Laju yang tajam ini mampu memotong kebingungan, walau tutur yang terlalu keras dapat menyinggung perasaan sekitar.",
       "reversed": null
     },
