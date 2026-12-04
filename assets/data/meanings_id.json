@@ -5,7 +5,7 @@
       "name": "The Fool",
       "keywords": ["awal baru", "spontanitas", "keyakinan"],
       "upright": "Langkah ringan di bibir tebing menggambarkan awal baru yang diambil dengan rasa percaya sebelum seluruh jalannya terlihat. Ada semangat spontan yang menyegarkan, sekaligus pengingat lembut agar tetap peka pada pijakan di bawah kaki.",
-      "reversed": null
+      "reversed": "Keraguan kerap menahan lompatan pertama, atau justru mendorong keputusan yang diambil terlalu cepat tanpa menakar risiko. Memberi jeda sejenak membantu memilah mana dorongan tulus dan mana sikap tergesa."
     },
     "major_01": {
       "name": "The Magician",
@@ -83,7 +83,7 @@
       "name": "Death",
       "keywords": ["akhir fase", "transformasi", "pembaruan"],
       "upright": "Di balik sosok berkuda putih yang menandai berakhirnya sebuah babak, matahari mulai terbit di cakrawala. Melepaskan hal lama yang sudah habis masanya memang bisa terasa berat, tetapi ruang baru sulit terbuka selama genggaman belum dilonggarkan.",
-      "reversed": null
+      "reversed": "Perubahan mungkin sudah di depan mata, tetapi keengganan melepas kebiasaan akrab membuat transisi berjalan tersendat. Rutinitas yang sudah usang bisa menguras tenaga selama keberanian untuk berpindah belum benar-benar matang."
     },
     "major_14": {
       "name": "Temperance",
@@ -101,7 +101,7 @@
       "name": "The Tower",
       "keywords": ["guncangan", "pengungkapan", "penataan ulang"],
       "upright": "Sambaran petir yang memecah puncak menara menyiratkan guncangan mendadak terhadap rencana atau keyakinan yang dasarnya sudah rapuh. Situasi seperti ini bisa terasa mengagetkan, namun sering menyingkap kebenaran yang sebelumnya tertutup agar fondasi dapat ditata ulang.",
-      "reversed": null
+      "reversed": "Retakan halus dari dalam dapat menandai pergeseran yang tertunda atau berlangsung pelan, alih-alih letusan besar di permukaan. Pembenahan yang terus ditunda belum tentu menghapus tekanan; memeriksa struktur secara bertahap bisa terasa lebih ringan."
     },
     "major_17": {
       "name": "The Star",
@@ -209,7 +209,7 @@
       "name": "Queen of Cups",
       "keywords": ["empati", "keteduhan", "kepekaan batin"],
       "upright": "Duduk di tepi air sambil menatap cawan berhiasnya, sosok ratu ini menunjukkan empati yang dalam dan kemampuan mendengarkan tanpa tergesa menghakimi. Kepekaan seperti ini berharga, namun tetap perlu batas batin agar ketenangan diri tidak ikut terkuras.",
-      "reversed": null
+      "reversed": "Keinginan tulus memahami perasaan orang lain kadang melebar hingga batas emosional menjadi kabur. Ketika suasana hati sekitar ikut terserap penuh, merawat ruang pribadi menjadi sama pentingnya dengan peduli pada sesama."
     },
     "cups_14": {
       "name": "King of Cups",
@@ -401,7 +401,7 @@
       "name": "Three of Swords",
       "keywords": ["sakit hati", "duka", "kejujuran pahit"],
       "upright": "Hati yang tertembus tiga pedang di bawah awan hujan menampakkan rasa kecewa atau luka batin yang sulit dielakkan. Mengakui perasaan pedih apa adanya tidak mengubah keadaan seketika, namun memberi ruang agar beban itu perlahan terurai.",
-      "reversed": null
+      "reversed": "Kesedihan yang terpendam mungkin masih tinggal diam-diam, atau pelan-pelan mulai diberi tempat untuk dirasakan dengan lebih jujur. Sisa kepedihan itu layak dihadapi dengan kelembutan, tanpa desakan untuk segera tampak baik-baik saja."
     },
     "swords_04": {
       "name": "Four of Swords",

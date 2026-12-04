@@ -58,6 +58,14 @@ const _idStopwords = <String>{
   'sama', 'serta', 'hal', 'diri',
 };
 
+const _idNonVerbMeWords = <String>{
+  'meski', 'meskipun', 'memang', 'melainkan', 'menuju', 'menurut',
+  'meja', 'menara', 'mereka',
+};
+
+bool _isIdMeVerbOpener(String word) =>
+    word.startsWith('me') && word.length >= 5 && !_idNonVerbMeWords.contains(word);
+
 const _enStopwords = <String>{
   'the', 'a', 'an', 'and', 'or', 'but', 'yet', 'to', 'of', 'in', 'on', 'at',
   'by', 'for', 'with', 'from', 'into', 'than', 'as', 'is', 'are', 'be', 'can',
@@ -198,6 +206,16 @@ List<String> validateMeaningsJson({
           'depicts': 4,
           'demeanor': 2,
         };
+  final idReversedDeterministic = RegExp(
+    r'\b(sudah dekat|pasti|akan|tidak menghapus)\b',
+    caseSensitive: false,
+  );
+  const idReversedWordLimits = {
+    'kerap': 3,
+    'kadang': 3,
+    'mudah': 3,
+    'sebenarnya': 3,
+  };
   final minorStemPatterns = isId
       ? {
           'tenang': RegExp(r'\b\w*tenang\w*\b'),
@@ -210,8 +228,13 @@ List<String> validateMeaningsJson({
 
   final countsBySuit = <String, Map<String, int>>{};
   final minorStemCountsBySuit = <String, Map<String, int>>{};
+  final suitTotalCards = <String, int>{};
+  final revWordCountsBySuit = <String, Map<String, int>>{};
+  final revSentenceOpenersBySuit = <String, Map<String, int>>{};
+  final revSecondSentenceMeBySuit = <String, int>{};
 
   for (final card in expectedCards) {
+    suitTotalCards[card.suit] = (suitTotalCards[card.suit] ?? 0) + 1;
     final entry = rawCards[card.id];
     if (entry == null) continue;
     if (entry is! Map<String, dynamic>) {
@@ -349,6 +372,42 @@ List<String> validateMeaningsJson({
           idTheft: idTheft,
           enTheft: enTheft,
         );
+        if (isId) {
+          final detMatch = idReversedDeterministic.firstMatch(revTrimmed);
+          if (detMatch != null) {
+            errors.add(
+              '[id:${card.id}] Deterministic phrasing "${detMatch.group(0)}" not allowed in "reversed".',
+            );
+          }
+          final revLower = revTrimmed.toLowerCase();
+          final revCounts = revWordCountsBySuit.putIfAbsent(
+            card.suit,
+            () => {for (final word in idReversedWordLimits.keys) word: 0},
+          );
+          for (final word in idReversedWordLimits.keys) {
+            revCounts[word] =
+                revCounts[word]! + RegExp('\\b$word\\b').allMatches(revLower).length;
+          }
+          final openerCounts = revSentenceOpenersBySuit.putIfAbsent(
+            card.suit,
+            () => <String, int>{},
+          );
+          for (final s in revSentences) {
+            final firstWord = RegExp(r'[a-z]+').firstMatch(s.toLowerCase())?.group(0);
+            if (firstWord != null) {
+              openerCounts[firstWord] = (openerCounts[firstWord] ?? 0) + 1;
+            }
+          }
+          if (revSentences.length >= 2) {
+            final secondOpener = RegExp(r'[a-z]+')
+                .firstMatch(revSentences[1].toLowerCase())
+                ?.group(0);
+            if (secondOpener != null && _isIdMeVerbOpener(secondOpener)) {
+              revSecondSentenceMeBySuit[card.suit] =
+                  (revSecondSentenceMeBySuit[card.suit] ?? 0) + 1;
+            }
+          }
+        }
 
         // Pagar kemiripan terhadap teks upright pada kartu yang sama.
         final upTokens = _wordTokens(upright);
@@ -424,6 +483,37 @@ List<String> validateMeaningsJson({
           '[$expectedLanguage:${suitEntry.key}] Stem "${stemEntry.key}" repeated ${stemEntry.value} times (max 4).',
         );
       }
+    }
+  }
+
+  for (final suitEntry in revWordCountsBySuit.entries) {
+    for (final wordEntry in suitEntry.value.entries) {
+      final maxAllowed = idReversedWordLimits[wordEntry.key]!;
+      if (wordEntry.value > maxAllowed) {
+        errors.add(
+          '[id:${suitEntry.key}] Reversed word "${wordEntry.key}" repeated ${wordEntry.value} times (max $maxAllowed).',
+        );
+      }
+    }
+  }
+
+  for (final suitEntry in revSentenceOpenersBySuit.entries) {
+    for (final openerEntry in suitEntry.value.entries) {
+      if (openerEntry.value > 3) {
+        errors.add(
+          '[id:${suitEntry.key}] Reversed sentence opener "${openerEntry.key}" repeated ${openerEntry.value} times (max 3).',
+        );
+      }
+    }
+  }
+
+  for (final suitEntry in revSecondSentenceMeBySuit.entries) {
+    final total = suitTotalCards[suitEntry.key] ?? 0;
+    final maxMe = (total * 0.20).floor();
+    if (suitEntry.value > maxMe) {
+      errors.add(
+        '[id:${suitEntry.key}] Reversed second-sentence "me-" verb opener count ${suitEntry.value} exceeds 20% of $total cards (max $maxMe).',
+      );
     }
   }
 

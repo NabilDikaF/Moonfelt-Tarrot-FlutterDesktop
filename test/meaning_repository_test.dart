@@ -39,7 +39,12 @@ void main() {
       expect(foolId, isNotNull);
       expect(foolEn, isNotNull);
       expect(foolId!.upright, isNot(equals(foolEn!.upright)));
-      expect(foolId.textForOrientation(isReversed: true), foolId.upright);
+      expect(foolId.hasReversedText, isTrue);
+      expect(foolId.textForOrientation(isReversed: true), foolId.reversed);
+      expect(
+        foolEn.textForOrientation(isReversed: true),
+        foolEn.hasReversedText ? foolEn.reversed : foolEn.upright,
+      );
     });
 
     test('switches localized name and meaning when language changes', () async {

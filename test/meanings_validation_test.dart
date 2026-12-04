@@ -192,5 +192,70 @@ void main() {
         isTrue,
       );
     });
+
+    test('enforces ID reversed deterministic, word limit, opener, and me- opener guards', () {
+      final customId = cloneDoc(validIdDoc);
+      final cards = customId['cards'] as Map<String, dynamic>;
+
+      // Kata pasti ("sudah dekat", "pasti", "akan", "tidak menghapus") harus ditolak,
+      // sedangkan "belum tentu menghapus" boleh lolos.
+      final major00 = cards['major_00'] as Map<String, dynamic>;
+      major00['reversed'] =
+          'Perubahan pasti sudah dekat dan langkah ini akan berhasil karena usaha itu tidak menghapus peluang yang ada di depan mata sekarang.';
+      final detErrors = validateMeaningsJson(
+        rawJson: jsonEncode(customId),
+        expectedLanguage: 'id',
+        expectedCards: cardsMeta,
+      );
+      expect(
+        detErrors.any((e) => e.contains('[id:major_00] Deterministic phrasing')),
+        isTrue,
+      );
+
+      // Reset major_00 ke kalimat aman dengan "belum tentu menghapus".
+      major00['reversed'] =
+          'Perubahan bisa tertunda sejenak, namun langkah kecil belum tentu menghapus arah yang sedang disiapkan secara tenang di balik layar.';
+
+      // Ulangi "kerap" 4 kali, pembuka kalimat "Rasa" 4 kali, dan pembuka kalimat ke-2 berawalan "me-"
+      // pada 3 kartu cups (> 20% dari 14 = 2), sementara "Meski" tidak boleh dihitung sebagai "me-".
+      (cards['cups_01'] as Map<String, dynamic>)['reversed'] =
+          'Rasa ragu kerap muncul saat hati belum siap menerima arah baru yang terbentang tenang. Memberi waktu sejenak membantu menata kejujuran dari dalam.';
+      (cards['cups_02'] as Map<String, dynamic>)['reversed'] =
+          'Rasa canggung kerap menahan langkah ketika dua pihak berjalan dalam irama yang belum selaras penuh. Menahan ego sejenak membuka ruang dengar lebih lapang.';
+      (cards['cups_03'] as Map<String, dynamic>)['reversed'] =
+          'Rasa lelah kerap hadir di tengah keramaian yang menuntut terlalu banyak perhatian sekaligus. Merawat jarak pribadi dapat menjaga suasana batin tetap teduh.';
+      (cards['cups_04'] as Map<String, dynamic>)['reversed'] =
+          'Rasa jenuh kerap menutup kepekaan pada tawaran kecil di sekitar. Meski begitu, kejernihan dapat tumbuh pelan ketika perhatian dilepaskan sejenak dari rutinitas lama.';
+
+      final suitErrors = validateMeaningsJson(
+        rawJson: jsonEncode(customId),
+        expectedLanguage: 'id',
+        expectedCards: cardsMeta,
+      );
+      expect(
+        suitErrors.any((e) => e.contains('Deterministic phrasing')),
+        isFalse,
+      );
+      expect(
+        suitErrors.any(
+          (e) => e.contains('[id:cups] Reversed word "kerap" repeated 4 times (max 3).'),
+        ),
+        isTrue,
+      );
+      expect(
+        suitErrors.any(
+          (e) => e.contains('[id:cups] Reversed sentence opener "rasa" repeated 4 times (max 3).'),
+        ),
+        isTrue,
+      );
+      expect(
+        suitErrors.any(
+          (e) => e.contains(
+            '[id:cups] Reversed second-sentence "me-" verb opener count 3 exceeds 20% of 14 cards (max 2).',
+          ),
+        ),
+        isTrue,
+      );
+    });
   });
 }
