@@ -58,6 +58,26 @@ const _idStopwords = <String>{
   'sama', 'serta', 'hal', 'diri',
 };
 
+const _idNonVerbMeWords = <String>{
+  'meski', 'meskipun', 'memang', 'melainkan', 'menuju', 'menurut',
+  'meja', 'menara', 'mereka',
+};
+
+bool _isIdMeVerbOpener(String word) =>
+    word.startsWith('me') && word.length >= 5 && !_idNonVerbMeWords.contains(word);
+
+RegExp _idTrackedWordPattern(String key) {
+  switch (key) {
+    case 'kadang':
+      // Daftar bentuk eksplisit; `kadang-kadang` lebih dulu agar dihitung 1 kali, bukan 2.
+      return RegExp(r'\b(kadang-kadang|terkadang|kadang)\b');
+    case 'kerap':
+      return RegExp(r'\b(kerapkali|kerap)\b');
+    default:
+      return RegExp('\\b$key\\b');
+  }
+}
+
 const _enStopwords = <String>{
   'the', 'a', 'an', 'and', 'or', 'but', 'yet', 'to', 'of', 'in', 'on', 'at',
   'by', 'for', 'with', 'from', 'into', 'than', 'as', 'is', 'are', 'be', 'can',
@@ -84,6 +104,8 @@ void _checkSafetyAndTone({
   required RegExp enClinical,
   required RegExp idTheft,
   required RegExp enTheft,
+  required RegExp idDisability,
+  required RegExp enDisability,
 }) {
   final lower = text.toLowerCase();
   if (isId) {
@@ -92,6 +114,12 @@ void _checkSafetyAndTone({
     }
     if (idForbiddenPronouns.hasMatch(text)) {
       errors.add('[id:$cardId] Forbidden second-person pronoun found in "$field".');
+    }
+    final disMatch = idDisability.firstMatch(text);
+    if (disMatch != null) {
+      errors.add(
+        '[id:$cardId] Disability metaphor "${disMatch.group(0)}" not allowed in "$field".',
+      );
     }
     if (const {'swords_03', 'swords_08', 'swords_09', 'swords_10'}.contains(cardId) &&
         idClinical.hasMatch(text)) {
@@ -107,6 +135,12 @@ void _checkSafetyAndTone({
     if (enForbiddenPronouns.hasMatch(text)) {
       errors.add(
         '[en:$cardId] Forbidden second-person/deterministic phrasing found in "$field".',
+      );
+    }
+    final disMatch = enDisability.firstMatch(text);
+    if (disMatch != null) {
+      errors.add(
+        '[en:$cardId] Disability metaphor "${disMatch.group(0)}" not allowed in "$field".',
       );
     }
     if (const {'swords_03', 'swords_08', 'swords_09', 'swords_10'}.contains(cardId) &&
@@ -182,6 +216,14 @@ List<String> validateMeaningsJson({
     r'\b(steal|stealing|stolen|theft|thief|fraud|cheat|cheating|deceive|deception|liar|lying)\b',
     caseSensitive: false,
   );
+  final idDisability = RegExp(
+    r'\b(pincang|lumpuh|buta|tuli|gila|cacat)\b',
+    caseSensitive: false,
+  );
+  final enDisability = RegExp(
+    r'\b(crippled|lame|blind to|deaf to|insane)\b',
+    caseSensitive: false,
+  );
 
   final trackedLimits = isId
       ? const {
@@ -190,6 +232,7 @@ List<String> validateMeaningsJson({
           'mencerminkan': 4,
           'menggambarkan': 4,
           'pembawaan': 2,
+          'terasa': 6,
         }
       : const {
           'often': 4,
@@ -198,6 +241,18 @@ List<String> validateMeaningsJson({
           'depicts': 4,
           'demeanor': 2,
         };
+  final idReversedDeterministic = RegExp(
+    r'\b(sudah dekat|pasti|akan|tidak menghapus)\b',
+    caseSensitive: false,
+  );
+  const idReversedWordLimits = {
+    'kerap': 3,
+    'kadang': 3,
+    'mudah': 3,
+    'sebenarnya': 3,
+    'terasa': 4,
+    'tampak': 4,
+  };
   final minorStemPatterns = isId
       ? {
           'tenang': RegExp(r'\b\w*tenang\w*\b'),
@@ -210,8 +265,13 @@ List<String> validateMeaningsJson({
 
   final countsBySuit = <String, Map<String, int>>{};
   final minorStemCountsBySuit = <String, Map<String, int>>{};
+  final suitTotalCards = <String, int>{};
+  final revWordCountsBySuit = <String, Map<String, int>>{};
+  final revSentenceOpenersBySuit = <String, Map<String, int>>{};
+  final revSecondSentenceMeBySuit = <String, int>{};
 
   for (final card in expectedCards) {
+    suitTotalCards[card.suit] = (suitTotalCards[card.suit] ?? 0) + 1;
     final entry = rawCards[card.id];
     if (entry == null) continue;
     if (entry is! Map<String, dynamic>) {
@@ -304,6 +364,8 @@ List<String> validateMeaningsJson({
       enClinical: enClinical,
       idTheft: idTheft,
       enTheft: enTheft,
+      idDisability: idDisability,
+      enDisability: enDisability,
     );
     if (isId && card.id == 'cups_05' && !lower.contains('berdiri')) {
       errors.add('[id:cups_05] Must mention remaining cups "berdiri".');
@@ -348,7 +410,45 @@ List<String> validateMeaningsJson({
           enClinical: enClinical,
           idTheft: idTheft,
           enTheft: enTheft,
+          idDisability: idDisability,
+          enDisability: enDisability,
         );
+        if (isId) {
+          final detMatch = idReversedDeterministic.firstMatch(revTrimmed);
+          if (detMatch != null) {
+            errors.add(
+              '[id:${card.id}] Deterministic phrasing "${detMatch.group(0)}" not allowed in "reversed".',
+            );
+          }
+          final revLower = revTrimmed.toLowerCase();
+          final revCounts = revWordCountsBySuit.putIfAbsent(
+            card.suit,
+            () => {for (final word in idReversedWordLimits.keys) word: 0},
+          );
+          for (final word in idReversedWordLimits.keys) {
+            revCounts[word] =
+                revCounts[word]! + _idTrackedWordPattern(word).allMatches(revLower).length;
+          }
+          final openerCounts = revSentenceOpenersBySuit.putIfAbsent(
+            card.suit,
+            () => <String, int>{},
+          );
+          for (final s in revSentences) {
+            final firstWord = RegExp(r'[a-z]+').firstMatch(s.toLowerCase())?.group(0);
+            if (firstWord != null) {
+              openerCounts[firstWord] = (openerCounts[firstWord] ?? 0) + 1;
+            }
+          }
+          if (revSentences.length >= 2) {
+            final secondOpener = RegExp(r'[a-z]+')
+                .firstMatch(revSentences[1].toLowerCase())
+                ?.group(0);
+            if (secondOpener != null && _isIdMeVerbOpener(secondOpener)) {
+              revSecondSentenceMeBySuit[card.suit] =
+                  (revSecondSentenceMeBySuit[card.suit] ?? 0) + 1;
+            }
+          }
+        }
 
         // Pagar kemiripan terhadap teks upright pada kartu yang sama.
         final upTokens = _wordTokens(upright);
@@ -390,7 +490,8 @@ List<String> validateMeaningsJson({
       () => {for (final word in trackedLimits.keys) word: 0},
     );
     for (final tracked in trackedLimits.keys) {
-      final matches = RegExp('\\b$tracked\\b').allMatches(lower).length;
+      final pattern = isId ? _idTrackedWordPattern(tracked) : RegExp('\\b$tracked\\b');
+      final matches = pattern.allMatches(lower).length;
       suitCounts[tracked] = suitCounts[tracked]! + matches;
     }
 
@@ -424,6 +525,37 @@ List<String> validateMeaningsJson({
           '[$expectedLanguage:${suitEntry.key}] Stem "${stemEntry.key}" repeated ${stemEntry.value} times (max 4).',
         );
       }
+    }
+  }
+
+  for (final suitEntry in revWordCountsBySuit.entries) {
+    for (final wordEntry in suitEntry.value.entries) {
+      final maxAllowed = idReversedWordLimits[wordEntry.key]!;
+      if (wordEntry.value > maxAllowed) {
+        errors.add(
+          '[id:${suitEntry.key}] Reversed word "${wordEntry.key}" repeated ${wordEntry.value} times (max $maxAllowed).',
+        );
+      }
+    }
+  }
+
+  for (final suitEntry in revSentenceOpenersBySuit.entries) {
+    for (final openerEntry in suitEntry.value.entries) {
+      if (openerEntry.value > 3) {
+        errors.add(
+          '[id:${suitEntry.key}] Reversed sentence opener "${openerEntry.key}" repeated ${openerEntry.value} times (max 3).',
+        );
+      }
+    }
+  }
+
+  for (final suitEntry in revSecondSentenceMeBySuit.entries) {
+    final total = suitTotalCards[suitEntry.key] ?? 0;
+    final maxMe = (total * 0.20).floor();
+    if (suitEntry.value > maxMe) {
+      errors.add(
+        '[id:${suitEntry.key}] Reversed second-sentence "me-" verb opener count ${suitEntry.value} exceeds 20% of $total cards (max $maxMe).',
+      );
     }
   }
 

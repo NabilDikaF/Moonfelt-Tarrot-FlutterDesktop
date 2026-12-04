@@ -67,7 +67,11 @@ void main() {
         );
         expect(upright.startsWith('Kartu ini'), isFalse);
         expect(forbiddenPronouns.hasMatch(upright), isFalse);
-        expect(item['reversed'], isNull);
+        final reversed = item['reversed'];
+        expect(
+          reversed == null || (reversed is String && reversed.trim().isNotEmpty),
+          isTrue,
+        );
 
         final suitCounts = countsBySuit.putIfAbsent(
           card.suit,
