@@ -31,6 +31,14 @@ abstract final class AppConstants {
   static const String cardBackAsset = 'assets/cards/back.webp';
   static const String tableBackgroundAsset = 'assets/table/table.webp';
 
+  static const String assetCreditsText =
+      "Desain kartu tarot: '78 Tarot Cards' oleh Ashley L. "
+      '(https://www.figma.com/file/yQeAoM73OwapusySMBjkuw), berlisensi CC BY 4.0 '
+      '(https://creativecommons.org/licenses/by/4.0/). Karya asli diadaptasi: '
+      'diubah ukurannya menjadi 720x1230 piksel, dikonversi ke format WebP, dan '
+      'diberi nama sesuai ID kartu. Aplikasi ini tidak dibuat atau didukung oleh '
+      'pembuat karya asli. Font: Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).';
+
   static String meaningsAssetForLanguage(String language) =>
       language == 'en' ? meaningsEnAsset : meaningsIdAsset;
 
