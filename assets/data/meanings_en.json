@@ -57,7 +57,7 @@
     },
     "major_09": {
       "name": "The Hermit",
-      "keywords": ["contemplation", "solitude", "clarity"],
+      "keywords": ["contemplation", "solitude", "clear-mindedness"],
       "upright": "Standing alone on a snowy peak with a starlit lantern lighting just one step ahead invites stepping away from noise. Quiet distance helps uncover honest insight, so long as solitude does not turn into prolonged withdrawal.",
       "reversed": null
     },
@@ -195,7 +195,7 @@
     },
     "wands_11": {
       "name": "Page of Wands",
-      "keywords": ["exploration", "fresh spirit", "curiosity"],
+      "keywords": ["exploration", "fresh spirit", "inquisitiveness"],
       "upright": "A young traveler in the desert eyeing a sprouting staff brings eager curiosity, playful experimentation, and quick receptiveness to fresh ideas. This lively outlook fuels discovery, though steady persistence keeps interest from cooling too soon.",
       "reversed": null
     },
@@ -237,7 +237,7 @@
     },
     "cups_04": {
       "name": "Four of Cups",
-      "keywords": ["apathy", "inward focus", "missed offer"],
+      "keywords": ["boredom", "inward focus", "missed offer"],
       "upright": "Emotional fatigue can lock attention onto three cups on the ground while sitting cross-armed beneath a tree. Meanwhile, a fourth cup extended quietly from a cloud risks going unnoticed when the heart stays guarded.",
       "reversed": null
     },
