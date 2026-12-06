@@ -75,16 +75,16 @@ class _ChoiceChipItemState extends State<_ChoiceChipItem> {
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-            border: selected
-                ? null
-                : Border.all(color: AppTheme.choiceChipBorder),
+            border: Border.all(
+              color: selected ? AppTheme.accent : AppTheme.choiceChipBorder,
+            ),
             boxShadow: selected ? AppTheme.slotOccupiedShadows : const [],
           ),
           child: Text(
             widget.label,
-            style: selected
-                ? AppTheme.primaryButtonTextStyle.copyWith(fontSize: 15)
-                : AppTheme.secondaryButtonTextStyle.copyWith(fontSize: 15),
+            style: AppTheme.choiceChipTextStyle.copyWith(
+              color: selected ? AppTheme.cardBackBase : AppTheme.textPrimary,
+            ),
           ),
         ),
       ),

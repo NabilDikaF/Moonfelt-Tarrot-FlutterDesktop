@@ -43,8 +43,8 @@ class _MeaningToggleButtonState extends State<MeaningToggleButton> {
           child: AnimatedContainer(
             duration: AnimationConfig.hoverDuration,
             curve: AnimationConfig.curve,
-            width: 38,
-            height: 38,
+            width: AppTheme.buttonHeightSmall,
+            height: AppTheme.buttonHeightSmall,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: bgColor,
@@ -58,7 +58,7 @@ class _MeaningToggleButtonState extends State<MeaningToggleButton> {
             child: Icon(
               active ? Icons.visibility_rounded : Icons.visibility_off_rounded,
               color: iconColor,
-              size: 19,
+              size: 20,
             ),
           ),
         ),
