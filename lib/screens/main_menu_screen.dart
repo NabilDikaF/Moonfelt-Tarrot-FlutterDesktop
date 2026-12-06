@@ -72,6 +72,7 @@ class MainMenuScreen extends ConsumerWidget {
                               AppButton(
                                 label: 'Play',
                                 variant: AppButtonVariant.primary,
+                                size: AppButtonSize.large,
                                 width: 240,
                                 onPressed: () {
                                   ref
@@ -83,6 +84,7 @@ class MainMenuScreen extends ConsumerWidget {
                               AppButton(
                                 label: 'Setting',
                                 variant: AppButtonVariant.secondary,
+                                size: AppButtonSize.large,
                                 width: 240,
                                 alignment: Alignment.centerLeft,
                                 onPressed: () {
@@ -95,6 +97,7 @@ class MainMenuScreen extends ConsumerWidget {
                               AppButton(
                                 label: 'Exit',
                                 variant: AppButtonVariant.secondary,
+                                size: AppButtonSize.large,
                                 width: 240,
                                 alignment: Alignment.centerLeft,
                                 onPressed: () {

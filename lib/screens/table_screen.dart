@@ -11,6 +11,7 @@ import '../config/app_theme.dart';
 import '../logic/reading_controller.dart';
 import '../models/app_settings.dart';
 import '../providers/app_providers.dart';
+import '../widgets/app_back_button.dart';
 import '../widgets/app_button.dart';
 import '../widgets/card_grid.dart';
 import '../widgets/circular_reshuffle_button.dart';
@@ -683,10 +684,10 @@ class _TableScreenState extends ConsumerState<TableScreen>
                           ),
                         // Header atas berada di dalam batas tableCornerClearance agar ornamen sudut emas utuh.
                         Positioned(
-                          top: 0,
-                          left: AppTheme.tableCornerClearance,
-                          right: AppTheme.tableCornerClearance,
-                          height: headerHeight,
+                          top: AppTheme.backButtonTop,
+                          left: AppTheme.backButtonLeft,
+                          right: AppTheme.backButtonLeft,
+                          height: AppTheme.buttonHeightSmall,
                           child: Row(
                             children: [
                               SizedBox(
@@ -701,11 +702,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                       duration:
                                           AnimationConfig.captionFadeDuration,
                                       curve: AnimationConfig.curve,
-                                      child: AppButton(
+                                      child: AppBackButton(
                                         key: const Key('table_back_button'),
-                                        label: 'Kembali',
-                                        leadingIcon: Icons.arrow_back,
-                                        variant: AppButtonVariant.subtle,
                                         onPressed: _handleBackRequest,
                                       ),
                                     ),
@@ -798,7 +796,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                     onTap: () {},
                                     child: ConstrainedBox(
                                       constraints: const BoxConstraints(
-                                        maxWidth: 420,
+                                        maxWidth:
+                                            AppTheme.exitConfirmDialogMaxWidth,
                                       ),
                                       child: GlassPanel(
                                         padding: const EdgeInsets.all(
@@ -827,6 +826,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                                   label: 'Batal',
                                                   variant:
                                                       AppButtonVariant.subtle,
+                                                  size: AppButtonSize.medium,
                                                   onPressed:
                                                       _dismissExitConfirmation,
                                                 ),
@@ -837,9 +837,10 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                                   key: const Key(
                                                     'exit_confirm_button',
                                                   ),
-                                                  label: 'Kembali',
+                                                  label: 'Ya, kembali',
                                                   variant:
                                                       AppButtonVariant.primary,
+                                                  size: AppButtonSize.medium,
                                                   onPressed: _exitToMenuNow,
                                                 ),
                                               ],

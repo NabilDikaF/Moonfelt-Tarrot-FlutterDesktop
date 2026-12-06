@@ -31,7 +31,7 @@ abstract final class AppTheme {
   static const double glassBlurSigma = 16.0;
   static const Color slotRecessedFill = Color(0x73090C11);
   static const Color slotRecessedDeep = Color(0x9905070A);
-  static const Color dialogScrim = Color(0x9905070A);
+  static const Color dialogScrim = Color(0xBF05070A);
 
   static const Color surface = Color(0xFF15181F);
   static const Color surfaceElevated = Color(0xFF28303E);
@@ -41,6 +41,13 @@ abstract final class AppTheme {
 
   static const double choiceChipWidth = 44.0;
   static const double choiceChipHeight = 40.0;
+  static const double buttonHeightLarge = 56.0;
+  static const double buttonHeightMedium = 44.0;
+  static const double buttonHeightSmall = 40.0;
+  static const double backButtonLeft = tableCornerClearance;
+  static const double backButtonTop = spaceMd;
+  static const double exitConfirmDialogMaxWidth = 460.0;
+  static const double creditsDialogMaxWidth = 600.0;
   static const Color choiceChipFill = Color(0x9912161E);
   static const Color choiceChipBorder = Color(0x2EFFFFFF);
 
@@ -83,8 +90,12 @@ abstract final class AppTheme {
   static const Color textSecondary = Color(0xFFA7ADB5);
   static const Color textDisabled = Color(0xFF5D6470);
 
-  static const Color cardShadow = Color(0x99000000);
-  static const Color cardShadowAmbient = Color(0x55000000);
+  static const double cardShadowDefaultMaxOpacity = 0.35;
+  static const Color cardShadow = Color(0x59000000);
+  static const Color cardShadowRestingColor = Color(0x3D000000);
+  static const Color cardShadowElevatedColor = Color(0x4D000000);
+  static const Color deckEdgeFill = Color(0xFF2C273A);
+  static const Color deckEdgeLine = Color(0x52E8A860);
   static const Color silhouetteFill = Color(0x4007110F);
   static const Color silhouetteBorder = Color(0x33E8A860);
   static const Color error = Color(0xFFD96B6B);
@@ -100,30 +111,20 @@ abstract final class AppTheme {
   static const double spaceXl = 32.0;
   static const double space2xl = 48.0;
 
-  // Sumber cahaya konsisten dari atas-tengah: bayangan jatuh ke bawah dan sedikit ke kanan.
+  // Sumber cahaya konsisten dari atas-tengah: satu bayangan lembut ke bawah (maks <= 35%).
   static const List<BoxShadow> cardShadowResting = [
     BoxShadow(
-      color: cardShadow,
+      color: cardShadowRestingColor,
       blurRadius: 6,
-      offset: Offset(1, 3),
-    ),
-    BoxShadow(
-      color: cardShadowAmbient,
-      blurRadius: 14,
-      offset: Offset(2, 8),
+      offset: Offset(0, 3),
     ),
   ];
 
   static const List<BoxShadow> cardShadowElevated = [
     BoxShadow(
-      color: cardShadow,
+      color: cardShadowElevatedColor,
       blurRadius: 12,
-      offset: Offset(2, 8),
-    ),
-    BoxShadow(
-      color: cardShadowAmbient,
-      blurRadius: 28,
-      offset: Offset(4, 18),
+      offset: Offset(0, 7),
     ),
   ];
 
@@ -131,26 +132,33 @@ abstract final class AppTheme {
     BoxShadow(
       color: cardShadow,
       blurRadius: 18,
-      offset: Offset(4, 14),
-    ),
-    BoxShadow(
-      color: cardShadowAmbient,
-      blurRadius: 42,
-      offset: Offset(6, 28),
+      offset: Offset(0, 12),
     ),
   ];
 
-  /// Menginterpolasi dua lapis bayangan kartu berdasarkan ketinggian `0.0..1.0`.
-  static List<BoxShadow> cardShadowsForElevation(double elevation) {
+  /// Menginterpolasi bayangan kartu berdasarkan ketinggian `0.0..1.0` dan batas opasitas.
+  static List<BoxShadow> cardShadowsForElevation(
+    double elevation, {
+    double maxOpacity = cardShadowDefaultMaxOpacity,
+  }) {
     final t = elevation.clamp(0.0, 1.0);
-    if (t <= 0.5) {
-      return _lerpShadowList(cardShadowResting, cardShadowElevated, t * 2.0);
-    }
-    return _lerpShadowList(
-      cardShadowElevated,
-      cardShadowHigh,
-      (t - 0.5) * 2.0,
-    );
+    final raw = t <= 0.5
+        ? _lerpShadowList(cardShadowResting, cardShadowElevated, t * 2.0)
+        : _lerpShadowList(
+            cardShadowElevated,
+            cardShadowHigh,
+            (t - 0.5) * 2.0,
+          );
+    final cap = maxOpacity.clamp(0.0, 1.0);
+    return [
+      for (final s in raw)
+        BoxShadow(
+          color: s.color.a > cap ? s.color.withValues(alpha: cap) : s.color,
+          blurRadius: s.blurRadius,
+          spreadRadius: s.spreadRadius,
+          offset: s.offset,
+        ),
+    ];
   }
 
   static List<BoxShadow> _lerpShadowList(
@@ -371,6 +379,38 @@ abstract final class AppTheme {
     fontSize: 14,
     fontWeight: FontWeight.w500,
     letterSpacing: 1.2,
+    color: textPrimary,
+  );
+
+  static const TextStyle choiceChipTextStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.8,
+    color: textPrimary,
+  );
+
+  static const TextStyle creditsLabelStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.4,
+    color: accent,
+  );
+
+  static const TextStyle creditsBodyStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+    color: textPrimary,
+  );
+
+  static const TextStyle creditsUrlStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    height: 1.4,
     color: textPrimary,
   );
 

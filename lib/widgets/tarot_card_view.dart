@@ -23,6 +23,7 @@ class TarotCardView extends StatefulWidget {
     this.flipFromBackOnMount = false,
     this.isHighlighted = false,
     this.elevation = 0.0,
+    this.showShadow = true,
   });
 
   final TarotCard? card;
@@ -41,6 +42,9 @@ class TarotCardView extends StatefulWidget {
 
   /// Ketinggian relatif kartu dari meja (`0.0` di meja hingga `1.0` melayang tinggi).
   final double elevation;
+
+  /// Menonaktifkan bayangan bawaan kartu (mis. saat dirender di dalam `DeckStackView`).
+  final bool showShadow;
 
   @override
   State<TarotCardView> createState() => _TarotCardViewState();
@@ -170,7 +174,7 @@ class _TarotCardViewState extends State<TarotCardView>
     required double elevation,
   }) {
     final shadows = [
-      ...AppTheme.cardShadowsForElevation(elevation),
+      if (widget.showShadow) ...AppTheme.cardShadowsForElevation(elevation),
       if (widget.isHighlighted) ...AppTheme.slotOccupiedShadows,
     ];
 

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../config/app_theme.dart';
 import '../providers/app_providers.dart';
+import '../widgets/app_back_button.dart';
 import '../widgets/app_button.dart';
 import '../widgets/glass_panel.dart';
 import '../widgets/table_backdrop.dart';
@@ -66,22 +67,26 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
           showCornerOrnaments: true,
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.tableCornerClearance,
-                vertical: AppTheme.spaceLg,
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.backButtonLeft,
+                AppTheme.backButtonTop,
+                AppTheme.backButtonLeft,
+                AppTheme.spaceLg,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      AppButton(
-                        label: 'Kembali',
-                        leadingIcon: Icons.arrow_back,
-                        variant: AppButtonVariant.subtle,
-                        onPressed: _backToMenu,
-                      ),
-                    ],
+                  SizedBox(
+                    height: AppTheme.buttonHeightSmall,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        AppBackButton(
+                          key: const Key('question_back_button'),
+                          onPressed: _backToMenu,
+                        ),
+                      ],
+                    ),
                   ),
                   Expanded(
                     child: Center(
@@ -138,12 +143,14 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
                                     AppButton(
                                       label: 'Mulai Baca',
                                       variant: AppButtonVariant.primary,
+                                      size: AppButtonSize.medium,
                                       onPressed: _startReading,
                                     ),
                                     const SizedBox(width: AppTheme.spaceMd),
                                     AppButton(
                                       label: 'Lewati',
                                       variant: AppButtonVariant.subtle,
+                                      size: AppButtonSize.medium,
                                       onPressed: _skipQuestion,
                                     ),
                                   ],

@@ -105,6 +105,7 @@ class SlotBar extends StatelessWidget {
                 child: AppButton(
                   label: 'Pilih Acak',
                   variant: AppButtonVariant.subtle,
+                  size: AppButtonSize.small,
                   onPressed: canPickRandom ? onPickRandom : null,
                 ),
               ),

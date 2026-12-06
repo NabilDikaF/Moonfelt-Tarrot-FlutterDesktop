@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../providers/app_providers.dart';
+import '../widgets/app_back_button.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_choice_chips.dart';
 import '../widgets/app_toggle.dart';
@@ -86,30 +87,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 return Stack(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppTheme.tableCornerClearance,
-                        vertical: AppTheme.spaceMd + 2,
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTheme.backButtonLeft,
+                        AppTheme.backButtonTop,
+                        AppTheme.backButtonLeft,
+                        AppTheme.spaceMd,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              AppButton(
-                                label: 'Kembali',
-                                leadingIcon: Icons.arrow_back,
-                                variant: AppButtonVariant.subtle,
-                                onPressed: _backToMenu,
-                              ),
-                              const SizedBox(width: AppTheme.spaceLg),
-                              const Text('SETTING', style: AppTheme.headingStyle),
-                            ],
+                          SizedBox(
+                            height: AppTheme.buttonHeightSmall,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                AppBackButton(
+                                  key: const Key('settings_back_button'),
+                                  onPressed: _backToMenu,
+                                ),
+                                const SizedBox(width: AppTheme.spaceLg),
+                                Text(
+                                  'SETTING',
+                                  style: AppTheme.headingStyle.copyWith(
+                                    height: 1.0,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: AppTheme.spaceMd),
                           Expanded(
                             child: LayoutBuilder(
                               builder: (context, constraints) {
                                 final settingsPanel = ConstrainedBox(
+                                  key: const Key('settings_main_panel'),
                                   constraints: const BoxConstraints(maxWidth: 600),
                                   child: GlassPanel(
                                     padding: const EdgeInsets.symmetric(
@@ -186,20 +197,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 );
 
                                 final keybindsPanel = ConstrainedBox(
+                                  key: const Key('settings_keybinds_panel'),
                                   constraints: const BoxConstraints(maxWidth: 420),
                                   child: const _KeybindsPanel(),
                                 );
 
                                 if (constraints.maxWidth >= 920) {
                                   return Center(
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      children: [
-                                        Flexible(child: settingsPanel),
-                                        const SizedBox(width: AppTheme.spaceLg),
-                                        keybindsPanel,
-                                      ],
+                                    child: SingleChildScrollView(
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Flexible(child: settingsPanel),
+                                          const SizedBox(width: AppTheme.spaceLg),
+                                          keybindsPanel,
+                                        ],
+                                      ),
                                     ),
                                   );
                                 }
@@ -240,7 +256,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     if (_showCredits)
                       _CreditsOverlay(
-                        maxDialogHeight: outerConstraints.maxHeight * 0.78,
+                        maxDialogHeight: outerConstraints.maxHeight * 0.84,
                         onClose: _closeCredits,
                       ),
                   ],
@@ -563,13 +579,14 @@ class _CreditsOverlay extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onClose,
         child: ColoredBox(
+          key: const Key('credits_scrim'),
           color: AppTheme.dialogScrim,
           child: Center(
             child: GestureDetector(
               onTap: () {},
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: 580,
+                  maxWidth: AppTheme.creditsDialogMaxWidth,
                   maxHeight: maxDialogHeight,
                 ),
                 child: GlassPanel(
@@ -587,21 +604,64 @@ class _CreditsOverlay extends StatelessWidget {
                       const SizedBox(height: AppTheme.spaceMd),
                       Flexible(
                         child: SingleChildScrollView(
-                          child: SelectableText(
-                            AppConstants.assetCreditsText,
-                            key: const Key('settings_credits_text'),
-                            style: AppTheme.bodyStyle,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (var i = 0;
+                                  i < AppConstants.assetCreditsEntries.length;
+                                  i++) ...[
+                                if (i > 0)
+                                  const SizedBox(height: AppTheme.spaceSm + 4),
+                                Text(
+                                  AppConstants.assetCreditsEntries[i].label
+                                      .toUpperCase(),
+                                  style: AppTheme.creditsLabelStyle,
+                                ),
+                                const SizedBox(height: AppTheme.spaceXs),
+                                if (AppConstants
+                                    .assetCreditsEntries[i].text.isNotEmpty)
+                                  SelectableText(
+                                    AppConstants.assetCreditsEntries[i].text,
+                                    key: i == 0
+                                        ? const Key('settings_credits_text')
+                                        : Key('credits_entry_text_$i'),
+                                    style: AppTheme.creditsBodyStyle,
+                                  ),
+                                if (AppConstants.assetCreditsEntries[i].url !=
+                                    null) ...[
+                                  if (AppConstants
+                                      .assetCreditsEntries[i].text.isNotEmpty)
+                                    const SizedBox(height: 2),
+                                  SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: SelectableText(
+                                      AppConstants.assetCreditsEntries[i].url!,
+                                      key: Key('credits_url_$i'),
+                                      maxLines: 1,
+                                      style: AppTheme.creditsUrlStyle,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ],
                           ),
                         ),
                       ),
                       const SizedBox(height: AppTheme.spaceLg),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
+                          const Expanded(
+                            child: Text(
+                              'Tekan Esc untuk menutup',
+                              style: AppTheme.captionStyle,
+                            ),
+                          ),
                           AppButton(
                             key: const Key('credits_close_button'),
                             label: 'Tutup',
                             variant: AppButtonVariant.subtle,
+                            size: AppButtonSize.medium,
                             onPressed: onClose,
                           ),
                         ],
