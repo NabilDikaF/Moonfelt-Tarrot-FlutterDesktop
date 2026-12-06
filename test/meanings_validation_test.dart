@@ -131,9 +131,21 @@ void main() {
     });
 
     test('enforces requireReversed flag and reversed similarity/length/safety guards', () {
-      // Dengan requireReversed: true, reversed == null harus ditolak pada Gerbang Tahap 3.
-      final missingRevErrors = validateMeaningsJson(
+      // Seluruh 78 kartu ID harus lolos dengan requireReversed: true (Tugas 3.2 selesai).
+      final fullIdRevErrors = validateMeaningsJson(
         rawJson: jsonEncode(validIdDoc),
+        expectedLanguage: 'id',
+        expectedCards: cardsMeta,
+        requireReversed: true,
+      );
+      expect(fullIdRevErrors, isEmpty);
+
+      // Dengan requireReversed: true, reversed == null harus ditolak pada Gerbang Tahap 3.
+      final missingRevDoc = cloneDoc(validIdDoc);
+      ((missingRevDoc['cards'] as Map<String, dynamic>)['major_00']
+          as Map<String, dynamic>)['reversed'] = null;
+      final missingRevErrors = validateMeaningsJson(
+        rawJson: jsonEncode(missingRevDoc),
         expectedLanguage: 'id',
         expectedCards: cardsMeta,
         requireReversed: true,
