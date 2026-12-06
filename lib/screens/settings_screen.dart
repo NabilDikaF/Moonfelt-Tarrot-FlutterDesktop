@@ -195,7 +195,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           _SettingToggleRow(
                                             title: 'Efek Suara',
                                             subtitle:
-                                                'Putar suara kocok kartu saat bermain (default mati)',
+                                                'Putar suara kocok, sebar, dan buka kartu (default mati)',
                                             value: settings.sfxEnabled,
                                             onChanged: notifier.setSfxEnabled,
                                           ),

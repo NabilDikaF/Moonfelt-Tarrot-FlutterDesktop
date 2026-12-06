@@ -1,6 +1,14 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:arcana_table/app.dart';
+import 'package:arcana_table/config/animation_config.dart';
 import 'package:arcana_table/config/app_constants.dart';
+import 'package:arcana_table/logic/card_repository.dart';
+import 'package:arcana_table/models/app_settings.dart';
+import 'package:arcana_table/providers/app_providers.dart';
 import 'package:arcana_table/services/audio_service.dart';
 
 class _FakeSfxBackend implements SfxPlayerBackend {
@@ -35,38 +43,45 @@ class _FakeSfxBackend implements SfxPlayerBackend {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('AudioService', () {
     test('does nothing when disabled or volume is zero', () async {
       final backend = _FakeSfxBackend();
       final service = AudioService(backend: backend);
 
       await service.playShuffle(enabled: false, volume: 0.8);
+      await service.playDeal(enabled: false, volume: 0.8);
+      await service.playFlip(enabled: false, volume: 0.8);
       await service.playShuffle(enabled: true, volume: 0.0);
-      await service.playShuffle(enabled: true, volume: -0.5);
+      await service.playDeal(enabled: true, volume: -0.5);
+      await service.playFlip(enabled: true, volume: 0.0);
 
       expect(backend.played, isEmpty);
     });
 
-    test('plays shuffle asset with clamped volume when enabled', () async {
+    test('plays shuffle, deal, and flip assets with clamped volume', () async {
       final backend = _FakeSfxBackend();
       final service = AudioService(backend: backend);
 
       await service.playShuffle(enabled: true, volume: 0.75);
-      await service.playShuffle(enabled: true, volume: 1.5);
-      await service.playShuffle(enabled: true, volume: double.nan);
+      await service.playDeal(enabled: true, volume: 1.5);
+      await service.playFlip(enabled: true, volume: double.nan);
 
       expect(backend.played.length, 3);
       expect(backend.played[0].assetPath, AppConstants.shuffleSfxAsset);
       expect(backend.played[0].volume, 0.75);
+      expect(backend.played[1].assetPath, AppConstants.dealSfxAsset);
       expect(backend.played[1].volume, 1.0);
+      expect(backend.played[2].assetPath, AppConstants.flipSfxAsset);
       expect(backend.played[2].volume, AppConstants.defaultSfxVolume);
     });
 
-    test('delegates stopShuffle and dispose safely', () async {
+    test('delegates stop and dispose safely', () async {
       final backend = _FakeSfxBackend();
       final service = AudioService(backend: backend);
 
-      await service.stopShuffle();
+      await service.stop();
       await service.dispose();
 
       expect(backend.stopCalls, 1);
@@ -78,8 +93,97 @@ void main() {
       final service = AudioService(backend: backend);
 
       await service.playShuffle(enabled: true, volume: 0.5);
-      await service.stopShuffle();
+      await service.playDeal(enabled: true, volume: 0.5);
+      await service.playFlip(enabled: true, volume: 0.5);
+      await service.stop();
       await service.dispose();
     });
+  });
+
+  group('TableScreen Audio Integration', () {
+    testWidgets(
+      'triggers shuffle, deal, stop on skip, and single flip SFX on reveal',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        final backend = _FakeSfxBackend();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              initialSettingsProvider.overrideWithValue(
+                const AppSettings(
+                  sfxEnabled: true,
+                  sfxVolume: 0.6,
+                  cardCount: 1,
+                ),
+              ),
+              deckLoadProvider.overrideWith(
+                (_) async =>
+                    CardLoadResult(cards: CardRepository.buildFallbackDeck()),
+              ),
+              audioServiceProvider.overrideWithValue(
+                AudioService(backend: backend),
+              ),
+            ],
+            child: const ArcanaTableApp(),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+
+        await tester.tap(find.text('Play'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lewati'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+          backend.played.where((e) => e.assetPath == AppConstants.shuffleSfxAsset),
+          hasLength(1),
+        );
+
+        await tester.pump(AnimationConfig.shuffleDuration);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump();
+
+        expect(
+          backend.played.where((e) => e.assetPath == AppConstants.dealSfxAsset),
+          hasLength(1),
+        );
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pump();
+        expect(backend.stopCalls, greaterThanOrEqualTo(1));
+
+        await tester.tap(find.text('Pilih Acak'));
+        await tester.pump();
+        await tester.pump(AnimationConfig.flightDuration);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(AnimationConfig.focusDuration);
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(
+          backend.played.where((e) => e.assetPath == AppConstants.flipSfxAsset),
+          isEmpty,
+        );
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pump();
+        final flips = backend.played
+            .where((e) => e.assetPath == AppConstants.flipSfxAsset)
+            .toList();
+        expect(flips, hasLength(1));
+        expect(flips.single.volume, 0.6);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pump();
+        expect(
+          backend.played.where((e) => e.assetPath == AppConstants.flipSfxAsset),
+          hasLength(1),
+        );
+      },
+    );
   });
 }

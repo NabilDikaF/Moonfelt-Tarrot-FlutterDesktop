@@ -24,6 +24,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/audio/shuffle.wav
+    - assets/audio/deal.wav
+    - assets/audio/flip.wav
     - assets/cards/back.webp
     - assets/cards/front/
     - assets/data/cards.json

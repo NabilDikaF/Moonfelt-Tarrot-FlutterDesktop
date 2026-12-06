@@ -70,6 +70,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
   int _lastGeneration = -1;
   int _dealSetupGeneration = -1;
   int _lastShuffleAudioGeneration = -1;
+  int _lastDealAudioGeneration = -1;
   AudioService? _audioService;
   Timer? _cleanModeTimer;
   bool _isCleanHidden = false;
@@ -79,7 +80,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
 
   @override
   void dispose() {
-    _audioService?.stopShuffle();
+    _audioService?.stop();
     _cleanModeTimer?.cancel();
     _cancelAllFlights();
     _gridScrollController.dispose();
@@ -280,7 +281,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     if (!state.canReshuffle || deckLoad == null) {
       return;
     }
-    _audioService?.stopShuffle();
+    _audioService?.stop();
     _cancelAllFlights();
     _flipCompletedSlots.clear();
     _hiddenDuringDeal.clear();
@@ -293,7 +294,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
   }
 
   void _exitToMenuNow() {
-    _audioService?.stopShuffle();
+    _audioService?.stop();
     _cleanModeTimer?.cancel();
     _cleanModeTimer = null;
     _cancelAllFlights();
@@ -336,6 +337,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     if (!mounted || ref.read(readingProvider).phase != ReadingPhase.dealing) {
       return;
     }
+    _audioService?.stop();
     setState(() {
       _hiddenDuringDeal.clear();
     });
@@ -343,6 +345,28 @@ class _TableScreenState extends ConsumerState<TableScreen>
     if (mounted && !_focusNode.hasFocus) {
       _focusNode.requestFocus();
     }
+  }
+
+  void _playFlipIfRevealed(int beforeCount) {
+    final after = ref.read(readingProvider);
+    if (after.revealedSlotIndices.length <= beforeCount) return;
+    final currentSettings = ref.read(settingsProvider);
+    _audioService?.playFlip(
+      enabled: currentSettings.sfxEnabled,
+      volume: currentSettings.sfxVolume,
+    );
+  }
+
+  void _handleRevealNext() {
+    final beforeCount = ref.read(readingProvider).revealedSlotIndices.length;
+    ref.read(readingProvider.notifier).revealNext();
+    _playFlipIfRevealed(beforeCount);
+  }
+
+  void _handleRevealAt(int slotIndex) {
+    final beforeCount = ref.read(readingProvider).revealedSlotIndices.length;
+    ref.read(readingProvider.notifier).revealAt(slotIndex);
+    _playFlipIfRevealed(beforeCount);
   }
 
   void _scrollGridBy(double delta) {
@@ -385,7 +409,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     }
     if (key == LogicalKeyboardKey.space &&
         readingState.phase == ReadingPhase.revealing) {
-      ref.read(readingProvider.notifier).revealNext();
+      _handleRevealNext();
       return KeyEventResult.handled;
     }
     if (readingState.phase == ReadingPhase.picking) {
@@ -424,13 +448,36 @@ class _TableScreenState extends ConsumerState<TableScreen>
     final settings = ref.watch(settingsProvider);
     _audioService = ref.read(audioServiceProvider);
 
-    if (readingState.phase == ReadingPhase.shuffling &&
+    if (readingState.deck.isNotEmpty &&
+        readingState.phase == ReadingPhase.shuffling &&
         _lastShuffleAudioGeneration != readingState.readingGeneration) {
       _lastShuffleAudioGeneration = readingState.readingGeneration;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        final current = ref.read(readingProvider);
+        if (current.deck.isEmpty || current.phase != ReadingPhase.shuffling) {
+          return;
+        }
         final currentSettings = ref.read(settingsProvider);
         _audioService?.playShuffle(
+          enabled: currentSettings.sfxEnabled,
+          volume: currentSettings.sfxVolume,
+        );
+      });
+    }
+
+    if (readingState.deck.isNotEmpty &&
+        readingState.phase == ReadingPhase.dealing &&
+        _lastDealAudioGeneration != readingState.readingGeneration) {
+      _lastDealAudioGeneration = readingState.readingGeneration;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final current = ref.read(readingProvider);
+        if (current.deck.isEmpty || current.phase != ReadingPhase.dealing) {
+          return;
+        }
+        final currentSettings = ref.read(settingsProvider);
+        _audioService?.playDeal(
           enabled: currentSettings.sfxEnabled,
           volume: currentSettings.sfxVolume,
         );
@@ -683,9 +730,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                 _focusNode.requestFocus();
                               }
                             },
-                            onCardTap: (slotIndex) {
-                              ref.read(readingProvider.notifier).revealAt(slotIndex);
-                            },
+                            onCardTap: _handleRevealAt,
                             onSelectActiveCard: (slotIndex) {
                               ref.read(readingProvider.notifier).selectActiveSlot(slotIndex);
                             },

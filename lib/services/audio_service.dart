@@ -50,7 +50,9 @@ class AudioService {
 
   final SfxPlayerBackend _backend;
 
-  Future<void> playShuffle({
+  Future<void> _play(
+    String assetPath,
+    String action, {
     required bool enabled,
     required double volume,
   }) async {
@@ -58,17 +60,47 @@ class AudioService {
     final clamped = AppSettings.clampSfxVolume(volume);
     if (clamped <= 0.0) return;
     try {
-      await _backend.playAsset(AppConstants.shuffleSfxAsset, clamped);
+      await _backend.playAsset(assetPath, clamped);
     } catch (error) {
-      debugPrint('AudioService playShuffle fallback: $error');
+      debugPrint('AudioService $action fallback: $error');
     }
   }
 
-  Future<void> stopShuffle() async {
+  Future<void> playShuffle({
+    required bool enabled,
+    required double volume,
+  }) => _play(
+    AppConstants.shuffleSfxAsset,
+    'playShuffle',
+    enabled: enabled,
+    volume: volume,
+  );
+
+  Future<void> playDeal({
+    required bool enabled,
+    required double volume,
+  }) => _play(
+    AppConstants.dealSfxAsset,
+    'playDeal',
+    enabled: enabled,
+    volume: volume,
+  );
+
+  Future<void> playFlip({
+    required bool enabled,
+    required double volume,
+  }) => _play(
+    AppConstants.flipSfxAsset,
+    'playFlip',
+    enabled: enabled,
+    volume: volume,
+  );
+
+  Future<void> stop() async {
     try {
       await _backend.stop();
     } catch (error) {
-      debugPrint('AudioService stopShuffle fallback: $error');
+      debugPrint('AudioService stop fallback: $error');
     }
   }
 

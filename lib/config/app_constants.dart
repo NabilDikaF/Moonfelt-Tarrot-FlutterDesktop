@@ -38,6 +38,8 @@ abstract final class AppConstants {
 
   // `audioplayers` `AssetSource` otomatis menambahkan awalan `assets/`.
   static const String shuffleSfxAsset = 'audio/shuffle.wav';
+  static const String dealSfxAsset = 'audio/deal.wav';
+  static const String flipSfxAsset = 'audio/flip.wav';
 
   static const String assetCreditsText =
       "Desain kartu tarot: '78 Tarot Cards' oleh Ashley L. "
@@ -45,7 +47,9 @@ abstract final class AppConstants {
       '(https://creativecommons.org/licenses/by/4.0/). Karya asli diadaptasi: '
       'diubah ukurannya menjadi 720x1230 piksel, dikonversi ke format WebP, dan '
       'diberi nama sesuai ID kartu. Aplikasi ini tidak dibuat atau didukung oleh '
-      'pembuat karya asli. Font: Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).';
+      'pembuat karya asli. Font: Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).'
+      ' Efek suara: \'deal-card\' oleh themfish (CC BY, Freesound); '
+      '\'Shuffling cards 03\' oleh VKProduktion & \'flipCard\' oleh Splashdust (CC0).';
 
   static const List<({String label, String text, String? url})>
   assetCreditsEntries = [
@@ -80,6 +84,13 @@ abstract final class AppConstants {
       label: 'Font',
       text: 'Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).',
       url: null,
+    ),
+    (
+      label: 'Efek suara',
+      text:
+          "'deal-card' oleh themfish (CC BY, Freesound); "
+          "'Shuffling cards 03' oleh VKProduktion & 'flipCard' oleh Splashdust (CC0).",
+      url: 'https://freesound.org/people/themfish/sounds/45812/',
     ),
   ];
 
