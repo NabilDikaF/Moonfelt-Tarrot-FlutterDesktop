@@ -133,6 +133,42 @@ void main() {
           expect(closeRect.bottom, lessThanOrEqualTo(size.height));
           expect(tester.takeException(), isNull);
 
+          // Panel Kredit harus dapat di-scroll vertikal (terutama di 1280x720 dengan blok kredit panjang).
+          final creditsScrollFinder = find.descendant(
+            of: creditsPanelFinder,
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is SingleChildScrollView &&
+                  w.scrollDirection == Axis.vertical,
+            ),
+          );
+          expect(creditsScrollFinder, findsOneWidget);
+          final scrollableState = tester.state<ScrollableState>(
+            find
+                .descendant(
+                  of: creditsScrollFinder,
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+          if (scrollableState.position.maxScrollExtent > 0) {
+            scrollableState.position.jumpTo(
+              scrollableState.position.maxScrollExtent,
+            );
+            await tester.pump();
+            expect(
+              scrollableState.position.pixels,
+              scrollableState.position.maxScrollExtent,
+            );
+            expect(
+              tester.getRect(closeBtn).bottom,
+              lessThanOrEqualTo(size.height),
+            );
+            expect(tester.takeException(), isNull);
+            scrollableState.position.jumpTo(0.0);
+            await tester.pump();
+          }
+
           // Esc menutup panel Kredit dan TETAP berada di layar Setting (bukan kembali ke menu).
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
           await tester.pump();

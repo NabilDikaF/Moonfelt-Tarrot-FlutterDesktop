@@ -42,15 +42,21 @@ class _AudioPlayersBackend implements SfxPlayerBackend {
   }
 }
 
-/// Layanan efek suara (SFX) dengan fallback aman dan inisialisasi malas.
-/// Jika `enabled == false` (default), tidak ada instance player yang dibuat.
+/// Layanan efek suara (SFX) dengan pemutar terpisah untuk suara panjang dan pendek.
+/// Kedua pemutar dibuat secara malas; jika `enabled == false` (default),
+/// tidak ada instance player yang dibuat.
 class AudioService {
-  AudioService({SfxPlayerBackend? backend})
-    : _backend = backend ?? _AudioPlayersBackend();
+  AudioService({
+    SfxPlayerBackend? longBackend,
+    SfxPlayerBackend? shortBackend,
+  }) : _longBackend = longBackend ?? _AudioPlayersBackend(),
+       _shortBackend = shortBackend ?? _AudioPlayersBackend();
 
-  final SfxPlayerBackend _backend;
+  final SfxPlayerBackend _longBackend;
+  final SfxPlayerBackend _shortBackend;
 
   Future<void> _play(
+    SfxPlayerBackend target,
     String assetPath,
     String action, {
     required bool enabled,
@@ -60,9 +66,25 @@ class AudioService {
     final clamped = AppSettings.clampSfxVolume(volume);
     if (clamped <= 0.0) return;
     try {
-      await _backend.playAsset(assetPath, clamped);
+      await target.playAsset(assetPath, clamped);
     } catch (error) {
       debugPrint('AudioService $action fallback: $error');
+    }
+  }
+
+  Future<void> _stopBackend(SfxPlayerBackend target) async {
+    try {
+      await target.stop();
+    } catch (error) {
+      debugPrint('AudioService stop fallback: $error');
+    }
+  }
+
+  Future<void> _disposeBackend(SfxPlayerBackend target) async {
+    try {
+      await target.dispose();
+    } catch (error) {
+      debugPrint('AudioService dispose fallback: $error');
     }
   }
 
@@ -70,6 +92,7 @@ class AudioService {
     required bool enabled,
     required double volume,
   }) => _play(
+    _longBackend,
     AppConstants.shuffleSfxAsset,
     'playShuffle',
     enabled: enabled,
@@ -80,6 +103,7 @@ class AudioService {
     required bool enabled,
     required double volume,
   }) => _play(
+    _longBackend,
     AppConstants.dealSfxAsset,
     'playDeal',
     enabled: enabled,
@@ -90,6 +114,7 @@ class AudioService {
     required bool enabled,
     required double volume,
   }) => _play(
+    _shortBackend,
     AppConstants.flipSfxAsset,
     'playFlip',
     enabled: enabled,
@@ -100,6 +125,7 @@ class AudioService {
     required bool enabled,
     required double volume,
   }) => _play(
+    _shortBackend,
     AppConstants.pickSfxAsset,
     'playPick',
     enabled: enabled,
@@ -110,6 +136,7 @@ class AudioService {
     required bool enabled,
     required double volume,
   }) => _play(
+    _shortBackend,
     AppConstants.clickSfxAsset,
     'playClick',
     enabled: enabled,
@@ -117,18 +144,12 @@ class AudioService {
   );
 
   Future<void> stop() async {
-    try {
-      await _backend.stop();
-    } catch (error) {
-      debugPrint('AudioService stop fallback: $error');
-    }
+    await _stopBackend(_longBackend);
+    await _stopBackend(_shortBackend);
   }
 
   Future<void> dispose() async {
-    try {
-      await _backend.dispose();
-    } catch (error) {
-      debugPrint('AudioService dispose fallback: $error');
-    }
+    await _disposeBackend(_longBackend);
+    await _disposeBackend(_shortBackend);
   }
 }

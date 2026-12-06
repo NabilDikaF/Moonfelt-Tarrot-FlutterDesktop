@@ -40,41 +40,46 @@
 1. **Kocok kartu (`shuffle.wav`):**
    - **Title:** Shuffling cards (riffle) 03.WAV
    - **Creator:** VKProduktion
+   - **Freesound ID:** 217503
    - **Source:** https://freesound.org/people/VKProduktion/sounds/217503/
    - **License:** CC0 1.0 Universal (Public Domain Dedication)
-   - **Changes:** Dipotong, diturunkan dari 96 kHz ke 48 kHz (16-bit mono PCM WAV), dan disusun ke durasi 2220 ms agar selaras dengan fase animasi kocok (`entry`, `cut`, `riffle`, `square`, `finalCut`). Berkas mentah disimpan lokal di `design/217503__vkproduktion__shuffling-cards-riffle-03.wav`.
+   - **Changes:** Dipotong, diturunkan dari 96 kHz ke 48 kHz (16-bit mono PCM WAV), digabung ke durasi 2220 ms agar selaras fase animasi kocok (`entry`, `cut`, `riffle`, `square`, `finalCut`), dan dinormalisasi (puncak 0.85). Berkas mentah disimpan lokal di `design/217503__vkproduktion__shuffling-cards-riffle-03.wav`.
    - **Lokasi:** `assets/audio/shuffle.wav`
 
 2. **Sebar kartu (`deal.wav`):**
    - **Title:** deal-card.wav
    - **Creator:** themfish
+   - **Freesound ID:** 45812
    - **Source:** https://freesound.org/people/themfish/sounds/45812/
-   - **License:** CC BY (versi pasti — mis. CC BY 3.0 / 4.0 — perlu diverifikasi manusia di halaman Freesound)
-   - **Changes:** Downmix dari stereo ke mono 48 kHz 16-bit PCM WAV, high-pass filter 100 Hz, diambil 20 cuplikan slide & pendaratan kartu dan disusun ke 2850 ms untuk 4×13 kartu agar selaras dengan fase animasi sebar (`BuildDealSchedule`). Berkas mentah disimpan lokal di `design/45812__themfish__deal-card.wav`.
+   - **License:** belum diverifikasi (diduga CC BY; versi pasti menunggu konfirmasi pemilik proyek di halaman Freesound)
+   - **Changes:** Downmix dari stereo ke mono 48 kHz 16-bit PCM WAV, difilter (high-pass 100 Hz), dipotong (20 cuplikan slide & pendaratan kartu), variasi tempo 0.94–1.07x, digabung (52 kartu 4×13 ke 2850 ms agar selaras fase animasi sebar), dan dinormalisasi (puncak 0.31, RMS aktif -30.0 dB). Berkas mentah disimpan lokal di `design/45812__themfish__deal-card.wav`.
    - **Lokasi:** `assets/audio/deal.wav`
 
 3. **Buka kartu (`flip.wav`):**
    - **Title:** flipCard.wav
    - **Creator:** Splashdust
+   - **Freesound ID:** 84322
    - **Source:** https://freesound.org/people/Splashdust/sounds/84322/
    - **License:** CC0 1.0 Universal (Public Domain Dedication)
-   - **Changes:** Dipotong pada rentang 380–780 ms (durasi 400 ms), 44.1 kHz 16-bit mono PCM WAV, DC-removed, normalisasi puncak 0.78 dengan fade cosine 6 ms / 30 ms agar selaras titik tengah animasi flip 124 ms dan pendaratan ~290 ms. Berkas mentah disimpan lokal di `design/84322__splashdust__flipcard.wav`.
+   - **Changes:** Dipotong pada rentang 380–780 ms (durasi 400 ms), 44.1 kHz 16-bit mono PCM WAV, DC-removed, dinormalisasi puncak 0.78 dengan fade cosine 6 ms / 30 ms agar selaras titik tengah animasi flip 124 ms dan pendaratan ~290 ms. Berkas mentah disimpan lokal di `design/84322__splashdust__flipcard.wav`.
    - **Lokasi:** `assets/audio/flip.wav`
 
 4. **Pilih kartu (`pick.wav`):**
    - **Title:** flipCard.wav (turunan cuplikan tap kartu)
    - **Creator:** Splashdust
+   - **Freesound ID:** 84322
    - **Source:** https://freesound.org/people/Splashdust/sounds/84322/
    - **License:** CC0 1.0 Universal (Public Domain Dedication)
-   - **Changes:** Dipotong pada rentang 640–750 ms (durasi 110 ms), 44.1 kHz 16-bit mono PCM WAV, DC-removed, normalisasi puncak 0.45 dengan fade cosine 4 ms / 35 ms. Berkas mentah disimpan lokal di `design/84322__splashdust__flipcard.wav`.
+   - **Changes:** Dipotong pada rentang 640–750 ms (durasi 110 ms), 44.1 kHz 16-bit mono PCM WAV, DC-removed, dinormalisasi puncak 0.45 dengan fade cosine 4 ms / 35 ms. Berkas mentah disimpan lokal di `design/84322__splashdust__flipcard.wav`.
    - **Lokasi:** `assets/audio/pick.wav`
 
 5. **Klik tombol UI (`click.wav`):**
    - **Title:** Banging Hands on Bottom of Wardrobe Slowly.wav
    - **Creator:** F.M.Audio
+   - **Freesound ID:** 564183
    - **Source:** https://freesound.org/people/F.M.Audio/sounds/564183/
    - **License:** CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-   - **Changes:** Diturunkan dari 96 kHz 24-bit ke 48 kHz 16-bit mono PCM WAV, high-pass filter 2-tahap 180 Hz, dipotong pada rentang 897–996 ms dan dipercepat 1.35x menjadi 75 ms, DC-removed, normalisasi puncak 0.42 dengan fade cosine 2 ms / 28 ms. Berkas mentah disimpan lokal di `design/564183__fmaudio__banging-hands-on-bottom-of-wardrobe-slowly-click.wav`.
+   - **Changes:** Diturunkan dari 96 kHz 24-bit ke 48 kHz 16-bit mono PCM WAV, difilter (high-pass 2-tahap 180 Hz), dipotong (897–996 ms), dipercepat 1.35x (75 ms), DC-removed, fade cosine 2 ms / 28 ms, dan dinormalisasi puncak 0.42. Berkas mentah disimpan lokal di `design/564183__fmaudio__banging-hands-on-bottom-of-wardrobe-slowly-click.wav`.
    - **Lokasi:** `assets/audio/click.wav`
 
 - **Status audio Tahap 3.4:** seluruh efek suara (`shuffle`, `deal`, `pick`, `flip`, `click`) terpasang.

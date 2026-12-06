@@ -50,10 +50,14 @@ abstract final class AppConstants {
       'diubah ukurannya menjadi 720x1230 piksel, dikonversi ke format WebP, dan '
       'diberi nama sesuai ID kartu. Aplikasi ini tidak dibuat atau didukung oleh '
       'pembuat karya asli. Font: Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).'
-      ' Efek suara: \'deal-card\' oleh themfish (CC BY, Freesound); '
-      '\'Shuffling cards 03\' oleh VKProduktion & \'flipCard\' oleh Splashdust (CC0); '
-      '\'Banging Hands on Bottom of Wardrobe Slowly\' oleh F.M.Audio '
-      '(https://freesound.org/people/F.M.Audio/sounds/564183/, CC BY 4.0, dipotong & dituning).';
+      ' Suara sebar: \'deal-card\' oleh themfish (Freesound #45812, '
+      'https://freesound.org/people/themfish/sounds/45812/) — lisensi: belum diverifikasi '
+      '(diduga CC BY); difilter, dipotong, variasi tempo, digabung, dinormalisasi. '
+      'Suara tombol: \'Banging Hands on Bottom of Wardrobe Slowly\' oleh F.M.Audio '
+      '(Freesound #564183, https://freesound.org/people/F.M.Audio/sounds/564183/) '
+      '— lisensi: CC BY 4.0; difilter, dipotong, dipercepat, dinormalisasi. '
+      'Suara CC0: \'Shuffling cards (riffle) 03\' oleh VKProduktion (#217503) & '
+      '\'flipCard\' oleh Splashdust (#84322) — dipotong, digabung, dinormalisasi.';
 
   static const List<({String label, String text, String? url})>
   assetCreditsEntries = [
@@ -90,18 +94,30 @@ abstract final class AppConstants {
       url: null,
     ),
     (
-      label: 'Efek suara',
+      label: 'Suara sebar',
       text:
-          "'deal-card' oleh themfish (CC BY, diadaptasi); "
-          "'Shuffling cards 03' oleh VKProduktion & 'flipCard' oleh Splashdust (CC0, diadaptasi).",
+          "'deal-card' oleh themfish (Freesound #45812) — lisensi: belum diverifikasi "
+          '(diduga CC BY). Perubahan: downmix mono 48 kHz, difilter (high-pass 100 Hz), '
+          'dipotong (20 cuplikan), variasi tempo 0.94–1.07x, digabung (2850 ms), '
+          'dan dinormalisasi.',
       url: 'https://freesound.org/people/themfish/sounds/45812/',
     ),
     (
       label: 'Suara tombol',
       text:
           "'Banging Hands on Bottom of Wardrobe Slowly' oleh F.M.Audio "
-          '(CC BY 4.0, dipotong & dituning).',
+          '(Freesound #564183) — lisensi: CC BY 4.0. Perubahan: downsample 48 kHz '
+          '16-bit mono, difilter (high-pass 180 Hz), dipotong, dipercepat 1.35x '
+          '(75 ms), dan dinormalisasi.',
       url: 'https://freesound.org/people/F.M.Audio/sounds/564183/',
+    ),
+    (
+      label: 'Suara CC0',
+      text:
+          "'Shuffling cards (riffle) 03' oleh VKProduktion (Freesound #217503) & "
+          "'flipCard' oleh Splashdust (Freesound #84322) — CC0 1.0 "
+          '(dipotong, digabung, dan dinormalisasi).',
+      url: null,
     ),
   ];
 
