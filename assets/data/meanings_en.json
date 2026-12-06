@@ -5,133 +5,133 @@
       "name": "The Fool",
       "keywords": ["fresh start", "spontaneity", "faith"],
       "upright": "A light step along the cliff's edge illustrates a new beginning taken in trust before the whole path is visible. The mood brings refreshing spontaneity alongside a gentle reminder to stay attentive to the ground underfoot.",
-      "reversed": null
+      "reversed": "Doubt often holds back the first leap, or instead drives decisions made too quickly without weighing the risks. Taking a brief pause helps sort sincere impulse from simple haste."
     },
     "major_01": {
       "name": "The Magician",
       "keywords": ["initiative", "skill", "focus"],
       "upright": "Four elemental emblems resting on the table, with one hand raised skyward and the other pointing down, signal readiness to turn ideas into tangible action. The basic tools are already within reach; focused attention keeps intention from scattering.",
-      "reversed": null
+      "reversed": "Ideas piling up do not necessarily materialize right away when focus splits in too many directions. Potential at hand can look faint, and plans may remain mere talk without concrete steps."
     },
     "major_02": {
       "name": "The High Priestess",
       "keywords": ["intuition", "stillness", "reflection"],
       "upright": "Seated calmly between black and white pillars with a half-hidden scroll, this figure suggests that not every answer sits on the surface. Pausing for a quiet moment allows subtle inner awareness room to speak.",
-      "reversed": null
+      "reversed": "Loud outside opinions can drown out subtle cues within the heart, keeping the search for clarity in crowded places even though doubt still lingers."
     },
     "major_03": {
       "name": "The Empress",
       "keywords": ["growth", "creativity", "care"],
       "upright": "Ripening wheat fields and flowing water behind cushioned seats radiate warmth, abundance, and steady nourishment. This energy favors projects, ideas, or bonds that develop gradually without being forced to bloom ahead of season.",
-      "reversed": null
+      "reversed": "Creative energy can run dry when attention drains away tending to surrounding needs. Adequate rest and personal space deserve room of their own, and may help inner warmth gradually return."
     },
     "major_04": {
       "name": "The Emperor",
       "keywords": ["structure", "firmness", "stability"],
       "upright": "A solid stone throne before steep mountains conveys order, clear boundaries, and measured leadership. A steady stance keeps situations grounded, provided firmness does not harden into rigidity that shuts down open dialogue.",
-      "reversed": null
+      "reversed": "Overly strict rules can narrow movement, while excessively loose boundaries let direction unravel quickly. A tug-of-war between the urge to control everything and reluctance toward discipline may feel quite strong."
     },
     "major_05": {
       "name": "The Hierophant",
       "keywords": ["tradition", "learning", "values"],
       "upright": "Crossed keys beneath the throne and two attentive students highlight shared ethics, tradition, and time-tested guidance. Established principles offer reliable footing, even when conventional rules start feeling narrow during moments calling for renewal.",
-      "reversed": null
+      "reversed": "Old habits and established standards may feel less suited to present circumstances. There is room to reconsider a more personal path, held steady by thoughtful judgment."
     },
     "major_06": {
       "name": "The Lovers",
       "keywords": ["choice", "alignment", "commitment"],
       "upright": "Beneath a winged figure stretching across a bright sky, two figures stand open, marking a moment of choice that touches core values. Beyond romance alone, it invites honesty in choosing one direction aligned with heart.",
-      "reversed": null
+      "reversed": "Important decisions may weigh heavily when outward actions do not yet align with the heart. Prolonged hesitation can signal a mismatch in values, whether privately or within shared agreements."
     },
     "major_07": {
       "name": "The Chariot",
       "keywords": ["direction", "resolve", "self-control"],
       "upright": "A chariot drawn by black and white sphinxes without reins captures forward drive guided by discipline and clear intent. Momentum builds strongly once opposing pulls are brought into agreement toward a single destination.",
-      "reversed": null
+      "reversed": "Effort pushed in several directions at once can bring exhaustion without meaningful progress, as though the pace stays fast while the main aim remains unclear."
     },
     "major_08": {
       "name": "Strength",
       "keywords": ["endurance", "gentleness", "courage"],
       "upright": "A gentle hand resting against the lion's jaw shows that lasting resilience rarely comes from brute force. Courage here takes the shape of patience and steady composure when confronting intense emotion or demanding trials.",
-      "reversed": null
+      "reversed": "Self-confidence can dip when energy runs low, making harsh self-criticism surface more readily. Patience does not need to be flawless; slowing the pace briefly may help ease the tension."
     },
     "major_09": {
       "name": "The Hermit",
       "keywords": ["contemplation", "solitude", "clear-mindedness"],
       "upright": "Standing alone on a snowy peak with a starlit lantern lighting just one step ahead invites stepping away from noise. Quiet distance helps uncover honest insight, so long as solitude does not turn into prolonged withdrawal.",
-      "reversed": null
+      "reversed": "Quiet time alone can slide into loneliness when distance from others stretches too far. On the other hand, nonstop busyness sometimes serves to avoid unanswered questions waiting within."
     },
     "major_10": {
       "name": "Wheel of Fortune",
       "keywords": ["change", "cycles", "momentum"],
       "upright": "A great wheel turning across clouded skies serves as a reminder that many shifts follow cycles beyond personal control. When pacing abruptly turns, reading the momentum with flexibility serves better than pushing against the tide.",
-      "reversed": null
+      "reversed": "Circumstances that appear to spin in place may indicate a temporary setback or unwillingness to adjust as seasons shift. Progress does not always have to unfold quickly."
     },
     "major_11": {
       "name": "Justice",
       "keywords": ["justice", "honesty", "objectivity"],
       "upright": "Level scales and an upright sword call for clear observation without bias or excuses. Choices tend to carry consequences aligned with their intent, making honest regard for facts the steadiest path toward fair decisions.",
-      "reversed": null
+      "reversed": "Judgment can skew when part of the information remains incomplete or guilt clouds the core issue. Before drawing conclusions, the available facts warrant another fair, proportionate look."
     },
     "major_12": {
       "name": "The Hanged Man",
       "keywords": ["pause", "perspective", "release"],
       "upright": "A figure suspended upside down with an unhurried expression and a glowing halo signals a pause that need not mean defeat. Shifting perspective uncovers fresh options precisely when forcing an outcome hits a wall.",
-      "reversed": null
+      "reversed": "Extended waiting can blur the line between necessary stillness and hesitation to step forward. Part of feeling stuck may stem from keeping old patterns just as chances to move begin opening."
     },
     "major_13": {
       "name": "Death",
       "keywords": ["chapter's end", "transformation", "renewal"],
       "upright": "Beyond a white-horse rider marking the close of a chapter, sunlight begins rising along the distant horizon. Letting go of what has run its course can feel heavy, yet new space stays closed until tight grips soften.",
-      "reversed": null
+      "reversed": "Change may already lie close ahead, yet reluctance to release familiar habits keeps the transition moving haltingly. Outworn routines can drain energy while the courage to move on is still taking root."
     },
     "major_14": {
       "name": "Temperance",
       "keywords": ["harmony", "patience", "moderation"],
       "upright": "Water poured slowly between two cups by a winged figure blends distinct elements until balanced proportions emerge. This unhurried, measured process invites patience and steady adjustment rather than rushing toward extreme measures.",
-      "reversed": null
+      "reversed": "Daily rhythm can waver when too many demands are chased at once in a rush. Impatience frequently tips the balance between effort and rest far to one side."
     },
     "major_15": {
       "name": "The Devil",
       "keywords": ["attachment", "old patterns", "awareness"],
       "upright": "Loose chains resting around the figures point toward habits, fears, or impulsive urges that quietly bind from within. Familiar comfort or repeating cycles may ask for clear, honest examination before those ties can be loosened.",
-      "reversed": null
+      "reversed": "Awareness of draining ties may begin to grow, allowing old habits to soften step by step rather than relying on one sweeping change all at once."
     },
     "major_16": {
       "name": "The Tower",
       "keywords": ["upheaval", "revelation", "rebuilding"],
       "upright": "Lightning splitting the tower's crown points to sudden disruption shaking plans or beliefs built on fragile ground. While startling in the moment, the shock clears away illusions so sturdier foundations can take shape.",
-      "reversed": null
+      "reversed": "Fine inner cracks can mark a delayed or gradual shift rather than a large surface rupture. Putting off repairs does not necessarily remove pressure; inspecting the structure bit by bit can feel lighter."
     },
     "major_17": {
       "name": "The Star",
       "keywords": ["hope", "recovery", "peace"],
       "upright": "Under a night sky anchored by one radiant star, water flows steadily into pool and earth as a sign of renewal. After exhausting stretches, relief and quiet confidence in what lies ahead slowly begin returning.",
-      "reversed": null
+      "reversed": "Dimming spirits can make weary spells pass more slowly than before. Tending one small comfort that brings relief helps keep hope lit on dreary days."
     },
     "major_18": {
       "name": "The Moon",
       "keywords": ["uncertainty", "imagination", "sensitivity"],
       "upright": "A winding path stretching between twin towers under moonlight highlights a dim atmosphere where assumptions easily blur into reality. Worries can swell in the mist, making unhurried steps and careful checking essential.",
-      "reversed": null
+      "reversed": "The fog of doubt may start thinning, letting once-confusing matters take slightly clearer shape. Still, traces of unease might linger before the full story comes into view."
     },
     "major_19": {
       "name": "The Sun",
       "keywords": ["clarity", "warmth", "optimism"],
       "upright": "A bright sun shining over tall sunflowers brings warm clarity after a tangled stretch. The atmosphere encourages openness, genuine gratitude, and quiet confidence without feeling pressured to hide anything.",
-      "reversed": null
+      "reversed": "The bright side of a process may remain present, even beneath tiredness or steep expectations. At times, pressure to appear constantly cheerful makes simple contentment harder to enjoy."
     },
     "major_20": {
       "name": "Judgement",
       "keywords": ["reflection", "calling", "awakening"],
       "upright": "A trumpet sounding from the clouds to awaken figures below marks an honest appraisal of the road traveled so far. Willingness to gather lessons and release lingering regrets opens the call toward a fresh stage.",
-      "reversed": null
+      "reversed": "Harsh inner criticism sometimes turns reflection into repeating regret. A clearer voice can emerge when past mistakes are viewed as material for learning rather than punishment."
     },
     "major_21": {
       "name": "The World",
       "keywords": ["completion", "wholeness", "achievement"],
       "upright": "A laurel wreath framing the dancing figure celebrates the completion of a long journey and all the experience gathered along it. This sense of wholeness deserves recognition before stepping into the next cycle better prepared.",
-      "reversed": null
+      "reversed": "One chapter may sit near the finish line, yet a few loose details remain unfinished, leaving a full sense of closure not quite present at the final step."
     },
     "wands_01": {
       "name": "Ace of Wands",
