@@ -137,85 +137,85 @@
       "name": "Ace of Wands",
       "keywords": ["creative spark", "initial drive", "enthusiasm"],
       "upright": "A hand emerging from a cloud to grasp a sprouting wand ignites fresh energy to get moving. Warm creative momentum is alive here, though an early spark still relies on concrete follow-through so it does not fade.",
-      "reversed": null
+      "reversed": "Fresh ideas may already be forming in mind, yet the drive to begin remains held back by doubt or tiredness. The first step does not yet look clear enough to take right away."
     },
     "wands_02": {
       "name": "Two of Wands",
       "keywords": ["planning", "broad vision", "decision"],
       "upright": "Standing atop battlements while cradling a small globe, the figure gazes across open terrain to weigh what comes next. Thoughtful plans are taking shape in safety before courage is tested beyond familiar walls.",
-      "reversed": null
+      "reversed": "Plans can linger at the thinking stage out of reluctance to leave familiar ground. Too many possible routes sometimes push the decision to step out even further away."
     },
     "wands_03": {
       "name": "Three of Wands",
       "keywords": ["expansion", "anticipation", "reach"],
       "upright": "Initial efforts have been launched, much like ships sailing outward beneath a traveler watching beside three wands. This stage invites patience while early ventures widen their reach, alongside readiness for opportunities nearing the horizon.",
-      "reversed": null
+      "reversed": "Progress on ongoing efforts may unfold more slowly than first expected, so the waiting period can offer room to review the current direction and preparations already made."
     },
     "wands_04": {
       "name": "Four of Wands",
       "keywords": ["milestone", "celebration", "joy"],
       "upright": "Four wands crowned with garlands frame a welcoming threshold celebrating an important milestone alongside supportive company. Pausing briefly to appreciate smaller victories restores energy before continuing along a longer road.",
-      "reversed": null
+      "reversed": "A moment of celebration or easy harmony can be briefly delayed by small unfinished matters. Togetherness at home may still feel warm, even if the gathering turns out simpler than originally planned."
     },
     "wands_05": {
       "name": "Five of Wands",
       "keywords": ["competition", "friction", "clashing ideas"],
       "upright": "Five figures swinging staves in noisy confusion look less like genuine hostility and more like lively sparring over ideas. Clashing opinions can drain energy, yet they sharpen thinking when handled without oversized ego.",
-      "reversed": null
+      "reversed": "Disagreements may be kept quiet to preserve the peace, or gradually easing after a long discussion. Tension held in too tightly can still weigh on things if left lingering."
     },
     "wands_06": {
       "name": "Six of Wands",
       "keywords": ["recognition", "confidence", "progress"],
       "upright": "A laurel-crowned rider greeted by an eager crowd highlights a moment when sustained effort earns visible recognition. Healthy pride strengthens confidence moving forward, provided applause does not dull everyday attentiveness.",
-      "reversed": null
+      "reversed": "Outside appreciation does not necessarily arrive as quickly as the effort invested, so self-doubt can easily surface. Personal measures of progress can keep spirits steady without relying completely on applause."
     },
     "wands_07": {
       "name": "Seven of Wands",
       "keywords": ["conviction", "defense", "firm stance"],
       "upright": "Holding higher ground against six wands rising from below, the figure shows steady resolve in defending personal principles under pressure. The stance feels demanding, yet a clear position still leaves solid room to stand firm.",
-      "reversed": null
+      "reversed": "Staying on guard against every objection can sap strength until personal footing feels shaky. Choosing which issues truly warrant defending can open up wider breathing room."
     },
     "wands_08": {
       "name": "Eight of Wands",
       "keywords": ["speed", "momentum", "swift news"],
       "upright": "Eight wands streaking together across an open sky signal pace picking up quickly once earlier delays clear. When developments arrive in rapid succession, nimble yet focused responses help keep steady control amid fast movement.",
-      "reversed": null
+      "reversed": "Anticipated news or schedules can slow down. On the other hand, tasks arriving too closely together can scramble priorities and push hasty action."
     },
     "wands_09": {
       "name": "Nine of Wands",
       "keywords": ["resilience", "vigilance", "nearly there"],
       "upright": "Weariness from earlier obstacles shows in the bandaged figure still standing watch beside eight upright staves. Reserves may feel thin, yet quiet persistence and alert boundaries can carry the effort through its final stretch.",
-      "reversed": null
+      "reversed": "Built-up fatigue from long hurdles can turn caution into excessive stiffness. Behind that defensive wall, fading energy can signal a need for rest before stepping forward again."
     },
     "wands_10": {
       "name": "Ten of Wands",
       "keywords": ["overload", "delegation", "priorities"],
       "upright": "Hunching forward under ten heavy staves that block the view ahead reveals responsibilities growing beyond sustainable limits. Setting down nonessential tasks or sharing the weight helps restore breathing room so goals remain reachable.",
-      "reversed": null
+      "reversed": "Wanting to carry every matter alone often wears down stamina quickly while the main focus turns blurry. Less urgent duties are worth postponing so the working pace stays reasonable."
     },
     "wands_11": {
       "name": "Page of Wands",
       "keywords": ["exploration", "fresh spirit", "inquisitiveness"],
       "upright": "A young traveler in the desert eyeing a sprouting staff brings eager curiosity, playful experimentation, and quick receptiveness to fresh ideas. This lively outlook fuels discovery, though steady persistence keeps interest from cooling too soon.",
-      "reversed": null
+      "reversed": "The young figure holding a sprouting wand in the desert points to curiosity still searching for direction. Interest shifts quickly from one thing to another before a small foundation has formed."
     },
     "wands_12": {
       "name": "Knight of Wands",
       "keywords": ["bold drive", "high energy", "spontaneous"],
       "upright": "A rider urging a leaping horse across desert dunes displays boldness, agility, and fierce enthusiasm for putting plans in motion. Swift action breaks through stagnation, provided urgency does not overlook crucial details.",
-      "reversed": null
+      "reversed": "This rider atop a leaping horse shows strong energy that can easily spill over into haste. A brief pause before acting can help keep direction under steady control."
     },
     "wands_13": {
       "name": "Queen of Wands",
       "keywords": ["charisma", "presence", "magnetism"],
       "upright": "Seated upright holding a sunflower with a composed black cat nearby, this queen radiates warm self-assurance and independence. Her blend of firmness and friendliness energizes any room without needing to overshadow others.",
-      "reversed": null
+      "reversed": "The queen holding a sunflower alongside a black cat marks confidence currently growing dim. For a while, her warmth may be kept mostly inward."
     },
     "wands_14": {
       "name": "King of Wands",
       "keywords": ["leadership", "grand vision", "decisiveness"],
       "upright": "A flame-crowned king gripping a living staff upon a lion-carved throne embodies bold vision and courage to champion ideas. Leadership like this rallies people through steady example, as long as differing viewpoints remain welcome.",
-      "reversed": null
+      "reversed": "This staff-bearing king upon the lion throne reflects strong ambition that can grow overly rigid when the urge to lead is not balanced by willingness to hear other views."
     },
     "cups_01": {
       "name": "Ace of Cups",
