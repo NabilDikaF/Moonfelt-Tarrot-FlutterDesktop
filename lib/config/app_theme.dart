@@ -95,8 +95,8 @@ abstract final class AppTheme {
   static const Color cardShadowRestingColor = Color(0x3D000000);
   static const Color cardShadowElevatedColor = Color(0x4D000000);
   static const Color deckEdgeBottomFill = Color(0xFF0D0C17);
-  static const Color deckEdgeTopFill = Color(0xFF211F33);
-  static const Color deckEdgeLine = Color(0x40E8A860);
+  static const Color deckEdgeTopFill = Color(0xFF1A1828);
+  static const Color deckEdgeLine = Color(0x268A87A8);
   static const Color silhouetteFill = Color(0x4007110F);
   static const Color silhouetteBorder = Color(0x33E8A860);
   static const Color error = Color(0xFFD96B6B);

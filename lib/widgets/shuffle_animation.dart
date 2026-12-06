@@ -8,8 +8,8 @@ import '../config/app_constants.dart';
 import 'deck_stack_view.dart';
 import 'tarot_card_view.dart';
 
-/// Identifikasi tiap fase dalam animasi kocok visual.
-enum ShufflePhaseId { entry, cut, riffle, square, finalCut }
+/// Identifikasi tiap fase dalam animasi kocok visual beserta transisi keluarnya.
+enum ShufflePhaseId { entry, cut, riffle, square, finalCut, exit }
 
 /// Rentang waktu (milidetik) satu fase animasi kocok.
 class ShufflePhaseWindow {
@@ -24,7 +24,7 @@ class ShufflePhaseWindow {
   final int endMs;
 }
 
-/// Menghasilkan jadwal 5 fase animasi kocok (total <= 2400 ms, tanpa jeda diam > 100 ms).
+/// Menghasilkan jadwal fase kocok hingga fase keluar (tanpa celah diam > 100 ms).
 List<ShufflePhaseWindow> buildShufflePhaseWindows() {
   const t0 = 0;
   const t1 = t0 + AnimationConfig.shuffleEntryDurationMs;
@@ -33,6 +33,8 @@ List<ShufflePhaseWindow> buildShufflePhaseWindows() {
   const t4 = t3 + AnimationConfig.shuffleSquareDurationMs;
   const finalCutStart = t4 - AnimationConfig.shuffleSquareFinalCutOverlapMs;
   const t5 = finalCutStart + AnimationConfig.shuffleFinalCutDurationMs;
+  const exitStart = t5 - AnimationConfig.shuffleExitOverlapMs;
+  const exitEnd = exitStart + AnimationConfig.dealDeckSlideDurationMs;
   return const [
     ShufflePhaseWindow(phase: ShufflePhaseId.entry, startMs: t0, endMs: t1),
     ShufflePhaseWindow(phase: ShufflePhaseId.cut, startMs: t1, endMs: t2),
@@ -42,6 +44,11 @@ List<ShufflePhaseWindow> buildShufflePhaseWindows() {
       phase: ShufflePhaseId.finalCut,
       startMs: finalCutStart,
       endMs: t5,
+    ),
+    ShufflePhaseWindow(
+      phase: ShufflePhaseId.exit,
+      startMs: exitStart,
+      endMs: exitEnd,
     ),
   ];
 }
@@ -564,10 +571,10 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
   }) {
     const totalMs = AnimationConfig.shuffleFinalCutDurationMs;
     const holdMs = AnimationConfig.shuffleFinalCutHoldMs;
-    const liftEndMs = 70.0;
-    const slideOutEndMs = 170.0;
-    const holdEndMs = slideOutEndMs + holdMs; // 250 ms
-    const tuckEndMs = 480.0;
+    const liftMs = 80.0;
+    const slideOutEndMs = 150.0;
+    const holdEndMs = slideOutEndMs + holdMs; // 230 ms
+    const tuckEndMs = totalMs - AnimationConfig.shuffleExitOverlapMs; // 450 ms
 
     const totalLayers = AnimationConfig.shuffleStackLayers;
     final cutLayers = (totalLayers * AnimationConfig.shuffleFinalCutFraction)
@@ -627,24 +634,22 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
     double baseElevation = 0.20;
     double baseShadowOpacity = AnimationConfig.shuffleShadowMaxOpacity;
 
-    if (localMs < liftEndMs) {
-      final t = AnimationConfig.curve.transform(
-        (localMs / liftEndMs).clamp(0.0, 1.0),
+    if (localMs < slideOutEndMs) {
+      // Angkat dan geser ke samping dimulai serentak sejak awal agar tanpa jeda diam.
+      final liftT = AnimationConfig.curve.transform(
+        (localMs / liftMs).clamp(0.0, 1.0),
       );
-      cutDy = lerpDouble(cutStartY, cutLiftedY, t)!;
-      cutElevation = lerpDouble(0.20, 0.72, t)!;
-      cutShadowOpacity = AnimationConfig.shuffleShadowMaxOpacity * t;
-    } else if (localMs < slideOutEndMs) {
-      final t = AnimationConfig.curve.transform(
-        ((localMs - liftEndMs) / (slideOutEndMs - liftEndMs)).clamp(0.0, 1.0),
+      final slideT = AnimationConfig.curve.transform(
+        (localMs / slideOutEndMs).clamp(0.0, 1.0),
       );
-      cutDx = lerpDouble(0.0, cutSpreadX, t)!;
-      cutDy = cutLiftedY;
-      cutAngle = cutAngleRad * t;
-      cutElevation = 0.72;
-      baseDx = lerpDouble(0.0, baseShiftX, t)!;
-      baseDy = lerpDouble(0.0, -8.0, t)!;
-      baseElevation = lerpDouble(0.20, 0.42, t)!;
+      cutDx = lerpDouble(0.0, cutSpreadX, slideT)!;
+      cutDy = lerpDouble(cutStartY, cutLiftedY, liftT)!;
+      cutAngle = cutAngleRad * slideT;
+      cutElevation = lerpDouble(0.20, 0.72, liftT)!;
+      cutShadowOpacity = AnimationConfig.shuffleShadowMaxOpacity * liftT;
+      baseDx = lerpDouble(0.0, baseShiftX, slideT)!;
+      baseDy = lerpDouble(0.0, -8.0, slideT)!;
+      baseElevation = lerpDouble(0.20, 0.42, slideT)!;
     } else if (localMs < holdEndMs) {
       // Tahan 80 ms agar blok 1/3 atas yang tebal terbaca jelas di samping tumpukan.
       cutDx = cutSpreadX;

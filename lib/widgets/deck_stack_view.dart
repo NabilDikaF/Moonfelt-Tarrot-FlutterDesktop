@@ -73,6 +73,7 @@ class DeckStackView extends StatelessWidget {
                   bottomFillColor: AppTheme.deckEdgeBottomFill,
                   topFillColor: AppTheme.deckEdgeTopFill,
                   edgeColor: AppTheme.deckEdgeLine,
+                  edgeLineStep: AnimationConfig.shuffleStackEdgeLineStep,
                   interleaveOffsetsPx: interleaveOffsetsPx,
                 ),
               ),
@@ -104,6 +105,7 @@ class _DeckLayersPainter extends CustomPainter {
     required this.bottomFillColor,
     required this.topFillColor,
     required this.edgeColor,
+    required this.edgeLineStep,
     required this.interleaveOffsetsPx,
   });
 
@@ -114,6 +116,7 @@ class _DeckLayersPainter extends CustomPainter {
   final Color bottomFillColor;
   final Color topFillColor;
   final Color edgeColor;
+  final int edgeLineStep;
   final List<double> interleaveOffsetsPx;
 
   @override
@@ -136,7 +139,9 @@ class _DeckLayersPainter extends CustomPainter {
         radius,
       );
       canvas.drawRRect(rrect, fillPaint);
-      canvas.drawRRect(rrect, edgePaint);
+      if (edgeLineStep > 0 && i % edgeLineStep == 0) {
+        canvas.drawRRect(rrect, edgePaint);
+      }
     }
   }
 
@@ -149,6 +154,7 @@ class _DeckLayersPainter extends CustomPainter {
         oldDelegate.bottomFillColor != bottomFillColor ||
         oldDelegate.topFillColor != topFillColor ||
         oldDelegate.edgeColor != edgeColor ||
+        oldDelegate.edgeLineStep != edgeLineStep ||
         oldDelegate.interleaveOffsetsPx.length != interleaveOffsetsPx.length) {
       return true;
     }
