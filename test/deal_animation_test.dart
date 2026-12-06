@@ -34,7 +34,8 @@ void main() {
       expect(schedule.plans.length, lessThan(deck78.length));
       expect(
         schedule.plans.first.startMs,
-        AnimationConfig.dealDeckSlideDurationMs,
+        AnimationConfig.dealDeckSlideDurationMs -
+            AnimationConfig.dealFirstCardOverlapMs,
       );
       for (var i = 1; i < schedule.plans.length; i++) {
         expect(
