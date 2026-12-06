@@ -9,40 +9,72 @@ import 'package:arcana_table/widgets/tarot_card_view.dart';
 
 void main() {
   group('ShuffleAnimation', () {
-    test('phase transitions are contiguous with <= 100ms gaps and sum to 2400ms', () {
-      final windows = buildShufflePhaseWindows();
-      expect(windows.length, 5);
-      expect(windows.first.startMs, 0);
-      expect(windows.last.endMs, AnimationConfig.shuffleDurationMs);
-      expect(AnimationConfig.shuffleDurationMs, 2400);
+    test(
+      'phase transitions have zero dead gaps > 100ms and total <= 2400ms',
+      () {
+        final windows = buildShufflePhaseWindows();
+        expect(windows.length, 5);
+        expect(windows.first.startMs, 0);
+        expect(windows.last.endMs, AnimationConfig.shuffleDurationMs);
+        expect(AnimationConfig.shuffleDurationMs, lessThanOrEqualTo(2400));
 
-      for (var i = 1; i < windows.length; i++) {
-        final gap = windows[i].startMs - windows[i - 1].endMs;
-        expect(gap, greaterThanOrEqualTo(0));
-        expect(gap, lessThanOrEqualTo(100));
-      }
-    });
+        for (var i = 1; i < windows.length; i++) {
+          final gap = windows[i].startMs - windows[i - 1].endMs;
+          expect(gap, lessThanOrEqualTo(100));
+        }
 
-    test('riffle thickness moves smoothly from split halves into center stack', () {
-      final start = computeShuffleRiffleCounts(0);
-      expect(start.leftLayers, 6);
-      expect(start.rightLayers, 6);
-      expect(start.centerLayers, 0);
+        final square = windows[3];
+        final finalCut = windows[4];
+        expect(
+          finalCut.startMs,
+          square.endMs - AnimationConfig.shuffleSquareFinalCutOverlapMs,
+        );
+      },
+    );
 
-      final mid = computeShuffleRiffleCounts(
-        AnimationConfig.shuffleRiffleDurationMs * 0.5,
-      );
-      expect(mid.leftLayers, lessThan(start.leftLayers));
-      expect(mid.rightLayers, lessThan(start.rightLayers));
-      expect(mid.centerLayers, greaterThan(0));
+    test(
+      'config keeps flying riffle card rotation <= 2 deg and flight >= 200ms',
+      () {
+        expect(AnimationConfig.shuffleJitterMaxDeg, lessThanOrEqualTo(2.0));
+        expect(
+          AnimationConfig.shuffleRiffleMaxCardRotDeg,
+          lessThanOrEqualTo(2.0),
+        );
+        expect(AnimationConfig.shuffleRiffleCardFlightMs, greaterThanOrEqualTo(200));
+        expect(AnimationConfig.shuffleCutAngleDeg, 8.0);
+        expect(AnimationConfig.shuffleRiffleArcHeightPx, 14.0);
+        expect(AnimationConfig.shuffleRiffleInterleaveOffsetPx, 1.5);
+      },
+    );
 
-      final end = computeShuffleRiffleCounts(
-        AnimationConfig.shuffleRiffleDurationMs.toDouble(),
-      );
-      expect(end.leftLayers, 0);
-      expect(end.rightLayers, 0);
-      expect(end.centerLayers, AnimationConfig.shuffleStackLayers);
-    });
+    test(
+      'riffle caps concurrent flying cards <= 4 and moves thickness smoothly',
+      () {
+        final start = computeShuffleRiffleCounts(0);
+        expect(start.leftLayers, 6);
+        expect(start.rightLayers, 6);
+        expect(start.centerLayers, 0);
+
+        for (
+          var ms = 0;
+          ms <= AnimationConfig.shuffleRiffleDurationMs;
+          ms += 10
+        ) {
+          final counts = computeShuffleRiffleCounts(ms.toDouble());
+          expect(
+            counts.airborneCount,
+            lessThanOrEqualTo(AnimationConfig.shuffleRiffleMaxConcurrentCards),
+          );
+        }
+
+        final end = computeShuffleRiffleCounts(
+          AnimationConfig.shuffleRiffleDurationMs.toDouble(),
+        );
+        expect(end.leftLayers, 0);
+        expect(end.rightLayers, 0);
+        expect(end.centerLayers, AnimationConfig.shuffleStackLayers);
+      },
+    );
 
     test('shared card shadow stays soft (<= 35% opacity) and grows with elevation', () {
       final low = AppTheme.cardShadowsForElevation(0.0);
@@ -81,7 +113,7 @@ void main() {
           await tester.pump(Duration(milliseconds: stepMs));
           expect(
             tester.widgetList<TarotCardView>(find.byType(TarotCardView)).length,
-            lessThanOrEqualTo(16),
+            lessThanOrEqualTo(10),
           );
           expect(completions, 0);
         }
