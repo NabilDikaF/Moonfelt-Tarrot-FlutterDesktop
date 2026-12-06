@@ -170,37 +170,33 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
                   (1.0 - AnimationConfig.focusStartScale) * t;
               final offsetY = (1.0 - t) * AnimationConfig.focusStartOffsetY;
 
-              return Opacity(
-                opacity: t,
-                child: Transform.translate(
-                  offset: Offset(0, offsetY),
-                  child: Transform.scale(scale: scale, child: child),
-                ),
+              final transformed = Transform.translate(
+                offset: Offset(0, offsetY),
+                child: Transform.scale(scale: scale, child: child),
               );
+              if (!shouldShowSplit && t < 1.0) {
+                return Opacity(opacity: t, child: transformed);
+              }
+              return transformed;
             },
-            child: AnimatedSwitcher(
-              duration: AnimationConfig.splitTransitionDuration,
-              switchInCurve: AnimationConfig.curve,
-              switchOutCurve: AnimationConfig.curve,
-              child: shouldShowSplit
-                  ? _SplitMeaningLayout(
-                      key: const ValueKey('focus_split_layout'),
-                      constraints: constraints,
-                      pickedCards: widget.pickedCards,
-                      revealedSlotIndices: widget.revealedSlotIndices,
-                      flipCompletedSlots: widget.flipCompletedSlots,
-                      activeSlotIndex: _effectiveActiveSlot,
-                      language: widget.language,
-                      backImageProvider: widget.backImageProvider,
-                      cardNameResolver: _resolveCardName,
-                      meaningResolver: widget.meaningResolver,
-                      onCardTap: widget.onCardTap,
-                      onSelectActiveCard: widget.onSelectActiveCard,
-                      onCardFlipComplete: widget.onCardFlipComplete,
-                      meaningScrollController: widget.meaningScrollController,
-                    )
-                  : _buildRowLayout(constraints, count),
-            ),
+            child: shouldShowSplit
+                ? _SplitMeaningLayout(
+                    key: const ValueKey('focus_split_layout'),
+                    constraints: constraints,
+                    pickedCards: widget.pickedCards,
+                    revealedSlotIndices: widget.revealedSlotIndices,
+                    flipCompletedSlots: widget.flipCompletedSlots,
+                    activeSlotIndex: _effectiveActiveSlot,
+                    language: widget.language,
+                    backImageProvider: widget.backImageProvider,
+                    cardNameResolver: _resolveCardName,
+                    meaningResolver: widget.meaningResolver,
+                    onCardTap: widget.onCardTap,
+                    onSelectActiveCard: widget.onSelectActiveCard,
+                    onCardFlipComplete: widget.onCardFlipComplete,
+                    meaningScrollController: widget.meaningScrollController,
+                  )
+                : _buildRowLayout(constraints, count),
           );
         },
       ),
@@ -314,23 +310,39 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
   late final Animation<double> _curvedPanelReveal;
   late bool _activeIsFreshFlip;
   late int _displayedMeaningSlot;
+  int? _pendingMeaningSlot;
 
   @override
   void initState() {
     super.initState();
     _panelRevealController = AnimationController(
       vsync: this,
-      duration: AnimationConfig.meaningPanelRevealDuration,
+      duration: AnimationConfig.meaningPanelFadeInDuration,
     );
     _curvedPanelReveal = CurvedAnimation(
       parent: _panelRevealController,
       curve: AnimationConfig.curve,
     );
+    _panelRevealController.addStatusListener(_handleRevealStatus);
 
     final initialSlot = widget.activeSlotIndex;
     _activeIsFreshFlip = !widget.flipCompletedSlots.contains(initialSlot);
     _displayedMeaningSlot = initialSlot;
     _panelRevealController.value = _activeIsFreshFlip ? 0.0 : 1.0;
+  }
+
+  void _handleRevealStatus(AnimationStatus status) {
+    if (!mounted) return;
+    if (status == AnimationStatus.dismissed && _pendingMeaningSlot != null) {
+      final nextSlot = _pendingMeaningSlot!;
+      _pendingMeaningSlot = null;
+      setState(() {
+        _displayedMeaningSlot = nextSlot;
+      });
+      _panelRevealController.duration =
+          AnimationConfig.meaningPanelFadeInDuration;
+      _panelRevealController.forward(from: 0.0);
+    }
   }
 
   @override
@@ -340,32 +352,61 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
       final newSlot = widget.activeSlotIndex;
       if (!widget.flipCompletedSlots.contains(newSlot)) {
         _activeIsFreshFlip = true;
-        _panelRevealController.value = 0.0;
+        _pendingMeaningSlot = null;
+        _panelRevealController.duration =
+            AnimationConfig.meaningPanelFadeOutDuration;
+        if (_panelRevealController.value > 0.0) {
+          _panelRevealController.reverse();
+        }
       } else {
         _activeIsFreshFlip = false;
-        _displayedMeaningSlot = newSlot;
-        _panelRevealController.value = 1.0;
+        if (_displayedMeaningSlot == newSlot && _pendingMeaningSlot == null) {
+          if (_panelRevealController.value < 1.0 &&
+              !_panelRevealController.isAnimating) {
+            _panelRevealController.duration =
+                AnimationConfig.meaningPanelFadeInDuration;
+            _panelRevealController.forward(from: _panelRevealController.value);
+          }
+        } else {
+          _pendingMeaningSlot = newSlot;
+          if (_panelRevealController.value == 0.0) {
+            _displayedMeaningSlot = newSlot;
+            _pendingMeaningSlot = null;
+            _panelRevealController.duration =
+                AnimationConfig.meaningPanelFadeInDuration;
+            _panelRevealController.forward(from: 0.0);
+          } else {
+            _panelRevealController.duration =
+                AnimationConfig.meaningPanelFadeOutDuration;
+            _panelRevealController.reverse();
+          }
+        }
       }
     }
   }
 
   @override
   void dispose() {
+    _panelRevealController.removeStatusListener(_handleRevealStatus);
     _panelRevealController.dispose();
     super.dispose();
   }
 
   void _handleActiveMidpoint(int slot) {
     if (!mounted || slot != widget.activeSlotIndex) return;
+    _pendingMeaningSlot = null;
     setState(() {
       _displayedMeaningSlot = slot;
     });
+    _panelRevealController.duration =
+        AnimationConfig.meaningPanelFadeInDuration;
     _panelRevealController.forward(from: 0.0);
   }
 
   void _handleActiveFlipComplete(int slot) {
     widget.onCardFlipComplete?.call(slot);
     if (!mounted || slot != widget.activeSlotIndex) return;
+    _pendingMeaningSlot = null;
     if (_displayedMeaningSlot != slot) {
       setState(() {
         _displayedMeaningSlot = slot;
@@ -373,6 +414,8 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
     }
     if (_panelRevealController.value < 1.0 &&
         !_panelRevealController.isAnimating) {
+      _panelRevealController.duration =
+          AnimationConfig.meaningPanelFadeInDuration;
       _panelRevealController.forward(from: _panelRevealController.value);
     }
   }
@@ -475,26 +518,13 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
                     width: panelWidth,
                     child: AnimatedBuilder(
                       animation: _curvedPanelReveal,
-                      builder: (context, child) {
+                      builder: (context, _) {
                         final t = _curvedPanelReveal.value;
-                        final offsetX =
-                            (1.0 - t) * AnimationConfig.meaningPanelSlideOffsetX;
-                        return Opacity(
-                          opacity: t,
-                          child: Transform.translate(
-                            offset: Offset(offsetX, 0),
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: AnimatedSwitcher(
-                        duration: _activeIsFreshFlip
-                            ? Duration.zero
-                            : AnimationConfig.cardCrossFadeDuration,
-                        switchInCurve: AnimationConfig.curve,
-                        switchOutCurve: AnimationConfig.curve,
-                        child: MeaningPanel(
-                          key: ValueKey('meaning_panel_$meaningSlot'),
+                        final offsetX = _activeIsFreshFlip
+                            ? (1.0 - t) * AnimationConfig.meaningPanelSlideOffsetX
+                            : 0.0;
+                        return MeaningPanel(
+                          key: const Key('active_meaning_panel'),
                           card: displayedCard,
                           displayName: widget.cardNameResolver(displayedCard),
                           cardPosition: meaningSlot + 1,
@@ -504,8 +534,10 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
                           meaning: widget.meaningResolver?.call(displayedCard),
                           maxHeight: topAreaHeight,
                           scrollController: widget.meaningScrollController,
-                        ),
-                      ),
+                          contentAlpha: t,
+                          contentOffsetX: offsetX,
+                        );
+                      },
                     ),
                   ),
                 ],

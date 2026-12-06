@@ -178,6 +178,130 @@ void main() {
     );
 
     testWidgets(
+      'V12 transitions sequentially (90ms fade-out then 140ms fade-in) with single title and no Opacity over BackdropFilter',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        expect(
+          AnimationConfig.meaningPanelFadeOutDurationMs +
+              AnimationConfig.meaningPanelFadeInDurationMs,
+          lessThanOrEqualTo(250),
+        );
+
+        final picked = [
+          DrawnCard(card: allCards[0], reversed: false, tablePosition: 0),
+          DrawnCard(card: allCards[1], reversed: false, tablePosition: 1),
+        ];
+        var activeSlot = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: Scaffold(
+              body: StatefulBuilder(
+                builder: (context, setState) {
+                  return FocusedCardsView(
+                    pickedCards: picked,
+                    revealedSlotIndices: const {0, 1},
+                    flipCompletedSlots: const {0, 1},
+                    showCardName: true,
+                    showMeaning: true,
+                    activeSlotIndex: activeSlot,
+                    lastRevealedSlotIndex: 1,
+                    isFocusing: false,
+                    topInset: AppTheme.responsiveHeaderHeight(720),
+                    meaningResolver: (card) => idMeanings.meaningFor(card.id),
+                    onFocusComplete: () {},
+                    onSelectActiveCard: (slot) => setState(() {
+                      activeSlot = slot;
+                    }),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final backdropInsideFocus = find.descendant(
+          of: find.byType(MeaningPanel),
+          matching: find.byType(BackdropFilter),
+        );
+        expect(backdropInsideFocus, findsOneWidget);
+        final backdropAncestors = find.descendant(
+          of: find.byType(FocusedCardsView),
+          matching: find.ancestor(
+            of: backdropInsideFocus,
+            matching: find.byWidgetPredicate(
+              (w) => w is Opacity || w is AnimatedOpacity || w is FadeTransition,
+            ),
+          ),
+        );
+        expect(backdropAncestors, findsNothing);
+
+        final title0 = picked[0].card.nameEn;
+        final title1 = picked[1].card.nameEn;
+
+        // Pilih kartu kedua -> fase keluar 90 ms (masih hanya 1 judul: kartu 0).
+        await tester.tap(find.byKey(const Key('mini_card_1')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 45));
+
+        expect(find.byKey(const Key('meaning_card_title')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(MeaningPanel),
+            matching: find.text(title0),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(MeaningPanel),
+            matching: find.text(title1),
+          ),
+          findsNothing,
+        );
+        final fadingOutTitle = tester.widget<Text>(
+          find.byKey(const Key('meaning_card_title')),
+        );
+        expect(fadingOutTitle.style!.color!.a, lessThan(1.0));
+
+        // Selesai keluar (>= 90 ms) -> tukar konten lalu masuk fase fade-in kartu 1.
+        await tester.pump(const Duration(milliseconds: 46));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 70));
+
+        expect(find.byKey(const Key('meaning_card_title')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(MeaningPanel),
+            matching: find.text(title1),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(MeaningPanel),
+            matching: find.text(title0),
+          ),
+          findsNothing,
+        );
+
+        // Selesai seluruh transisi (45 + 46 + 70 + 75 = 236 ms <= 250 ms) -> teks penuh.
+        await tester.pump(const Duration(milliseconds: 75));
+        final settledTitle = tester.widget<Text>(
+          find.byKey(const Key('meaning_card_title')),
+        );
+        expect(settledTitle.style!.color!.a, closeTo(1.0, 0.01));
+        expect(backdropAncestors, findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
       'renders calm fallback without crash when card meaning is missing',
       (tester) async {
         tester.view.physicalSize = const Size(1280, 720);
