@@ -96,6 +96,26 @@ class AudioService {
     volume: volume,
   );
 
+  Future<void> playPick({
+    required bool enabled,
+    required double volume,
+  }) => _play(
+    AppConstants.pickSfxAsset,
+    'playPick',
+    enabled: enabled,
+    volume: volume,
+  );
+
+  Future<void> playClick({
+    required bool enabled,
+    required double volume,
+  }) => _play(
+    AppConstants.clickSfxAsset,
+    'playClick',
+    enabled: enabled,
+    volume: volume,
+  );
+
   Future<void> stop() async {
     try {
       await _backend.stop();

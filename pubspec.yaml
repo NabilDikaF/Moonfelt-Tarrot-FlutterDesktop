@@ -26,6 +26,8 @@ flutter:
     - assets/audio/shuffle.wav
     - assets/audio/deal.wav
     - assets/audio/flip.wav
+    - assets/audio/pick.wav
+    - assets/audio/click.wav
     - assets/cards/back.webp
     - assets/cards/front/
     - assets/data/cards.json

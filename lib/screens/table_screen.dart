@@ -215,6 +215,14 @@ class _TableScreenState extends ConsumerState<TableScreen>
     }
   }
 
+  void _playPick() {
+    final currentSettings = ref.read(settingsProvider);
+    _audioService?.playPick(
+      enabled: currentSettings.sfxEnabled,
+      volume: currentSettings.sfxVolume,
+    );
+  }
+
   void _handleCardTap(int tablePosition, Rect cardGlobalRect) {
     final before = ref.read(readingProvider);
     if (before.phase != ReadingPhase.picking ||
@@ -226,6 +234,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     ref.read(readingProvider.notifier).pickCard(tablePosition);
     final after = ref.read(readingProvider);
     if (after.pickedCards.length <= before.pickedCards.length) return;
+    _playPick();
 
     final slotIndex = after.pickedCards.length - 1;
     _launchFlight(
@@ -245,6 +254,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     final after = ref.read(readingProvider);
     final addedCount = after.pickedCards.length - before.pickedCards.length;
     if (addedCount <= 0) return;
+    _playPick();
 
     final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
     final stackSize = stackBox?.size ?? const Size(1280, 720);
@@ -266,6 +276,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
   }
 
   void _handleToggleMeaning() {
+    playUiClick(ref);
     final settings = ref.read(settingsProvider);
     _onUserActivity(settings);
     final next = !settings.showMeaning;
@@ -314,6 +325,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
       _exitToMenuNow();
       return;
     }
+    playUiClick(ref);
     _cleanModeTimer?.cancel();
     _cleanModeTimer = null;
     setState(() {
@@ -324,6 +336,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
 
   void _dismissExitConfirmation() {
     if (!_showExitConfirmation) return;
+    playUiClick(ref);
     setState(() {
       _showExitConfirmation = false;
     });
@@ -732,6 +745,9 @@ class _TableScreenState extends ConsumerState<TableScreen>
                             },
                             onCardTap: _handleRevealAt,
                             onSelectActiveCard: (slotIndex) {
+                              if (slotIndex != readingState.activeSlotIndex) {
+                                playUiClick(ref);
+                              }
                               ref.read(readingProvider.notifier).selectActiveSlot(slotIndex);
                             },
                             onCardFlipComplete: (slotIndex) {

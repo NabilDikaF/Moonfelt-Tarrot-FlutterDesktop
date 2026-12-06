@@ -40,6 +40,8 @@ abstract final class AppConstants {
   static const String shuffleSfxAsset = 'audio/shuffle.wav';
   static const String dealSfxAsset = 'audio/deal.wav';
   static const String flipSfxAsset = 'audio/flip.wav';
+  static const String pickSfxAsset = 'audio/pick.wav';
+  static const String clickSfxAsset = 'audio/click.wav';
 
   static const String assetCreditsText =
       "Desain kartu tarot: '78 Tarot Cards' oleh Ashley L. "
@@ -49,7 +51,9 @@ abstract final class AppConstants {
       'diberi nama sesuai ID kartu. Aplikasi ini tidak dibuat atau didukung oleh '
       'pembuat karya asli. Font: Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).'
       ' Efek suara: \'deal-card\' oleh themfish (CC BY, Freesound); '
-      '\'Shuffling cards 03\' oleh VKProduktion & \'flipCard\' oleh Splashdust (CC0).';
+      '\'Shuffling cards 03\' oleh VKProduktion & \'flipCard\' oleh Splashdust (CC0); '
+      '\'Banging Hands on Bottom of Wardrobe Slowly\' oleh F.M.Audio '
+      '(https://freesound.org/people/F.M.Audio/sounds/564183/, CC BY 4.0, dipotong & dituning).';
 
   static const List<({String label, String text, String? url})>
   assetCreditsEntries = [
@@ -88,9 +92,16 @@ abstract final class AppConstants {
     (
       label: 'Efek suara',
       text:
-          "'deal-card' oleh themfish (CC BY, Freesound); "
-          "'Shuffling cards 03' oleh VKProduktion & 'flipCard' oleh Splashdust (CC0).",
+          "'deal-card' oleh themfish (CC BY, diadaptasi); "
+          "'Shuffling cards 03' oleh VKProduktion & 'flipCard' oleh Splashdust (CC0, diadaptasi).",
       url: 'https://freesound.org/people/themfish/sounds/45812/',
+    ),
+    (
+      label: 'Suara tombol',
+      text:
+          "'Banging Hands on Bottom of Wardrobe Slowly' oleh F.M.Audio "
+          '(CC BY 4.0, dipotong & dituning).',
+      url: 'https://freesound.org/people/F.M.Audio/sounds/564183/',
     ),
   ];
 

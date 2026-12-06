@@ -34,10 +34,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _backToMenu() {
+    playUiClick(ref);
     ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
   }
 
   void _openCredits() {
+    playUiClick(ref);
     setState(() {
       _showCredits = true;
     });
@@ -45,6 +47,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _closeCredits() {
     if (!_showCredits) return;
+    playUiClick(ref);
     setState(() {
       _showCredits = false;
     });
@@ -138,12 +141,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                             subtitle:
                                                 'Menampilkan panel arti di samping kartu saat dibuka',
                                             value: settings.showMeaning,
-                                            onChanged: notifier.setShowMeaning,
+                                            onChanged: (v) {
+                                              playUiClick(ref);
+                                              notifier.setShowMeaning(v);
+                                            },
                                           ),
                                           const _SubtleSeparator(),
                                           _LanguageRow(
                                             language: settings.language,
-                                            onSelected: notifier.setLanguage,
+                                            onSelected: (lang) {
+                                              playUiClick(ref);
+                                              notifier.setLanguage(lang);
+                                            },
                                           ),
                                           const _SubtleSeparator(),
                                           const Text(
@@ -160,7 +169,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                             options: countOptions,
                                             selected: settings.cardCount,
                                             labelBuilder: (n) => '$n',
-                                            onSelected: notifier.setCardCount,
+                                            onSelected: (n) {
+                                              playUiClick(ref);
+                                              notifier.setCardCount(n);
+                                            },
                                           ),
                                           const _SubtleSeparator(),
                                           _SettingToggleRow(
@@ -168,7 +180,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                             subtitle:
                                                 'Menampilkan caption nama di bawah kartu saat arti mati',
                                             value: settings.showCardName,
-                                            onChanged: notifier.setShowCardName,
+                                            onChanged: (v) {
+                                              playUiClick(ref);
+                                              notifier.setShowCardName(v);
+                                            },
                                           ),
                                           const _SubtleSeparator(),
                                           _SettingToggleRow(
@@ -176,7 +191,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                             subtitle:
                                                 'Peluang 50% terbalik; berlaku pada pembacaan berikutnya',
                                             value: settings.allowReversed,
-                                            onChanged: notifier.setAllowReversed,
+                                            onChanged: (v) {
+                                              playUiClick(ref);
+                                              notifier.setAllowReversed(v);
+                                            },
                                           ),
                                           const _SubtleSeparator(),
                                           _SettingToggleRow(
@@ -184,20 +202,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                             subtitle:
                                                 'Sembunyikan UI dan kursor di meja saat diam',
                                             value: settings.cleanMode,
-                                            onChanged: notifier.setCleanMode,
+                                            onChanged: (v) {
+                                              playUiClick(ref);
+                                              notifier.setCleanMode(v);
+                                            },
                                           ),
                                           const _SubtleSeparator(),
                                           _DelayStepperRow(
                                             delaySec: settings.cleanModeDelaySec,
-                                            onChanged: notifier.setCleanModeDelaySec,
+                                            onChanged: (sec) {
+                                              playUiClick(ref);
+                                              notifier.setCleanModeDelaySec(sec);
+                                            },
                                           ),
                                           const _SubtleSeparator(),
                                           _SettingToggleRow(
                                             title: 'Efek Suara',
                                             subtitle:
-                                                'Putar suara kocok, sebar, dan buka kartu (default mati)',
+                                                'Putar suara kartu dan tombol UI (default mati)',
                                             value: settings.sfxEnabled,
-                                            onChanged: notifier.setSfxEnabled,
+                                            onChanged: (v) {
+                                              notifier.setSfxEnabled(v);
+                                              if (v) {
+                                                ref
+                                                    .read(audioServiceProvider)
+                                                    .playClick(
+                                                      enabled: true,
+                                                      volume: settings.sfxVolume,
+                                                    );
+                                              } else {
+                                                ref
+                                                    .read(audioServiceProvider)
+                                                    .stop();
+                                              }
+                                            },
                                           ),
                                           const SizedBox(height: AppTheme.spaceXs),
                                           _VolumeSliderRow(

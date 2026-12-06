@@ -53,28 +53,38 @@ void main() {
       await service.playShuffle(enabled: false, volume: 0.8);
       await service.playDeal(enabled: false, volume: 0.8);
       await service.playFlip(enabled: false, volume: 0.8);
+      await service.playPick(enabled: false, volume: 0.8);
+      await service.playClick(enabled: false, volume: 0.8);
       await service.playShuffle(enabled: true, volume: 0.0);
       await service.playDeal(enabled: true, volume: -0.5);
       await service.playFlip(enabled: true, volume: 0.0);
+      await service.playPick(enabled: true, volume: 0.0);
+      await service.playClick(enabled: true, volume: -0.1);
 
       expect(backend.played, isEmpty);
     });
 
-    test('plays shuffle, deal, and flip assets with clamped volume', () async {
+    test('plays shuffle, deal, flip, pick, and click assets with clamped volume', () async {
       final backend = _FakeSfxBackend();
       final service = AudioService(backend: backend);
 
       await service.playShuffle(enabled: true, volume: 0.75);
       await service.playDeal(enabled: true, volume: 1.5);
       await service.playFlip(enabled: true, volume: double.nan);
+      await service.playPick(enabled: true, volume: 0.4);
+      await service.playClick(enabled: true, volume: 0.9);
 
-      expect(backend.played.length, 3);
+      expect(backend.played.length, 5);
       expect(backend.played[0].assetPath, AppConstants.shuffleSfxAsset);
       expect(backend.played[0].volume, 0.75);
       expect(backend.played[1].assetPath, AppConstants.dealSfxAsset);
       expect(backend.played[1].volume, 1.0);
       expect(backend.played[2].assetPath, AppConstants.flipSfxAsset);
       expect(backend.played[2].volume, AppConstants.defaultSfxVolume);
+      expect(backend.played[3].assetPath, AppConstants.pickSfxAsset);
+      expect(backend.played[3].volume, 0.4);
+      expect(backend.played[4].assetPath, AppConstants.clickSfxAsset);
+      expect(backend.played[4].volume, 0.9);
     });
 
     test('delegates stop and dispose safely', () async {
@@ -95,6 +105,8 @@ void main() {
       await service.playShuffle(enabled: true, volume: 0.5);
       await service.playDeal(enabled: true, volume: 0.5);
       await service.playFlip(enabled: true, volume: 0.5);
+      await service.playPick(enabled: true, volume: 0.5);
+      await service.playClick(enabled: true, volume: 0.5);
       await service.stop();
       await service.dispose();
     });
@@ -140,6 +152,10 @@ void main() {
         await tester.pump();
 
         expect(
+          backend.played.where((e) => e.assetPath == AppConstants.clickSfxAsset),
+          hasLength(2),
+        );
+        expect(
           backend.played.where((e) => e.assetPath == AppConstants.shuffleSfxAsset),
           hasLength(1),
         );
@@ -159,6 +175,10 @@ void main() {
 
         await tester.tap(find.text('Pilih Acak'));
         await tester.pump();
+        expect(
+          backend.played.where((e) => e.assetPath == AppConstants.pickSfxAsset),
+          hasLength(1),
+        );
         await tester.pump(AnimationConfig.flightDuration);
         await tester.pump(const Duration(milliseconds: 50));
         await tester.pump(AnimationConfig.focusDuration);

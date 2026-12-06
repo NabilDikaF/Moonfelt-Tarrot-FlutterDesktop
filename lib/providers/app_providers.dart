@@ -32,6 +32,15 @@ final audioServiceProvider = Provider<AudioService>((ref) {
   return service;
 });
 
+/// Memutar suara klik tombol UI sesuai setting SFX aktif.
+void playUiClick(WidgetRef ref) {
+  final settings = ref.read(settingsProvider);
+  ref.read(audioServiceProvider).playClick(
+    enabled: settings.sfxEnabled,
+    volume: settings.sfxVolume,
+  );
+}
+
 final cardRepositoryProvider = Provider<CardRepository>(
   (ref) => CardRepository(loadAssetString: rootBundle.loadString),
 );

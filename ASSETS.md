@@ -61,6 +61,22 @@
    - **Changes:** Dipotong pada rentang 380–780 ms (durasi 400 ms), 44.1 kHz 16-bit mono PCM WAV, DC-removed, normalisasi puncak 0.78 dengan fade cosine 6 ms / 30 ms agar selaras titik tengah animasi flip 124 ms dan pendaratan ~290 ms. Berkas mentah disimpan lokal di `design/84322__splashdust__flipcard.wav`.
    - **Lokasi:** `assets/audio/flip.wav`
 
-- **Efek suara lain (`klik` UI/pilih kartu):** belum tersedia.
+4. **Pilih kartu (`pick.wav`):**
+   - **Title:** flipCard.wav (turunan cuplikan tap kartu)
+   - **Creator:** Splashdust
+   - **Source:** https://freesound.org/people/Splashdust/sounds/84322/
+   - **License:** CC0 1.0 Universal (Public Domain Dedication)
+   - **Changes:** Dipotong pada rentang 640–750 ms (durasi 110 ms), 44.1 kHz 16-bit mono PCM WAV, DC-removed, normalisasi puncak 0.45 dengan fade cosine 4 ms / 35 ms. Berkas mentah disimpan lokal di `design/84322__splashdust__flipcard.wav`.
+   - **Lokasi:** `assets/audio/pick.wav`
+
+5. **Klik tombol UI (`click.wav`):**
+   - **Title:** Banging Hands on Bottom of Wardrobe Slowly.wav
+   - **Creator:** F.M.Audio
+   - **Source:** https://freesound.org/people/F.M.Audio/sounds/564183/
+   - **License:** CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   - **Changes:** Diturunkan dari 96 kHz 24-bit ke 48 kHz 16-bit mono PCM WAV, high-pass filter 2-tahap 180 Hz, dipotong pada rentang 897–996 ms dan dipercepat 1.35x menjadi 75 ms, DC-removed, normalisasi puncak 0.42 dengan fade cosine 2 ms / 28 ms. Berkas mentah disimpan lokal di `design/564183__fmaudio__banging-hands-on-bottom-of-wardrobe-slowly-click.wav`.
+   - **Lokasi:** `assets/audio/click.wav`
+
+- **Status audio Tahap 3.4:** seluruh efek suara (`shuffle`, `deal`, `pick`, `flip`, `click`) terpasang.
 
 > Catatan: Status lisensi aset bertanda **belum diverifikasi** wajib dipastikan dan kolom **Accessed** dilengkapi sebelum repositori dipublikasikan atau didistribusikan.
