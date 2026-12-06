@@ -6,27 +6,34 @@ import 'app_theme.dart';
 /// agar mudah dituning tanpa menyentuh logika atau widget.
 abstract final class AnimationConfig {
   static const int shuffleStackLayers = 12;
-  static const double shuffleStackLayerOffsetPx = 1.2;
-  static const double shuffleStackEdgeStrokePx = 0.9;
+  static const double shuffleStackLayerOffsetPx = 1.4;
+  static const double shuffleStackEdgeStrokePx = 0.6;
+  static const int shuffleStackEdgeLineStep = 3;
   static const double shuffleShadowMaxOpacity = 0.35;
 
-  static const int shuffleEntryDurationMs = 300;
-  static const int shuffleCutDurationMs = 400;
-  static const int shuffleRiffleDurationMs = 930;
-  static const int shuffleSquareDurationMs = 250;
-  static const int shuffleFinalCutDurationMs = 520;
+  static const int shuffleEntryDurationMs = 160;
+  static const int shuffleCutDurationMs = 240;
+  static const int shuffleRiffleDurationMs = 1350;
+  static const int shuffleSquareDurationMs = 120;
+  static const int shuffleSquareFinalCutOverlapMs = 100;
+  static const int shuffleFinalCutDurationMs = 600;
+  static const int shuffleFinalCutHoldMs = 80;
+  static const int shuffleExitOverlapMs = 150;
   static const int shuffleDurationMs =
       shuffleEntryDurationMs +
       shuffleCutDurationMs +
       shuffleRiffleDurationMs +
-      shuffleSquareDurationMs +
-      shuffleFinalCutDurationMs;
+      shuffleSquareDurationMs -
+      shuffleSquareFinalCutOverlapMs +
+      shuffleFinalCutDurationMs -
+      shuffleExitOverlapMs;
 
-  static const int shuffleCardsPerSide = 14;
+  static const int shuffleCardsPerSide = 12;
   static const int shuffleAnimatedCards = shuffleCardsPerSide * 2;
-  static const int shuffleRiffleSideIntervalMs = 50;
-  static const int shuffleRiffleCardFlightMs = 255;
-  static const double shuffleRiffleInterleaveOffsetPx = 2.0;
+  static const int shuffleRiffleStepMs = 50;
+  static const int shuffleRiffleCardFlightMs = 200;
+  static const int shuffleRiffleMaxConcurrentCards = 4;
+  static const double shuffleRiffleInterleaveOffsetPx = 1.5;
 
   static const double shufflePhaseMasukEnd =
       shuffleEntryDurationMs / shuffleDurationMs;
@@ -46,15 +53,16 @@ abstract final class AnimationConfig {
   static const double shuffleEntryScale = 1.05;
   static const double shuffleCutSpreadFactor = 0.68;
   static const double shuffleCutAngleDeg = 8.0;
-  static const double shuffleRiffleArcHeightPx = 22.0;
-  static const double shuffleJitterMaxDeg = 1.8;
-  static const double shuffleJitterMaxPx = 2.0;
+  static const double shuffleRiffleArcHeightPx = 14.0;
+  static const double shuffleRiffleMaxCardRotDeg = 2.0;
+  static const double shuffleJitterMaxDeg = 1.5;
+  static const double shuffleJitterMaxPx = 0.8;
   static const double shuffleSquareScale = 0.98;
   static const double shuffleFinalCutFraction = 1 / 3;
-  static const double shuffleFinalCutSpreadFactor = 0.88;
-  static const double shuffleFinalCutBaseShiftFactor = 0.16;
-  static const double shuffleFinalCutLiftPx = -28.0;
-  static const double shuffleFinalCutAngleDeg = 3.5;
+  static const double shuffleFinalCutSpreadFactor = 0.60;
+  static const double shuffleFinalCutBaseShiftFactor = 0.45;
+  static const double shuffleFinalCutLiftPx = -26.0;
+  static const double shuffleFinalCutAngleDeg = 2.5;
   static const double shuffleFinalCutBouncePx = 3.0;
   static const double shufflePerspectiveDepth = 0.0012;
 
@@ -62,7 +70,7 @@ abstract final class AnimationConfig {
 
   static const int dealDeckSlideDurationMs = 450;
   static const int dealFirstCardOverlapMs = 100;
-  static const Curve dealDeckSlideCurve = Curves.easeInOutCubic;
+  static const Curve dealDeckSlideCurve = Curves.easeInOutQuad;
   static const double dealDeckPeekFraction = 0.45;
   static const int dealCardFlightMinMs = 260;
   static const int dealCardFlightMaxMs = 320;

@@ -51,3 +51,6 @@ app.*.map.json
 Docs/
 docs/
 ANTIGRAVITY.md
+
+# Design source assets (kept local, untracked in git)
+design/

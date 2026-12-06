@@ -94,8 +94,9 @@ abstract final class AppTheme {
   static const Color cardShadow = Color(0x59000000);
   static const Color cardShadowRestingColor = Color(0x3D000000);
   static const Color cardShadowElevatedColor = Color(0x4D000000);
-  static const Color deckEdgeFill = Color(0xFF2C273A);
-  static const Color deckEdgeLine = Color(0x52E8A860);
+  static const Color deckEdgeBottomFill = Color(0xFF0D0C17);
+  static const Color deckEdgeTopFill = Color(0xFF1A1828);
+  static const Color deckEdgeLine = Color(0x268A87A8);
   static const Color silhouetteFill = Color(0x4007110F);
   static const Color silhouetteBorder = Color(0x33E8A860);
   static const Color error = Color(0xFFD96B6B);
@@ -260,12 +261,25 @@ abstract final class AppTheme {
     color: textSecondary,
   );
 
+  static const double cardCaptionBlockHeight = 52.0;
+  static const double cardCaptionOrientationGap = 2.0;
+
   static const TextStyle cardCaptionStyle = TextStyle(
     fontFamily: displayFont,
     fontSize: 12,
     fontWeight: FontWeight.w600,
     letterSpacing: 1.6,
+    height: 1.25,
     color: textPrimary,
+  );
+
+  static const TextStyle cardCaptionReversedStyle = TextStyle(
+    fontFamily: bodyFont,
+    fontSize: 10.2,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.0,
+    height: 1.25,
+    color: accent,
   );
 
   static const TextStyle primaryButtonTextStyle = TextStyle(

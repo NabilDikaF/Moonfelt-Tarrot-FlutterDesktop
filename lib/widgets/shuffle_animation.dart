@@ -8,8 +8,8 @@ import '../config/app_constants.dart';
 import 'deck_stack_view.dart';
 import 'tarot_card_view.dart';
 
-/// Identifikasi tiap fase dalam animasi kocok visual.
-enum ShufflePhaseId { entry, cut, riffle, square, finalCut }
+/// Identifikasi tiap fase dalam animasi kocok visual beserta transisi keluarnya.
+enum ShufflePhaseId { entry, cut, riffle, square, finalCut, exit }
 
 /// Rentang waktu (milidetik) satu fase animasi kocok.
 class ShufflePhaseWindow {
@@ -24,24 +24,36 @@ class ShufflePhaseWindow {
   final int endMs;
 }
 
-/// Menghasilkan jadwal 5 fase animasi kocok yang berurutan tanpa jeda mati.
+/// Menghasilkan jadwal fase kocok hingga fase keluar (tanpa celah diam > 100 ms).
 List<ShufflePhaseWindow> buildShufflePhaseWindows() {
   const t0 = 0;
   const t1 = t0 + AnimationConfig.shuffleEntryDurationMs;
   const t2 = t1 + AnimationConfig.shuffleCutDurationMs;
   const t3 = t2 + AnimationConfig.shuffleRiffleDurationMs;
   const t4 = t3 + AnimationConfig.shuffleSquareDurationMs;
-  const t5 = t4 + AnimationConfig.shuffleFinalCutDurationMs;
+  const finalCutStart = t4 - AnimationConfig.shuffleSquareFinalCutOverlapMs;
+  const t5 = finalCutStart + AnimationConfig.shuffleFinalCutDurationMs;
+  const exitStart = t5 - AnimationConfig.shuffleExitOverlapMs;
+  const exitEnd = exitStart + AnimationConfig.dealDeckSlideDurationMs;
   return const [
     ShufflePhaseWindow(phase: ShufflePhaseId.entry, startMs: t0, endMs: t1),
     ShufflePhaseWindow(phase: ShufflePhaseId.cut, startMs: t1, endMs: t2),
     ShufflePhaseWindow(phase: ShufflePhaseId.riffle, startMs: t2, endMs: t3),
     ShufflePhaseWindow(phase: ShufflePhaseId.square, startMs: t3, endMs: t4),
-    ShufflePhaseWindow(phase: ShufflePhaseId.finalCut, startMs: t4, endMs: t5),
+    ShufflePhaseWindow(
+      phase: ShufflePhaseId.finalCut,
+      startMs: finalCutStart,
+      endMs: t5,
+    ),
+    ShufflePhaseWindow(
+      phase: ShufflePhaseId.exit,
+      startMs: exitStart,
+      endMs: exitEnd,
+    ),
   ];
 }
 
-/// Jumlah lapisan pada belahan kiri, belahan kanan, dan tumpukan tengah saat riffle.
+/// Jumlah lapisan pada belahan kiri, kanan, tengah, serta kartu terbang serentak saat riffle.
 class ShuffleRiffleCounts {
   const ShuffleRiffleCounts({
     required this.leftLayers,
@@ -51,6 +63,7 @@ class ShuffleRiffleCounts {
     required this.rightLaunched,
     required this.leftLanded,
     required this.rightLanded,
+    required this.airborneCount,
   });
 
   final int leftLayers;
@@ -60,13 +73,14 @@ class ShuffleRiffleCounts {
   final int rightLaunched;
   final int leftLanded;
   final int rightLanded;
+  final int airborneCount;
 }
 
-/// Menghitung ketebalan visual belahan kiri, kanan, dan tengah dari waktu lokal riffle.
+/// Menghitung ketebalan visual belahan kiri, kanan, tengah, dan kartu yang sedang terbang.
 ShuffleRiffleCounts computeShuffleRiffleCounts(double riffleElapsedMs) {
   const perSide = AnimationConfig.shuffleCardsPerSide;
-  const interval = AnimationConfig.shuffleRiffleSideIntervalMs;
-  const halfStep = interval ~/ 2;
+  const totalAnimated = AnimationConfig.shuffleAnimatedCards;
+  const stepMs = AnimationConfig.shuffleRiffleStepMs;
   const flightMs = AnimationConfig.shuffleRiffleCardFlightMs;
   const totalLayers = AnimationConfig.shuffleStackLayers;
   final halfMax = (totalLayers / 2).ceil();
@@ -75,14 +89,29 @@ ShuffleRiffleCounts computeShuffleRiffleCounts(double riffleElapsedMs) {
   var rightLaunched = 0;
   var leftLanded = 0;
   var rightLanded = 0;
+  var airborneCount = 0;
 
-  for (var k = 0; k < perSide; k++) {
-    final leftStart = k * interval;
-    final rightStart = k * interval + halfStep;
-    if (riffleElapsedMs >= leftStart) leftLaunched++;
-    if (riffleElapsedMs >= rightStart) rightLaunched++;
-    if (riffleElapsedMs >= leftStart + flightMs) leftLanded++;
-    if (riffleElapsedMs >= rightStart + flightMs) rightLanded++;
+  for (var step = 0; step < totalAnimated; step++) {
+    final start = step * stepMs;
+    final end = start + flightMs;
+    final isRight = step.isOdd;
+    if (riffleElapsedMs >= start) {
+      if (isRight) {
+        rightLaunched++;
+      } else {
+        leftLaunched++;
+      }
+    }
+    if (riffleElapsedMs >= end) {
+      if (isRight) {
+        rightLanded++;
+      } else {
+        leftLanded++;
+      }
+    }
+    if (riffleElapsedMs >= start && riffleElapsedMs < end) {
+      airborneCount++;
+    }
   }
 
   final leftLayers = ((perSide - leftLaunched) / perSide * halfMax)
@@ -92,9 +121,9 @@ ShuffleRiffleCounts computeShuffleRiffleCounts(double riffleElapsedMs) {
       .ceil()
       .clamp(0, halfMax);
   final landedTotal = leftLanded + rightLanded;
-  final centerLayers = landedTotal >= perSide * 2
+  final centerLayers = landedTotal >= totalAnimated
       ? totalLayers
-      : (landedTotal / (perSide * 2) * totalLayers).round().clamp(
+      : (landedTotal / totalAnimated * totalLayers).round().clamp(
           0,
           totalLayers,
         );
@@ -107,11 +136,13 @@ ShuffleRiffleCounts computeShuffleRiffleCounts(double riffleElapsedMs) {
     rightLaunched: rightLaunched,
     leftLanded: leftLanded,
     rightLanded: rightLanded,
+    airborneCount: airborneCount,
   );
 }
 
-/// Animasi kocok visual 5 fase (~2,4 detik) dengan tumpukan berlapis fisik,
-/// satu bayangan terpadu, riffle bergantian kiri-kanan, rapikan, dan potong akhir blok tebal.
+/// Animasi kocok visual 5 fase (~2,4 detik) dengan tumpukan berlapis indigo gelap,
+/// satu bayangan lembut, riffle rapi (<= 4 kartu serentak), rapikan 120 ms, dan
+/// potong akhir blok 1/3 tebal yang tumpang tindih 100 ms tanpa jeda diam.
 /// Hanya bersifat visual; tidak memengaruhi urutan atau hasil acak.
 class ShuffleAnimation extends StatefulWidget {
   const ShuffleAnimation({
@@ -178,7 +209,10 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
 
   List<_CardVisualJitter> _generateVisualJitters(int count) {
     final rng = math.Random.secure();
-    final maxDeg = AnimationConfig.shuffleJitterMaxDeg;
+    final maxDeg = math.min(
+      AnimationConfig.shuffleJitterMaxDeg,
+      AnimationConfig.shuffleRiffleMaxCardRotDeg,
+    );
     final maxPx = AnimationConfig.shuffleJitterMaxPx;
     return List<_CardVisualJitter>.generate(count, (_) {
       final deg = (rng.nextDouble() * 2.0 - 1.0) * maxDeg;
@@ -244,6 +278,8 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
     const cutEnd = entryEnd + AnimationConfig.shuffleCutDurationMs;
     const riffleEnd = cutEnd + AnimationConfig.shuffleRiffleDurationMs;
     const squareEnd = riffleEnd + AnimationConfig.shuffleSquareDurationMs;
+    const finalCutStart =
+        squareEnd - AnimationConfig.shuffleSquareFinalCutOverlapMs;
 
     if (elapsedMs < entryEnd) {
       return _buildEntryPhase(elapsedMs: elapsedMs, cacheWidth: cacheWidth);
@@ -260,14 +296,18 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
         cacheWidth: cacheWidth,
       );
     }
-    if (elapsedMs < squareEnd) {
+    if (elapsedMs < finalCutStart) {
       return _buildSquarePhase(
         localMs: elapsedMs - riffleEnd,
         cacheWidth: cacheWidth,
       );
     }
+    final squareProgress =
+        ((elapsedMs - riffleEnd) / AnimationConfig.shuffleSquareDurationMs)
+            .clamp(0.0, 1.0);
     return _buildFinalCutPhase(
-      localMs: elapsedMs - squareEnd,
+      localMs: elapsedMs - finalCutStart,
+      squareProgress: squareProgress,
       cacheWidth: cacheWidth,
     );
   }
@@ -311,13 +351,13 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
       1.0,
     );
     final t = AnimationConfig.curve.transform(raw);
-    final totalLayers = AnimationConfig.shuffleStackLayers;
-    final leftLayers = totalLayers ~/ 2;
-    final rightLayers = totalLayers - leftLayers;
+    const totalLayers = AnimationConfig.shuffleStackLayers;
+    const leftLayers = totalLayers ~/ 2;
+    const rightLayers = totalLayers - leftLayers;
     final spreadX =
         widget.cardWidth * AnimationConfig.shuffleCutSpreadFactor * t;
     final cutAngleRad = AnimationConfig.shuffleCutAngleDeg * math.pi / 180.0;
-    final rightStartY = -(leftLayers * AnimationConfig.shuffleStackLayerOffsetPx);
+    const rightStartY = -(leftLayers * AnimationConfig.shuffleStackLayerOffsetPx);
     final rightDy = lerpDouble(rightStartY, 0.0, t)!;
     final elevation = lerpDouble(0.20, 0.28, t)!;
 
@@ -365,41 +405,26 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
             AnimationConfig.shuffleRiffleInterleaveOffsetPx,
     ];
 
-    const perSide = AnimationConfig.shuffleCardsPerSide;
-    const interval = AnimationConfig.shuffleRiffleSideIntervalMs;
-    const halfStep = interval ~/ 2;
+    const totalAnimated = AnimationConfig.shuffleAnimatedCards;
+    const stepMs = AnimationConfig.shuffleRiffleStepMs;
     const flightMs = AnimationConfig.shuffleRiffleCardFlightMs;
 
     final flying = <_FlyingRiffleCard>[];
-    for (var k = 0; k < perSide; k++) {
-      final leftStart = k * interval;
-      if (localMs >= leftStart && localMs < leftStart + flightMs) {
+    for (var step = 0; step < totalAnimated; step++) {
+      final start = step * stepMs;
+      if (localMs >= start && localMs < start + flightMs) {
         flying.add(
           _FlyingRiffleCard(
-            slotIndex: k * 2,
-            isRightHalf: false,
-            startMs: leftStart,
+            slotIndex: step,
+            isRightHalf: step.isOdd,
+            startMs: start,
             cardT: AnimationConfig.curve.transform(
-              ((localMs - leftStart) / flightMs).clamp(0.0, 1.0),
-            ),
-          ),
-        );
-      }
-      final rightStart = k * interval + halfStep;
-      if (localMs >= rightStart && localMs < rightStart + flightMs) {
-        flying.add(
-          _FlyingRiffleCard(
-            slotIndex: k * 2 + 1,
-            isRightHalf: true,
-            startMs: rightStart,
-            cardT: AnimationConfig.curve.transform(
-              ((localMs - rightStart) / flightMs).clamp(0.0, 1.0),
+              ((localMs - start) / flightMs).clamp(0.0, 1.0),
             ),
           ),
         );
       }
     }
-    flying.sort((a, b) => a.startMs.compareTo(b.startMs));
 
     return [
       if (counts.centerLayers > 0)
@@ -441,7 +466,6 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
         _buildFlyingRiffleCard(
           card: card,
           spreadX: spreadX,
-          cutAngleRad: cutAngleRad,
           originLayers: math.max(
             1,
             card.isRightHalf ? counts.rightLayers : counts.leftLayers,
@@ -455,7 +479,6 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
   Widget _buildFlyingRiffleCard({
     required _FlyingRiffleCard card,
     required double spreadX,
-    required double cutAngleRad,
     required int originLayers,
     required int centerLayers,
     required int cacheWidth,
@@ -465,23 +488,20 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
     final arc = math.sin(t * math.pi);
     final jitter = _jitters[card.slotIndex];
 
-    // Lepas dari sudut dalam belahan menuju puncak tumpukan tengah dalam busur pendek.
+    // Lepas dari sudut dalam belahan, mendarat tegak lurus di satu sumbu x tengah.
     final startX = spreadSide * (spreadX - widget.cardWidth * 0.08);
     final startY = -(originLayers * AnimationConfig.shuffleStackLayerOffsetPx);
-    final endX =
-        spreadSide * AnimationConfig.shuffleRiffleInterleaveOffsetPx;
     final endY = -(centerLayers * AnimationConfig.shuffleStackLayerOffsetPx);
 
-    // Jitter acak dikalikan arc agar bernilai tepat 0 pada tumpukan diam saat awal & akhir.
-    final dx = lerpDouble(startX, endX, t)! + jitter.dx * arc;
+    final dx = lerpDouble(startX, 0.0, t)! + jitter.dx * arc;
     final dy =
         lerpDouble(startY, endY, t)! -
         arc * AnimationConfig.shuffleRiffleArcHeightPx +
         jitter.dy * arc;
-    final angleRad =
-        lerpDouble(-spreadSide * cutAngleRad, 0.0, t)! +
-        jitter.angleRad * arc;
-    final tiltXRad = -arc * 0.18;
+    final maxRotRad =
+        AnimationConfig.shuffleRiffleMaxCardRotDeg * math.pi / 180.0;
+    final angleRad = (jitter.angleRad * arc).clamp(-maxRotRad, maxRotRad);
+    final tiltXRad = -arc * 0.12;
 
     final matrix = Matrix4.identity()
       ..setEntry(3, 2, AnimationConfig.shufflePerspectiveDepth)
@@ -500,7 +520,7 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
               isFaceUp: false,
               backImageProvider: _sharedBackProvider,
               backCacheWidth: cacheWidth,
-              elevation: arc * 0.45,
+              elevation: arc * 0.40,
             ),
           ),
         ),
@@ -520,7 +540,7 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
     final squashWave = math.sin(raw * math.pi);
     final scale =
         1.0 - (1.0 - AnimationConfig.shuffleSquareScale) * squashWave;
-    final elevation = 0.22 - 0.14 * squashWave;
+    final elevation = 0.22 - 0.12 * squashWave;
 
     final interleave = <double>[
       for (var i = 0; i < AnimationConfig.shuffleStackLayers; i++)
@@ -546,20 +566,35 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
 
   List<Widget> _buildFinalCutPhase({
     required double localMs,
+    required double squareProgress,
     required int cacheWidth,
   }) {
-    final raw = (localMs / AnimationConfig.shuffleFinalCutDurationMs).clamp(
-      0.0,
-      1.0,
-    );
+    const totalMs = AnimationConfig.shuffleFinalCutDurationMs;
+    const holdMs = AnimationConfig.shuffleFinalCutHoldMs;
+    const liftMs = 80.0;
+    const slideOutEndMs = 150.0;
+    const holdEndMs = slideOutEndMs + holdMs; // 230 ms
+    const tuckEndMs = totalMs - AnimationConfig.shuffleExitOverlapMs; // 450 ms
+
     const totalLayers = AnimationConfig.shuffleStackLayers;
     final cutLayers = (totalLayers * AnimationConfig.shuffleFinalCutFraction)
         .round()
         .clamp(1, totalLayers - 1);
     final baseLayers = totalLayers - cutLayers;
 
-    if (raw >= 0.80) {
-      final bRaw = ((raw - 0.80) / 0.20).clamp(0.0, 1.0);
+    final squareRemain =
+        1.0 - AnimationConfig.curve.transform(squareProgress.clamp(0.0, 1.0));
+    final squareScale = squareProgress < 1.0
+        ? 1.0 -
+              (1.0 - AnimationConfig.shuffleSquareScale) *
+                  math.sin(squareProgress * math.pi)
+        : 1.0;
+
+    if (localMs >= tuckEndMs) {
+      final bRaw = ((localMs - tuckEndMs) / (totalMs - tuckEndMs)).clamp(
+        0.0,
+        1.0,
+      );
       final wave = math.sin(bRaw * math.pi);
       return [
         Transform.translate(
@@ -599,65 +634,101 @@ class _ShuffleAnimationState extends State<ShuffleAnimation>
     double baseElevation = 0.20;
     double baseShadowOpacity = AnimationConfig.shuffleShadowMaxOpacity;
 
-    if (raw < 0.22) {
-      final t = AnimationConfig.curve.transform((raw / 0.22).clamp(0.0, 1.0));
-      cutDy = lerpDouble(cutStartY, cutLiftedY, t)!;
-      cutElevation = lerpDouble(0.20, 0.72, t)!;
-      cutShadowOpacity = AnimationConfig.shuffleShadowMaxOpacity * t;
-    } else if (raw < 0.48) {
-      final t = AnimationConfig.curve.transform(
-        ((raw - 0.22) / 0.26).clamp(0.0, 1.0),
+    if (localMs < slideOutEndMs) {
+      // Angkat dan geser ke samping dimulai serentak sejak awal agar tanpa jeda diam.
+      final liftT = AnimationConfig.curve.transform(
+        (localMs / liftMs).clamp(0.0, 1.0),
       );
-      cutDx = lerpDouble(0.0, cutSpreadX, t)!;
+      final slideT = AnimationConfig.curve.transform(
+        (localMs / slideOutEndMs).clamp(0.0, 1.0),
+      );
+      cutDx = lerpDouble(0.0, cutSpreadX, slideT)!;
+      cutDy = lerpDouble(cutStartY, cutLiftedY, liftT)!;
+      cutAngle = cutAngleRad * slideT;
+      cutElevation = lerpDouble(0.20, 0.72, liftT)!;
+      cutShadowOpacity = AnimationConfig.shuffleShadowMaxOpacity * liftT;
+      baseDx = lerpDouble(0.0, baseShiftX, slideT)!;
+      baseDy = lerpDouble(0.0, -8.0, slideT)!;
+      baseElevation = lerpDouble(0.20, 0.42, slideT)!;
+    } else if (localMs < holdEndMs) {
+      // Tahan 80 ms agar blok 1/3 atas yang tebal terbaca jelas di samping tumpukan.
+      cutDx = cutSpreadX;
       cutDy = cutLiftedY;
-      cutAngle = cutAngleRad * t;
+      cutAngle = cutAngleRad;
       cutElevation = 0.72;
-      baseDx = lerpDouble(0.0, baseShiftX, t)!;
-      baseDy = lerpDouble(0.0, -10.0, t)!;
-      baseElevation = lerpDouble(0.20, 0.42, t)!;
+      baseDx = baseShiftX;
+      baseDy = -8.0;
+      baseElevation = 0.42;
     } else {
       final t = AnimationConfig.curve.transform(
-        ((raw - 0.48) / 0.32).clamp(0.0, 1.0),
+        ((localMs - holdEndMs) / (tuckEndMs - holdEndMs)).clamp(0.0, 1.0),
       );
       cutDx = lerpDouble(cutSpreadX, 0.0, t)!;
       cutDy = lerpDouble(cutLiftedY, 0.0, t)!;
       cutAngle = cutAngleRad * (1.0 - t);
       cutElevation = lerpDouble(0.72, 0.22, t)!;
       baseDx = lerpDouble(baseShiftX, 0.0, t)!;
-      baseDy = lerpDouble(-10.0, -(cutLayers * offsetPx), t)!;
+      baseDy = lerpDouble(-8.0, -(cutLayers * offsetPx), t)!;
       baseElevation = lerpDouble(0.42, 0.20, t)!;
       baseShadowOpacity = AnimationConfig.shuffleShadowMaxOpacity * (1.0 - t);
     }
+
+    final baseInterleave = squareRemain > 0.001
+        ? <double>[
+            for (var i = 0; i < baseLayers; i++)
+              (i.isEven ? -1.0 : 1.0) *
+                  AnimationConfig.shuffleRiffleInterleaveOffsetPx *
+                  squareRemain,
+          ]
+        : const <double>[];
+    final cutInterleave = squareRemain > 0.001
+        ? <double>[
+            for (var i = 0; i < cutLayers; i++)
+              ((baseLayers + i).isEven ? -1.0 : 1.0) *
+                  AnimationConfig.shuffleRiffleInterleaveOffsetPx *
+                  squareRemain,
+          ]
+        : const <double>[];
 
     final baseWidget = _transformedStack(
       dx: baseDx,
       dy: baseDy,
       angleRad: 0.0,
-      child: DeckStackView(
-        cardWidth: widget.cardWidth,
-        layerCount: baseLayers,
-        elevation: baseElevation,
-        shadowMaxOpacity: baseShadowOpacity,
-        backImageProvider: _sharedBackProvider,
-        backCacheWidth: cacheWidth,
+      child: Transform.scale(
+        scale: squareScale,
+        child: DeckStackView(
+          cardWidth: widget.cardWidth,
+          layerCount: baseLayers,
+          elevation: baseElevation,
+          shadowMaxOpacity: baseShadowOpacity,
+          interleaveOffsetsPx: baseInterleave,
+          backImageProvider: _sharedBackProvider,
+          backCacheWidth: cacheWidth,
+        ),
       ),
     );
     final cutWidget = _transformedStack(
       dx: cutDx,
       dy: cutDy,
       angleRad: cutAngle,
-      child: DeckStackView(
-        cardWidth: widget.cardWidth,
-        layerCount: cutLayers,
-        elevation: cutElevation,
-        shadowMaxOpacity: cutShadowOpacity,
-        backImageProvider: _sharedBackProvider,
-        backCacheWidth: cacheWidth,
+      child: Transform.scale(
+        scale: squareScale,
+        child: DeckStackView(
+          cardWidth: widget.cardWidth,
+          layerCount: cutLayers,
+          elevation: cutElevation,
+          shadowMaxOpacity: cutShadowOpacity,
+          interleaveOffsetsPx: cutInterleave,
+          backImageProvider: _sharedBackProvider,
+          backCacheWidth: cacheWidth,
+        ),
       ),
     );
 
-    // Setelah terpisah ke samping (>= 0.48), blok potong dipindahkan ke bawah sisa tumpukan.
-    return raw >= 0.48 ? [cutWidget, baseWidget] : [baseWidget, cutWidget];
+    // Setelah tahan di samping (>= 250 ms), blok potong dipindahkan ke bawah tumpukan asli.
+    return localMs >= holdEndMs
+        ? [cutWidget, baseWidget]
+        : [baseWidget, cutWidget];
   }
 
   Widget _transformedStack({
