@@ -8,6 +8,7 @@ import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../models/drawn_card.dart';
 import 'card_grid.dart';
+import 'deck_stack_view.dart';
 import 'tarot_card_view.dart';
 
 /// Rencana penerbangan satu kartu saat animasi sebar v2.
@@ -150,14 +151,19 @@ DealSchedule buildDealSchedule({
       ? (targetSpan - maxDurationMs) / rawLastStart
       : 1.0;
 
+  // Kartu pertama mulai keluar 100 ms sebelum tumpukan tiba di tepi atas agar transisi menyatu.
+  final firstCardStartMs = math.max(
+    0,
+    AnimationConfig.dealDeckSlideDurationMs -
+        AnimationConfig.dealFirstCardOverlapMs,
+  );
   final plans = <DealCardPlan>[];
-  var lastLaunchMs = AnimationConfig.dealDeckSlideDurationMs;
+  var lastLaunchMs = firstCardStartMs;
   var lastLandMs = AnimationConfig.dealDeckSlideDurationMs;
 
   for (var k = 0; k < visibleIndices.length; k++) {
     final idx = visibleIndices[k];
-    final startMs =
-        AnimationConfig.dealDeckSlideDurationMs + (rawStarts[k] * scale).round();
+    final startMs = firstCardStartMs + (rawStarts[k] * scale).round();
     final durationMs = durations[k];
     final targetRect = metrics
         .cardRectInGrid(idx)
@@ -300,6 +306,18 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
     widget.onSkip();
   }
 
+  Offset _deckCenterAt(double ms, Size size, DealSchedule schedule) {
+    final slideDuration = AnimationConfig.dealDeckSlideDurationMs;
+    final startCenter = Offset(size.width / 2, size.height / 2);
+    if (slideDuration <= 0 || ms >= slideDuration) {
+      return schedule.topDeckCenter;
+    }
+    final t = AnimationConfig.dealDeckSlideCurve.transform(
+      (ms / slideDuration).clamp(0.0, 1.0),
+    );
+    return Offset.lerp(startCenter, schedule.topDeckCenter, t)!;
+  }
+
   @override
   void dispose() {
     _controller.removeListener(_onTick);
@@ -335,8 +353,20 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
                 final double deckCardWidth;
                 final double deckElevation;
 
+                final totalCards = math.max(1, schedule.plans.length);
+                var launchedCount = 0;
+                for (final plan in schedule.plans) {
+                  if (elapsedMs >= plan.startMs) launchedCount++;
+                }
+                final remainingRatio =
+                    (totalCards - launchedCount) / totalCards;
+                stackLayers = math.max(
+                  1,
+                  (remainingRatio * AnimationConfig.shuffleStackLayers).ceil(),
+                );
+
                 if (elapsedMs < slideDuration) {
-                  final t = AnimationConfig.curve.transform(
+                  final t = AnimationConfig.dealDeckSlideCurve.transform(
                     (elapsedMs / slideDuration).clamp(0.0, 1.0),
                   );
                   final startCenter = Offset(size.width / 2, size.height / 2);
@@ -351,20 +381,11 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
                     t,
                   )!;
                   deckOpacity = 1.0;
-                  stackLayers = 5;
-                  deckElevation = lerpDouble(0.7, 0.35, t)!;
+                  deckElevation = lerpDouble(0.32, 0.12, t)!;
                 } else {
                   deckCenter = schedule.topDeckCenter;
                   deckCardWidth = metrics.cardWidth;
-                  deckElevation = 0.35;
-                  final totalCards = math.max(1, schedule.plans.length);
-                  var launchedCount = 0;
-                  for (final plan in schedule.plans) {
-                    if (elapsedMs >= plan.startMs) launchedCount++;
-                  }
-                  final remainingRatio =
-                      (totalCards - launchedCount) / totalCards;
-                  stackLayers = math.max(1, (remainingRatio * 5).ceil());
+                  deckElevation = 0.12;
 
                   if (elapsedMs >= schedule.lastLaunchMs) {
                     final fadeRaw =
@@ -390,25 +411,16 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
                         height: deckCardHeight,
                         child: Opacity(
                           opacity: deckOpacity.clamp(0.0, 1.0),
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              for (var b = 0; b < stackLayers; b++)
-                                Positioned(
-                                  left: (b - stackLayers / 2) * 0.7,
-                                  top: -b * 1.4,
-                                  width: deckCardWidth,
-                                  height: deckCardHeight,
-                                  child: TarotCardView(
-                                    isFaceUp: false,
-                                    backImageProvider: _sharedBackProvider,
-                                    backCacheWidth: cacheWidth,
-                                    elevation: b == stackLayers - 1
-                                        ? deckElevation
-                                        : 0.15,
-                                  ),
-                                ),
-                            ],
+                          child: DeckStackView(
+                            cardWidth: deckCardWidth,
+                            layerCount: stackLayers,
+                            elevation: deckElevation,
+                            layerOffsetPx:
+                                AnimationConfig.shuffleStackLayerOffsetPx *
+                                (deckCardWidth /
+                                    AnimationConfig.shuffleDeckCardWidth),
+                            backImageProvider: _sharedBackProvider,
+                            backCacheWidth: cacheWidth,
                           ),
                         ),
                       ),
@@ -421,7 +433,11 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
                         _buildFlyingCard(
                           plan: plan,
                           elapsedMs: elapsedMs,
-                          startCenter: schedule.topDeckCenter,
+                          startCenter: _deckCenterAt(
+                            plan.startMs.toDouble(),
+                            size,
+                            schedule,
+                          ),
                           cacheWidth: cacheWidth,
                         ),
                   ],
