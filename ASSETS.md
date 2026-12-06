@@ -29,9 +29,9 @@
 
 | Aset | Lokasi | Catatan | Lisensi |
 | --- | --- | --- | --- |
-| Punggung kartu (`back.webp`) | `assets/cards/back.webp` | Disediakan pemilik proyek | belum diverifikasi |
-| Tekstur meja (`table.webp`) | `assets/table/table.webp` | Disediakan pemilik proyek | belum diverifikasi |
-| Ikon aplikasi (`app_icon.ico`) | `windows/runner/resources/app_icon.ico` | Dikonversi dari `design/logo_source.jpg` (multi-ukuran 16–256 px, Tahap 3.6) | belum diverifikasi |
+| Punggung kartu (`back.webp`) | `assets/cards/back.webp` | Dibuat oleh penulis proyek dengan Google Gemini dari prompt penulis | Produk: [isi]. Ketentuan output: [belum diverifikasi / sudah diverifikasi pada TANGGAL] |
+| Tekstur meja (`table.webp`) | `assets/table/table.webp` | Dibuat oleh penulis proyek dengan Google Gemini dari prompt penulis | Produk: [isi]. Ketentuan output: [belum diverifikasi / sudah diverifikasi pada TANGGAL] |
+| Ikon aplikasi (`app_icon.ico`) | `windows/runner/resources/app_icon.ico` | Dibuat oleh penulis proyek dengan Google Gemini dari prompt penulis; dikonversi dari `design/logo_source.jpg` (multi-ukuran 16–256 px, Tahap 3.6) | Produk: [isi]. Ketentuan output: [belum diverifikasi / sudah diverifikasi pada TANGGAL] |
 
 ---
 

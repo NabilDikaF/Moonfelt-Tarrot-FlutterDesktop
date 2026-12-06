@@ -57,7 +57,8 @@ abstract final class AppConstants {
       '(Freesound #564183, https://freesound.org/people/F.M.Audio/sounds/564183/) '
       '— lisensi: CC BY 4.0; difilter, dipotong, dipercepat, dinormalisasi. '
       'Suara CC0: \'Shuffling cards (riffle) 03\' oleh VKProduktion (#217503) & '
-      '\'flipCard\' oleh Splashdust (#84322) — dipotong, digabung, dinormalisasi.';
+      '\'flipCard\' oleh Splashdust (#84322) — dipotong, digabung, dinormalisasi.'
+      ' Punggung kartu, tekstur meja, dan ikon dibuat dengan bantuan AI (Google Gemini).';
 
   static const List<({String label, String text, String? url})>
   assetCreditsEntries = [
@@ -117,6 +118,13 @@ abstract final class AppConstants {
           "'Shuffling cards (riffle) 03' oleh VKProduktion (Freesound #217503) & "
           "'flipCard' oleh Splashdust (Freesound #84322) — CC0 1.0 "
           '(dipotong, digabung, dan dinormalisasi).',
+      url: null,
+    ),
+    (
+      label: 'Aset AI',
+      text:
+          'Punggung kartu, tekstur meja, dan ikon dibuat dengan bantuan AI '
+          '(Google Gemini).',
       url: null,
     ),
   ];
