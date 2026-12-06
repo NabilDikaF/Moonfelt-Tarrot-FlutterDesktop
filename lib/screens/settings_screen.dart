@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../providers/app_providers.dart';
+import '../models/app_settings.dart';
 import '../widgets/app_back_button.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_choice_chips.dart';
@@ -190,6 +191,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                             delaySec: settings.cleanModeDelaySec,
                                             onChanged: notifier.setCleanModeDelaySec,
                                           ),
+                                          const _SubtleSeparator(),
+                                          _SettingToggleRow(
+                                            title: 'Efek Suara',
+                                            subtitle:
+                                                'Putar suara kocok kartu saat bermain (default mati)',
+                                            value: settings.sfxEnabled,
+                                            onChanged: notifier.setSfxEnabled,
+                                          ),
+                                          const SizedBox(height: AppTheme.spaceXs),
+                                          _VolumeSliderRow(
+                                            volume: settings.sfxVolume,
+                                            enabled: settings.sfxEnabled,
+                                            onChanged: notifier.setSfxVolume,
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -310,7 +325,7 @@ class _SubtleSeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceSm),
+      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
       height: 1,
       color: AppTheme.glassHighlight,
     );
@@ -409,6 +424,64 @@ class _DelayStepperRow extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _VolumeSliderRow extends StatelessWidget {
+  const _VolumeSliderRow({
+    required this.volume,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final double volume;
+  final bool enabled;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (AppSettings.clampSfxVolume(volume) * 100).round();
+
+    return Opacity(
+      opacity: enabled ? 1.0 : 0.45,
+      child: Row(
+        children: [
+          const Text('Volume Suara', style: AppTheme.captionStyle),
+          const SizedBox(width: AppTheme.spaceMd),
+          Expanded(
+            child: SizedBox(
+              height: 28,
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 3,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                  overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                ),
+                child: Slider(
+                  key: const Key('sfx_volume_slider'),
+                  value: AppSettings.clampSfxVolume(volume),
+                  min: AppConstants.minSfxVolume,
+                  max: AppConstants.maxSfxVolume,
+                  divisions: 20,
+                  activeColor: AppTheme.accent,
+                  inactiveColor: AppTheme.toggleTrackOff,
+                  onChanged: enabled ? onChanged : null,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: AppTheme.spaceSm),
+          SizedBox(
+            width: 40,
+            child: Text(
+              '$percent%',
+              textAlign: TextAlign.right,
+              style: AppTheme.captionStyle,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

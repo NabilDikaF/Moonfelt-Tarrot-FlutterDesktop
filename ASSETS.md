@@ -33,4 +33,16 @@
 | Tekstur meja (`table.webp`) | `assets/table/table.webp` | Disediakan pemilik proyek | belum diverifikasi |
 | Ikon aplikasi (`app_icon.ico`) | `windows/runner/resources/app_icon.ico` | Disediakan pemilik proyek (Tahap 3.6) | belum diverifikasi |
 
+---
+
+## Audio (Efek Suara — Tahap 3.4)
+
+- **Title:** Shuffling cards (riffle) 03.WAV
+- **Creator:** VKProduktion
+- **Source:** https://freesound.org/people/VKProduktion/sounds/217503/
+- **License:** CC0 1.0 Universal (Public Domain Dedication)
+- **Changes:** Dipotong, diturunkan dari 96 kHz ke 48 kHz (16-bit mono PCM WAV), dan disusun ke durasi 2220 ms agar selaras dengan fase animasi kocok (`entry`, `cut`, `riffle`, `square`, `finalCut`). Berkas mentah disimpan lokal di `design/217503__vkproduktion__shuffling-cards-riffle-03.wav`.
+- **Lokasi:** `assets/audio/shuffle.wav`
+- **Efek suara lain (`klik`, `flip`):** belum tersedia.
+
 > Catatan: Status lisensi aset bertanda **belum diverifikasi** wajib dipastikan dan kolom **Accessed** dilengkapi sebelum repositori dipublikasikan atau didistribusikan.

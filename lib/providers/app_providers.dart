@@ -8,6 +8,7 @@ import '../logic/meaning_repository.dart';
 import '../logic/reading_controller.dart';
 import '../models/app_settings.dart';
 import '../models/tarot_card.dart';
+import '../services/audio_service.dart';
 import '../services/settings_service.dart';
 import '../services/window_service.dart';
 
@@ -20,6 +21,14 @@ final settingsServiceProvider = Provider<SettingsService>(
 final windowServiceProvider = Provider<WindowService>((ref) {
   final service = WindowService();
   ref.onDispose(service.dispose);
+  return service;
+});
+
+final audioServiceProvider = Provider<AudioService>((ref) {
+  final service = AudioService();
+  ref.onDispose(() {
+    service.dispose();
+  });
   return service;
 });
 
@@ -82,6 +91,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setCleanModeDelaySec(int seconds) async {
     state = state.copyWith(cleanModeDelaySec: seconds);
+    await ref.read(settingsServiceProvider).save(state);
+  }
+
+  Future<void> setSfxEnabled(bool value) async {
+    state = state.copyWith(sfxEnabled: value);
+    await ref.read(settingsServiceProvider).save(state);
+  }
+
+  Future<void> setSfxVolume(double value) async {
+    state = state.copyWith(sfxVolume: value);
     await ref.read(settingsServiceProvider).save(state);
   }
 }

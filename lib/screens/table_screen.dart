@@ -11,6 +11,7 @@ import '../config/app_theme.dart';
 import '../logic/reading_controller.dart';
 import '../models/app_settings.dart';
 import '../providers/app_providers.dart';
+import '../services/audio_service.dart';
 import '../widgets/app_back_button.dart';
 import '../widgets/app_button.dart';
 import '../widgets/card_grid.dart';
@@ -68,6 +69,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
   bool _startedInitialReading = false;
   int _lastGeneration = -1;
   int _dealSetupGeneration = -1;
+  int _lastShuffleAudioGeneration = -1;
+  AudioService? _audioService;
   Timer? _cleanModeTimer;
   bool _isCleanHidden = false;
   bool _showExitConfirmation = false;
@@ -76,6 +79,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
 
   @override
   void dispose() {
+    _audioService?.stopShuffle();
     _cleanModeTimer?.cancel();
     _cancelAllFlights();
     _gridScrollController.dispose();
@@ -276,6 +280,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
     if (!state.canReshuffle || deckLoad == null) {
       return;
     }
+    _audioService?.stopShuffle();
     _cancelAllFlights();
     _flipCompletedSlots.clear();
     _hiddenDuringDeal.clear();
@@ -288,6 +293,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
   }
 
   void _exitToMenuNow() {
+    _audioService?.stopShuffle();
     _cleanModeTimer?.cancel();
     _cleanModeTimer = null;
     _cancelAllFlights();
@@ -416,6 +422,20 @@ class _TableScreenState extends ConsumerState<TableScreen>
     final meaningsResult = meaningsLoad.asData?.value;
     final readingState = ref.watch(readingProvider);
     final settings = ref.watch(settingsProvider);
+    _audioService = ref.read(audioServiceProvider);
+
+    if (readingState.phase == ReadingPhase.shuffling &&
+        _lastShuffleAudioGeneration != readingState.readingGeneration) {
+      _lastShuffleAudioGeneration = readingState.readingGeneration;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final currentSettings = ref.read(settingsProvider);
+        _audioService?.playShuffle(
+          enabled: currentSettings.sfxEnabled,
+          volume: currentSettings.sfxVolume,
+        );
+      });
+    }
 
     if (settings.cleanMode != _cleanModeConfigured ||
         settings.cleanModeDelaySec != _lastCleanDelaySec) {

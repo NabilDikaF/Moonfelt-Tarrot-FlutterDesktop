@@ -13,6 +13,10 @@ abstract final class AppConstants {
   static const int defaultCleanModeDelaySec = 5;
   static const int minCleanModeDelaySec = 2;
   static const int maxCleanModeDelaySec = 30;
+  static const bool defaultSfxEnabled = false;
+  static const double defaultSfxVolume = 0.5;
+  static const double minSfxVolume = 0.0;
+  static const double maxSfxVolume = 1.0;
 
   static const double minWindowWidth = 1280.0;
   static const double minWindowHeight = 720.0;
@@ -31,6 +35,9 @@ abstract final class AppConstants {
   static const String meaningsEnAsset = 'assets/data/meanings_en.json';
   static const String cardBackAsset = 'assets/cards/back.webp';
   static const String tableBackgroundAsset = 'assets/table/table.webp';
+
+  // `audioplayers` `AssetSource` otomatis menambahkan awalan `assets/`.
+  static const String shuffleSfxAsset = 'audio/shuffle.wav';
 
   static const String assetCreditsText =
       "Desain kartu tarot: '78 Tarot Cards' oleh Ashley L. "
