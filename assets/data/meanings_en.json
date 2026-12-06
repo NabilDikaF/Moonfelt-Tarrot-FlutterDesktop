@@ -137,13 +137,13 @@
       "name": "Ace of Wands",
       "keywords": ["creative spark", "initial drive", "enthusiasm"],
       "upright": "A hand emerging from a cloud to grasp a sprouting wand ignites fresh energy to get moving. Warm creative momentum is alive here, though an early spark still relies on concrete follow-through so it does not fade.",
-      "reversed": "Fresh ideas may already be forming in mind, yet the drive to begin remains held back by doubt or tiredness. The first step does not yet look clear enough to take right away."
+      "reversed": "Fresh ideas may already be taking shape in the mind, yet the drive to begin remains held back by doubt or tiredness. The first step does not yet look clear enough to take right away."
     },
     "wands_02": {
       "name": "Two of Wands",
       "keywords": ["planning", "broad vision", "decision"],
       "upright": "Standing atop battlements while cradling a small globe, the figure gazes across open terrain to weigh what comes next. Thoughtful plans are taking shape in safety before courage is tested beyond familiar walls.",
-      "reversed": "Plans can linger at the thinking stage out of reluctance to leave familiar ground. Too many possible routes sometimes push the decision to step out even further away."
+      "reversed": "Plans can linger at the thinking stage out of reluctance to leave familiar ground. Too many possible routes sometimes delay the step out even further."
     },
     "wands_03": {
       "name": "Three of Wands",
@@ -161,7 +161,7 @@
       "name": "Five of Wands",
       "keywords": ["competition", "friction", "clashing ideas"],
       "upright": "Five figures swinging staves in noisy confusion look less like genuine hostility and more like lively sparring over ideas. Clashing opinions can drain energy, yet they sharpen thinking when handled without oversized ego.",
-      "reversed": "Disagreements may be kept quiet to preserve the peace, or gradually easing after a long discussion. Tension held in too tightly can still weigh on things if left lingering."
+      "reversed": "Disagreements may be kept quiet to preserve the peace, or may gradually ease after a long discussion. Tension held in too tightly can still weigh heavily if it drags on."
     },
     "wands_06": {
       "name": "Six of Wands",
