@@ -7,23 +7,26 @@ import 'app_theme.dart';
 abstract final class AnimationConfig {
   static const int shuffleStackLayers = 12;
   static const double shuffleStackLayerOffsetPx = 1.4;
-  static const double shuffleStackEdgeStrokePx = 0.5;
+  static const double shuffleStackEdgeStrokePx = 0.6;
+  static const int shuffleStackEdgeLineStep = 3;
   static const double shuffleShadowMaxOpacity = 0.35;
 
-  static const int shuffleEntryDurationMs = 180;
-  static const int shuffleCutDurationMs = 250;
+  static const int shuffleEntryDurationMs = 160;
+  static const int shuffleCutDurationMs = 240;
   static const int shuffleRiffleDurationMs = 1350;
   static const int shuffleSquareDurationMs = 120;
   static const int shuffleSquareFinalCutOverlapMs = 100;
   static const int shuffleFinalCutDurationMs = 600;
   static const int shuffleFinalCutHoldMs = 80;
+  static const int shuffleExitOverlapMs = 150;
   static const int shuffleDurationMs =
       shuffleEntryDurationMs +
       shuffleCutDurationMs +
       shuffleRiffleDurationMs +
       shuffleSquareDurationMs -
       shuffleSquareFinalCutOverlapMs +
-      shuffleFinalCutDurationMs;
+      shuffleFinalCutDurationMs -
+      shuffleExitOverlapMs;
 
   static const int shuffleCardsPerSide = 12;
   static const int shuffleAnimatedCards = shuffleCardsPerSide * 2;
@@ -67,7 +70,7 @@ abstract final class AnimationConfig {
 
   static const int dealDeckSlideDurationMs = 450;
   static const int dealFirstCardOverlapMs = 100;
-  static const Curve dealDeckSlideCurve = Curves.easeInOutCubic;
+  static const Curve dealDeckSlideCurve = Curves.easeInOutQuad;
   static const double dealDeckPeekFraction = 0.45;
   static const int dealCardFlightMinMs = 260;
   static const int dealCardFlightMaxMs = 320;

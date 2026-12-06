@@ -10,12 +10,12 @@ import 'package:arcana_table/widgets/tarot_card_view.dart';
 void main() {
   group('ShuffleAnimation', () {
     test(
-      'phase transitions have zero dead gaps > 100ms and total <= 2400ms',
+      'phase transitions including exit have zero dead gaps > 100ms and shuffle <= 2400ms',
       () {
         final windows = buildShufflePhaseWindows();
-        expect(windows.length, 5);
+        expect(windows.length, 6);
         expect(windows.first.startMs, 0);
-        expect(windows.last.endMs, AnimationConfig.shuffleDurationMs);
+        expect(windows.last.phase, ShufflePhaseId.exit);
         expect(AnimationConfig.shuffleDurationMs, lessThanOrEqualTo(2400));
 
         for (var i = 1; i < windows.length; i++) {
@@ -25,10 +25,31 @@ void main() {
 
         final square = windows[3];
         final finalCut = windows[4];
+        final exit = windows[5];
         expect(
           finalCut.startMs,
           square.endMs - AnimationConfig.shuffleSquareFinalCutOverlapMs,
         );
+        expect(
+          exit.startMs,
+          finalCut.endMs - AnimationConfig.shuffleExitOverlapMs,
+        );
+        expect(finalCut.endMs, lessThanOrEqualTo(2400));
+      },
+    );
+
+    test(
+      'deck edge colors are cool indigo without warm/brown tones and divider is every 3rd layer',
+      () {
+        for (final c in const [
+          AppTheme.deckEdgeBottomFill,
+          AppTheme.deckEdgeTopFill,
+          AppTheme.deckEdgeLine,
+        ]) {
+          expect(c.b, greaterThan(c.r));
+        }
+        expect(AppTheme.deckEdgeLine.a, lessThanOrEqualTo(0.16));
+        expect(AnimationConfig.shuffleStackEdgeLineStep, 3);
       },
     );
 
@@ -109,7 +130,7 @@ void main() {
         expect(find.byType(DeckStackView), findsWidgets);
         expect(completions, 0);
 
-        for (final stepMs in [150, 350, 450, 450, 400, 350]) {
+        for (final stepMs in [150, 300, 450, 450, 400, 350]) {
           await tester.pump(Duration(milliseconds: stepMs));
           expect(
             tester.widgetList<TarotCardView>(find.byType(TarotCardView)).length,
@@ -118,7 +139,7 @@ void main() {
           expect(completions, 0);
         }
 
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 250));
         await tester.pumpAndSettle();
 
         expect(completions, 1);

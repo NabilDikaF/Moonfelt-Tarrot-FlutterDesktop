@@ -399,6 +399,15 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
                 }
 
                 final deckCardHeight = deckCardWidth / AppConstants.cardAspectRatio;
+                final settleWave =
+                    elapsedMs < AnimationConfig.shuffleExitOverlapMs
+                    ? math.sin(
+                        (elapsedMs / AnimationConfig.shuffleExitOverlapMs)
+                                .clamp(0.0, 1.0) *
+                            math.pi,
+                      )
+                    : 0.0;
+                final deckSettleScale = 1.0 - 0.015 * settleWave;
 
                 return Stack(
                   clipBehavior: Clip.none,
@@ -411,16 +420,19 @@ class _DealAnimationOverlayState extends State<DealAnimationOverlay>
                         height: deckCardHeight,
                         child: Opacity(
                           opacity: deckOpacity.clamp(0.0, 1.0),
-                          child: DeckStackView(
-                            cardWidth: deckCardWidth,
-                            layerCount: stackLayers,
-                            elevation: deckElevation,
-                            layerOffsetPx:
-                                AnimationConfig.shuffleStackLayerOffsetPx *
-                                (deckCardWidth /
-                                    AnimationConfig.shuffleDeckCardWidth),
-                            backImageProvider: _sharedBackProvider,
-                            backCacheWidth: cacheWidth,
+                          child: Transform.scale(
+                            scale: deckSettleScale,
+                            child: DeckStackView(
+                              cardWidth: deckCardWidth,
+                              layerCount: stackLayers,
+                              elevation: deckElevation,
+                              layerOffsetPx:
+                                  AnimationConfig.shuffleStackLayerOffsetPx *
+                                  (deckCardWidth /
+                                      AnimationConfig.shuffleDeckCardWidth),
+                              backImageProvider: _sharedBackProvider,
+                              backCacheWidth: cacheWidth,
+                            ),
                           ),
                         ),
                       ),
