@@ -211,7 +211,8 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
     final vMargin = math.max(16.0, constraints.maxHeight * 0.028);
     const outerPadding = AppTheme.spaceLg;
     final spacing = count >= 6 ? AppTheme.spaceSm + 2 : AppTheme.spaceMd;
-    const captionHeight = 48.0;
+    const captionHeight =
+        AppTheme.cardCaptionBlockHeight + AppTheme.spaceSm;
 
     final availW = math.max(240.0, constraints.maxWidth - outerPadding * 2);
     final availH = math.max(
@@ -237,6 +238,7 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (var i = 0; i < count; i++) ...[
               if (i > 0) SizedBox(width: spacing),
@@ -637,9 +639,9 @@ class _FocusedCardSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final captionText = drawnCard.reversed
-        ? '$displayName (${AppConstants.reversedLabelForLanguage(language)})'
-        : displayName;
+    final reversedTag = drawnCard.reversed
+        ? '(${AppConstants.reversedLabelForLanguage(language).toUpperCase()})'
+        : null;
 
     return SizedBox(
       width: cardWidth,
@@ -664,18 +666,35 @@ class _FocusedCardSlot extends StatelessWidget {
           ),
           const SizedBox(height: AppTheme.spaceSm),
           SizedBox(
-            height: 36,
+            height: AppTheme.cardCaptionBlockHeight,
             child: AnimatedOpacity(
               opacity: showCaption ? 1.0 : 0.0,
               duration: AnimationConfig.captionFadeDuration,
               curve: AnimationConfig.curve,
-              child: Center(
-                child: Text(
-                  captionText.toUpperCase(),
-                  style: AppTheme.cardCaptionStyle,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      displayName.toUpperCase(),
+                      style: AppTheme.cardCaptionStyle,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      softWrap: true,
+                    ),
+                    if (reversedTag != null) ...[
+                      const SizedBox(height: AppTheme.cardCaptionOrientationGap),
+                      Text(
+                        reversedTag,
+                        style: AppTheme.cardCaptionReversedStyle,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),

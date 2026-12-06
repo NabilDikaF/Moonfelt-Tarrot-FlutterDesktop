@@ -70,7 +70,8 @@ class DeckStackView extends StatelessWidget {
                   layerOffsetPx: layerOffsetPx,
                   cornerRadius: AppTheme.cardRadius,
                   strokeWidth: AnimationConfig.shuffleStackEdgeStrokePx,
-                  fillColor: AppTheme.deckEdgeFill,
+                  bottomFillColor: AppTheme.deckEdgeBottomFill,
+                  topFillColor: AppTheme.deckEdgeTopFill,
                   edgeColor: AppTheme.deckEdgeLine,
                   interleaveOffsetsPx: interleaveOffsetsPx,
                 ),
@@ -100,7 +101,8 @@ class _DeckLayersPainter extends CustomPainter {
     required this.layerOffsetPx,
     required this.cornerRadius,
     required this.strokeWidth,
-    required this.fillColor,
+    required this.bottomFillColor,
+    required this.topFillColor,
     required this.edgeColor,
     required this.interleaveOffsetsPx,
   });
@@ -109,23 +111,24 @@ class _DeckLayersPainter extends CustomPainter {
   final double layerOffsetPx;
   final double cornerRadius;
   final double strokeWidth;
-  final Color fillColor;
+  final Color bottomFillColor;
+  final Color topFillColor;
   final Color edgeColor;
   final List<double> interleaveOffsetsPx;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fillPaint = Paint()
-      ..color = fillColor
-      ..style = PaintingStyle.fill;
+    final fillPaint = Paint()..style = PaintingStyle.fill;
     final edgePaint = Paint()
       ..color = edgeColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     final radius = Radius.circular(cornerRadius);
 
-    // Gambar lapisan bawah ke atas (kecuali kartu paling atas yang memakai widget gambar).
+    // Gambar lapisan bawah ke atas (lapisan bawah sedikit lebih gelap).
     for (var i = 0; i < layerCount - 1; i++) {
+      final ratio = layerCount > 2 ? i / (layerCount - 2) : 1.0;
+      fillPaint.color = Color.lerp(bottomFillColor, topFillColor, ratio)!;
       final dx = i < interleaveOffsetsPx.length ? interleaveOffsetsPx[i] : 0.0;
       final dy = -i * layerOffsetPx;
       final rrect = RRect.fromRectAndRadius(
@@ -143,7 +146,8 @@ class _DeckLayersPainter extends CustomPainter {
         oldDelegate.layerOffsetPx != layerOffsetPx ||
         oldDelegate.cornerRadius != cornerRadius ||
         oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.fillColor != fillColor ||
+        oldDelegate.bottomFillColor != bottomFillColor ||
+        oldDelegate.topFillColor != topFillColor ||
         oldDelegate.edgeColor != edgeColor ||
         oldDelegate.interleaveOffsetsPx.length != interleaveOffsetsPx.length) {
       return true;
