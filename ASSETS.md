@@ -31,6 +31,6 @@
 | --- | --- | --- | --- |
 | Punggung kartu (`back.webp`) | `assets/cards/back.webp` | Disediakan pemilik proyek | belum diverifikasi |
 | Tekstur meja (`table.webp`) | `assets/table/table.webp` | Disediakan pemilik proyek | belum diverifikasi |
-| Ikon aplikasi (`app_icon.ico`) | `windows/runner/resources/app_icon.ico` | Disediakan pemilik proyek (Tahap 3.6) | belum diverifikasi |
+| Ikon aplikasi (`app_icon.ico`) | `windows/runner/resources/app_icon.ico` | Dikonversi dari `assets/logo/logo.jpg` (multi-ukuran 16–256 px, Tahap 3.6) | belum diverifikasi |
 
 > Catatan: Status lisensi aset bertanda **belum diverifikasi** wajib dipastikan dan kolom **Accessed** dilengkapi sebelum repositori dipublikasikan atau didistribusikan.
