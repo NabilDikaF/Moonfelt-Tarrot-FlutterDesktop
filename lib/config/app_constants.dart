@@ -13,6 +13,10 @@ abstract final class AppConstants {
   static const int defaultCleanModeDelaySec = 5;
   static const int minCleanModeDelaySec = 2;
   static const int maxCleanModeDelaySec = 30;
+  static const bool defaultSfxEnabled = false;
+  static const double defaultSfxVolume = 0.5;
+  static const double minSfxVolume = 0.0;
+  static const double maxSfxVolume = 1.0;
 
   static const double minWindowWidth = 1280.0;
   static const double minWindowHeight = 720.0;
@@ -32,13 +36,29 @@ abstract final class AppConstants {
   static const String cardBackAsset = 'assets/cards/back.webp';
   static const String tableBackgroundAsset = 'assets/table/table.webp';
 
+  // `audioplayers` `AssetSource` otomatis menambahkan awalan `assets/`.
+  static const String shuffleSfxAsset = 'audio/shuffle.wav';
+  static const String dealSfxAsset = 'audio/deal.wav';
+  static const String flipSfxAsset = 'audio/flip.wav';
+  static const String pickSfxAsset = 'audio/pick.wav';
+  static const String clickSfxAsset = 'audio/click.wav';
+
   static const String assetCreditsText =
       "Desain kartu tarot: '78 Tarot Cards' oleh Ashley L. "
       '(https://www.figma.com/file/yQeAoM73OwapusySMBjkuw), berlisensi CC BY 4.0 '
       '(https://creativecommons.org/licenses/by/4.0/). Karya asli diadaptasi: '
       'diubah ukurannya menjadi 720x1230 piksel, dikonversi ke format WebP, dan '
       'diberi nama sesuai ID kartu. Aplikasi ini tidak dibuat atau didukung oleh '
-      'pembuat karya asli. Font: Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).';
+      'pembuat karya asli. Font: Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).'
+      ' Suara sebar: \'deal-card\' oleh themfish (Freesound #45812, '
+      'https://freesound.org/people/themfish/sounds/45812/) — lisensi: CC BY 4.0 '
+      '(https://creativecommons.org/licenses/by/4.0/); difilter, dipotong, variasi tempo, digabung, dinormalisasi. '
+      'Suara tombol: \'Banging Hands on Bottom of Wardrobe Slowly\' oleh F.M.Audio '
+      '(Freesound #564183, https://freesound.org/people/F.M.Audio/sounds/564183/) '
+      '— lisensi: CC BY 4.0; difilter, dipotong, dipercepat, dinormalisasi. '
+      'Suara CC0: \'Shuffling cards (riffle) 03\' oleh VKProduktion (#217503) & '
+      '\'flipCard\' oleh Splashdust (#84322) — dipotong, digabung, dinormalisasi.'
+      ' Punggung kartu, tekstur meja, dan ikon dibuat dengan bantuan AI (Google Gemini).';
 
   static const List<({String label, String text, String? url})>
   assetCreditsEntries = [
@@ -72,6 +92,39 @@ abstract final class AppConstants {
     (
       label: 'Font',
       text: 'Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).',
+      url: null,
+    ),
+    (
+      label: 'Suara sebar',
+      text:
+          "'deal-card' oleh themfish (Freesound #45812) — lisensi: CC BY 4.0 "
+          '(https://creativecommons.org/licenses/by/4.0/). Perubahan: downmix mono 48 kHz, difilter (high-pass 100 Hz), '
+          'dipotong (20 cuplikan), variasi tempo 0.94–1.07x, digabung (2850 ms), '
+          'dan dinormalisasi.',
+      url: 'https://freesound.org/people/themfish/sounds/45812/',
+    ),
+    (
+      label: 'Suara tombol',
+      text:
+          "'Banging Hands on Bottom of Wardrobe Slowly' oleh F.M.Audio "
+          '(Freesound #564183) — lisensi: CC BY 4.0. Perubahan: downsample 48 kHz '
+          '16-bit mono, difilter (high-pass 180 Hz), dipotong, dipercepat 1.35x '
+          '(75 ms), dan dinormalisasi.',
+      url: 'https://freesound.org/people/F.M.Audio/sounds/564183/',
+    ),
+    (
+      label: 'Suara CC0',
+      text:
+          "'Shuffling cards (riffle) 03' oleh VKProduktion (Freesound #217503) & "
+          "'flipCard' oleh Splashdust (Freesound #84322) — CC0 1.0 "
+          '(dipotong, digabung, dan dinormalisasi).',
+      url: null,
+    ),
+    (
+      label: 'Aset AI',
+      text:
+          'Punggung kartu, tekstur meja, dan ikon dibuat dengan bantuan AI '
+          '(Google Gemini).',
       url: null,
     ),
   ];

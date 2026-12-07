@@ -21,6 +21,8 @@ void main() {
       expect(settings.allowReversed, isFalse);
       expect(settings.cleanMode, isFalse);
       expect(settings.cleanModeDelaySec, 5);
+      expect(settings.sfxEnabled, isFalse);
+      expect(settings.sfxVolume, 0.5);
     });
 
     test('persists and reloads valid settings', () async {
@@ -36,6 +38,8 @@ void main() {
           allowReversed: true,
           cleanMode: true,
           cleanModeDelaySec: 12,
+          sfxEnabled: true,
+          sfxVolume: 0.8,
         ),
       );
 
@@ -48,6 +52,8 @@ void main() {
       expect(reloaded.allowReversed, isTrue);
       expect(reloaded.cleanMode, isTrue);
       expect(reloaded.cleanModeDelaySec, 12);
+      expect(reloaded.sfxEnabled, isTrue);
+      expect(reloaded.sfxVolume, 0.8);
     });
 
     test('falls back to defaults when stored types are corrupted', () async {
@@ -59,6 +65,8 @@ void main() {
         SettingsService.keyAllowReversed: 'ya',
         SettingsService.keyCleanMode: 'ya',
         SettingsService.keyCleanModeDelaySec: 'lima',
+        SettingsService.keySfxEnabled: 'nyala',
+        SettingsService.keySfxVolume: 'keras',
       });
       final service = SettingsService();
 
@@ -71,6 +79,8 @@ void main() {
       expect(settings.allowReversed, isFalse);
       expect(settings.cleanMode, isFalse);
       expect(settings.cleanModeDelaySec, 5);
+      expect(settings.sfxEnabled, isFalse);
+      expect(settings.sfxVolume, 0.5);
     });
 
     test('falls back to default cardCount and cleanModeDelaySec when out of range', () async {
@@ -92,6 +102,18 @@ void main() {
           settings.cleanModeDelaySec,
           5,
           reason: 'Failed for invalidDelay=$invalidDelay',
+        );
+      }
+      for (final invalidVol in [-0.1, 1.2, double.nan, double.infinity]) {
+        SharedPreferences.setMockInitialValues({
+          SettingsService.keySfxVolume: invalidVol,
+        });
+        final service = SettingsService();
+        final settings = await service.load();
+        expect(
+          settings.sfxVolume,
+          0.5,
+          reason: 'Failed for invalidVol=$invalidVol',
         );
       }
       for (final invalidLang in ['jp', 'ID', '', 'fr']) {

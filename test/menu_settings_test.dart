@@ -66,8 +66,8 @@ void main() {
       );
 
       final toggles = find.byType(AppToggle);
-      expect(toggles, findsNWidgets(4));
-      // Nyalakan toggle showMeaning (0), Kartu Terbalik (2), dan Mode Bersih (3).
+      expect(toggles, findsNWidgets(5));
+      // Nyalakan toggle showMeaning (0), Kartu Terbalik (2), dan Mode Bersih (3); biarkan Efek Suara (4) default OFF.
       await tester.tap(toggles.first);
       await tester.pumpAndSettle();
       await tester.tap(toggles.at(2));
@@ -93,6 +93,8 @@ void main() {
       expect(saved.allowReversed, isTrue);
       expect(saved.cleanMode, isTrue);
       expect(saved.cleanModeDelaySec, 6);
+      expect(saved.sfxEnabled, isFalse);
+      expect(saved.sfxVolume, 0.5);
 
       // Esc kembali ke menu utama.
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -128,6 +130,9 @@ void main() {
         'Mode Bersih',
         'Jeda Mode Bersih',
         '5 dtk',
+        'Efek Suara',
+        'Volume Suara',
+        '50%',
         'Tekan Esc untuk kembali ke menu utama.',
         'Kredit',
         'KEYBINDS',

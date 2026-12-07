@@ -8,6 +8,7 @@ import '../logic/meaning_repository.dart';
 import '../logic/reading_controller.dart';
 import '../models/app_settings.dart';
 import '../models/tarot_card.dart';
+import '../services/audio_service.dart';
 import '../services/settings_service.dart';
 import '../services/window_service.dart';
 
@@ -22,6 +23,23 @@ final windowServiceProvider = Provider<WindowService>((ref) {
   ref.onDispose(service.dispose);
   return service;
 });
+
+final audioServiceProvider = Provider<AudioService>((ref) {
+  final service = AudioService();
+  ref.onDispose(() {
+    service.dispose();
+  });
+  return service;
+});
+
+/// Memutar suara klik tombol UI sesuai setting SFX aktif.
+void playUiClick(WidgetRef ref) {
+  final settings = ref.read(settingsProvider);
+  ref.read(audioServiceProvider).playClick(
+    enabled: settings.sfxEnabled,
+    volume: settings.sfxVolume,
+  );
+}
 
 final cardRepositoryProvider = Provider<CardRepository>(
   (ref) => CardRepository(loadAssetString: rootBundle.loadString),
@@ -82,6 +100,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setCleanModeDelaySec(int seconds) async {
     state = state.copyWith(cleanModeDelaySec: seconds);
+    await ref.read(settingsServiceProvider).save(state);
+  }
+
+  Future<void> setSfxEnabled(bool value) async {
+    state = state.copyWith(sfxEnabled: value);
+    await ref.read(settingsServiceProvider).save(state);
+  }
+
+  Future<void> setSfxVolume(double value) async {
+    state = state.copyWith(sfxVolume: value);
     await ref.read(settingsServiceProvider).save(state);
   }
 }
