@@ -29,9 +29,17 @@
 
 | Aset | Lokasi | Catatan | Lisensi |
 | --- | --- | --- | --- |
-| Punggung kartu (`back.webp`) | `assets/cards/back.webp` | Dibuat oleh penulis proyek dengan Google Gemini dari prompt penulis | Produk: [isi]. Ketentuan output: [belum diverifikasi / sudah diverifikasi pada TANGGAL] |
-| Tekstur meja (`table.webp`) | `assets/table/table.webp` | Dibuat oleh penulis proyek dengan Google Gemini dari prompt penulis | Produk: [isi]. Ketentuan output: [belum diverifikasi / sudah diverifikasi pada TANGGAL] |
-| Ikon aplikasi (`app_icon.ico`) | `windows/runner/resources/app_icon.ico` | Dibuat oleh penulis proyek dengan Google Gemini dari prompt penulis; dikonversi dari `design/logo_source.jpg` (multi-ukuran 16–256 px, Tahap 3.6) | Produk: [isi]. Ketentuan output: [belum diverifikasi / sudah diverifikasi pada TANGGAL] |
+| Punggung kartu (`back.webp`) | `assets/cards/back.webp` | Dibuat oleh penulis proyek dengan Google Gemini dari prompt penulis | Produk: Gemini (01 December 2026). Ketentuan output: sudah diverifikasi pada 02 December 2026 |
+| Tekstur meja (`table.webp`) | `assets/table/table.webp` | Dibuat oleh penulis proyek dengan Google Gemini dari prompt penulis | Produk: Gemini (01 December 2026). Ketentuan output: sudah diverifikasi pada 02 December 2026 |
+| Ikon aplikasi (`app_icon.ico`) | `windows/runner/resources/app_icon.ico` | Dibuat oleh penulis proyek dengan Google Gemini dari prompt penulis; dikonversi dari `design/logo_source.jpg` (multi-ukuran 16–256 px, Tahap 3.6) | Produk: Gemini (01 December 2026). Ketentuan output: sudah diverifikasi pada 02 December 2026 |
+
+## Card back, table texture, and app icon
+- Created by the project author with Google Gemini (image generation), from the author's own prompts.
+- Files: assets/cards/back.webp, assets/table/table.webp, windows/runner/resources/app_icon.ico (source: design/logo_source.jpg)
+- Product used: Gemini, generated on 01 December 2026
+- Terms of use for generated output: checked on 02 December 2026;
+  status: Sudah diverifikasi
+- These are AI-generated images, not hand-drawn works.
 
 ---
 
