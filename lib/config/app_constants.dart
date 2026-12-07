@@ -51,8 +51,8 @@ abstract final class AppConstants {
       'diberi nama sesuai ID kartu. Aplikasi ini tidak dibuat atau didukung oleh '
       'pembuat karya asli. Font: Cinzel dan Plus Jakarta Sans (SIL OFL 1.1).'
       ' Suara sebar: \'deal-card\' oleh themfish (Freesound #45812, '
-      'https://freesound.org/people/themfish/sounds/45812/) — lisensi: belum diverifikasi '
-      '(diduga CC BY); difilter, dipotong, variasi tempo, digabung, dinormalisasi. '
+      'https://freesound.org/people/themfish/sounds/45812/) — lisensi: CC BY 4.0 '
+      '(https://creativecommons.org/licenses/by/4.0/); difilter, dipotong, variasi tempo, digabung, dinormalisasi. '
       'Suara tombol: \'Banging Hands on Bottom of Wardrobe Slowly\' oleh F.M.Audio '
       '(Freesound #564183, https://freesound.org/people/F.M.Audio/sounds/564183/) '
       '— lisensi: CC BY 4.0; difilter, dipotong, dipercepat, dinormalisasi. '
@@ -97,8 +97,8 @@ abstract final class AppConstants {
     (
       label: 'Suara sebar',
       text:
-          "'deal-card' oleh themfish (Freesound #45812) — lisensi: belum diverifikasi "
-          '(diduga CC BY). Perubahan: downmix mono 48 kHz, difilter (high-pass 100 Hz), '
+          "'deal-card' oleh themfish (Freesound #45812) — lisensi: CC BY 4.0 "
+          '(https://creativecommons.org/licenses/by/4.0/). Perubahan: downmix mono 48 kHz, difilter (high-pass 100 Hz), '
           'dipotong (20 cuplikan), variasi tempo 0.94–1.07x, digabung (2850 ms), '
           'dan dinormalisasi.',
       url: 'https://freesound.org/people/themfish/sounds/45812/',
