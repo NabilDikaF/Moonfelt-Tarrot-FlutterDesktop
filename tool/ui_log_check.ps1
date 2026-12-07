@@ -1,9 +1,15 @@
+param([switch]$Profile)
+
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $logDir = Join-Path $repoRoot 'logs\ui_log_check'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+
+$buildFlag = if ($Profile) { '--profile' } else { '--debug' }
+$runnerSubdir = if ($Profile) { 'Profile' } else { 'Debug' }
+$exePath = Join-Path $repoRoot "build\windows\x64\runner\$runnerSubdir\arcana_table.exe"
 
 $configs = @(
   @{ Label = 'tanpa flag'; Flag = $null; LogFile = 'default.log' },
@@ -21,24 +27,80 @@ Push-Location $repoRoot
 try {
   foreach ($cfg in $configs) {
     $logPath = Join-Path $logDir $cfg.LogFile
-    $cmdArgs = @(
-      'test',
+    $outPath = "$logPath.out"
+    $errPath = "$logPath.err"
+
+    $buildArgs = @(
+      'build',
+      'windows',
+      $buildFlag,
+      '-t',
       'integration_test/meaning_transition_test.dart',
-      '-d',
-      'windows'
+      '--dart-define=UI_LOG_EXIT=true'
     )
     if ($null -ne $cfg.Flag) {
-      $cmdArgs += "--dart-define=$($cfg.Flag)=true"
+      $buildArgs += "--dart-define=$($cfg.Flag)=true"
     }
 
-    & flutter @cmdArgs 2>&1 | ForEach-Object { "$_" } | Set-Content -Path $logPath -Encoding UTF8
-    $exitCode = $LASTEXITCODE
+    $buildLines = & flutter @buildArgs 2>&1 | ForEach-Object { "$_" }
+    $buildExit = $LASTEXITCODE
+
+    if ($buildExit -ne 0 -or -not (Test-Path $exePath)) {
+      $buildLines | Set-Content -Path $logPath -Encoding UTF8
+      $hasFailure = $true
+      $rows += [pscustomobject]@{
+        Konfigurasi = $cfg.Label
+        JumlahLog   = 0
+        HasilUji    = "gagal (build $buildExit)"
+      }
+      continue
+    }
+
+    if (Test-Path $outPath) { Remove-Item $outPath -Force }
+    if (Test-Path $errPath) { Remove-Item $errPath -Force }
+
+    $proc = Start-Process -FilePath $exePath `
+      -WorkingDirectory (Split-Path -Parent $exePath) `
+      -PassThru `
+      -RedirectStandardOutput $outPath `
+      -RedirectStandardError $errPath
+    $null = $proc.Handle
+    $finished = $proc.WaitForExit(60000)
+    if (-not $finished) {
+      $proc.Kill()
+      $null = $proc.WaitForExit(5000)
+    }
+
+    $combined = @()
+    $combined += "=== BUILD ($buildFlag) ==="
+    $combined += $buildLines
+    $combined += '=== EXE STDERR ==='
+    if (Test-Path $errPath) {
+      $combined += Get-Content -Path $errPath -Encoding UTF8 -ErrorAction SilentlyContinue
+      Remove-Item $errPath -Force -ErrorAction SilentlyContinue
+    }
+    $combined += '=== EXE STDOUT ==='
+    if (Test-Path $outPath) {
+      $combined += Get-Content -Path $outPath -Encoding UTF8 -ErrorAction SilentlyContinue
+      Remove-Item $outPath -Force -ErrorAction SilentlyContinue
+    }
+    $combined | Set-Content -Path $logPath -Encoding UTF8
 
     $logCount = @(
       Select-String -Path $logPath -SimpleMatch 'SetInheritedOpacity' -ErrorAction SilentlyContinue
     ).Count
 
-    $status = if ($exitCode -eq 0) { 'lulus' } else { "gagal ($exitCode)"; $hasFailure = $true }
+    $passedMarker = Select-String -Path $logPath -SimpleMatch 'UI_LOG_TEST_PASSED' -Quiet -ErrorAction SilentlyContinue
+    if (-not $finished) {
+      $status = 'gagal (timeout)'
+      $hasFailure = $true
+    } elseif ($proc.ExitCode -eq 0 -and $passedMarker) {
+      $status = 'lulus'
+    } else {
+      $status = "gagal ($($proc.ExitCode))"
+      $hasFailure = $true
+    }
+
     $rows += [pscustomobject]@{
       Konfigurasi = $cfg.Label
       JumlahLog   = $logCount
@@ -46,7 +108,7 @@ try {
     }
 
     if ($null -eq $rendererLine) {
-      $match = Select-String -Path $logPath -Pattern 'Using the Impeller|rendering backend|Impeller|Skia|OpenGLES|Vulkan|Software' -ErrorAction SilentlyContinue | Select-Object -First 1
+      $match = Select-String -Path $logPath -Pattern 'Using the Impeller|rendering backend|OpenGLES|Vulkan|Skia|Software' -ErrorAction SilentlyContinue | Select-Object -First 1
       if ($null -ne $match) {
         $rendererLine = $match.Line.Trim()
       }

@@ -1,3 +1,5 @@
+import 'dart:io' as io;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -54,17 +56,27 @@ Future<void> _trySettle(
   );
 }
 
+const bool _autoExit = bool.fromEnvironment('UI_LOG_EXIT', defaultValue: false);
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  var testPassed = false;
+
+  tearDownAll(() async {
+    if (_autoExit) {
+      io.stderr.writeln(
+        testPassed ? 'UI_LOG_TEST_PASSED' : 'UI_LOG_TEST_FAILED',
+      );
+      await io.stderr.flush();
+      io.exit(testPassed ? 0 : 1);
+    }
+  });
 
   testWidgets(
     'Meaning transition full Windows flow without fade changes',
     (tester) async {
       // Atur setting awal lewat service sebelum aplikasi dimulai.
-      // Catatan: key `sfxEnabled` diset false sebagai pengaman prefs lokal;
-      // cabang V12 belum memiliki fitur audio.
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('sfxEnabled', false);
       final settingsService = SettingsService(prefsFactory: () async => prefs);
       await settingsService.save(
         const AppSettings(
@@ -73,6 +85,7 @@ void main() {
           cardCount: 7,
           cleanMode: false,
           showCardName: true,
+          sfxEnabled: false,
         ),
       );
 
@@ -194,6 +207,8 @@ void main() {
       expect(find.byKey(const Key('active_meaning_panel')), findsOneWidget);
 
       await _trySettle(tester, timeout: const Duration(seconds: 3));
+      expect(tester.takeException(), isNull);
+      testPassed = true;
     },
   );
 }
