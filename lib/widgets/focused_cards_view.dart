@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../config/animation_config.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
+import '../config/debug_flags.dart';
 import '../models/card_meaning.dart';
 import '../models/drawn_card.dart';
 import '../models/tarot_card.dart';
@@ -174,7 +175,8 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
                 offset: Offset(0, offsetY),
                 child: Transform.scale(scale: scale, child: child),
               );
-              if (!shouldShowSplit && t < 1.0) {
+              // TODO(remove): Bypass Opacity saat NO_FADE_SPLIT=true untuk lokalisasi log Impeller.
+              if (!DebugFlags.noFadeSplit && !shouldShowSplit && t < 1.0) {
                 return Opacity(opacity: t, child: transformed);
               }
               return transformed;
@@ -463,6 +465,18 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
     final displayedDrawn = widget.pickedCards[meaningSlot];
     final displayedCard = displayedDrawn.card;
 
+    final activeOpenCard = TarotCardView(
+      key: ValueKey('active_open_$activeSlot'),
+      card: activeCard,
+      isFaceUp: true,
+      isReversed: activeDrawn.reversed,
+      flipFromBackOnMount: false,
+      backImageProvider: widget.backImageProvider,
+      frontCacheWidth: activeFrontCacheW,
+      backCacheWidth: activeFrontCacheW,
+      elevation: 0.65,
+    );
+
     final Widget largeCardChild = _activeIsFreshFlip
         ? TarotCardView(
             key: ValueKey('active_flip_$activeSlot'),
@@ -477,22 +491,15 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
             onFlipMidpoint: () => _handleActiveMidpoint(activeSlot),
             onFlipComplete: () => _handleActiveFlipComplete(activeSlot),
           )
-        : AnimatedSwitcher(
-            duration: AnimationConfig.cardCrossFadeDuration,
-            switchInCurve: AnimationConfig.curve,
-            switchOutCurve: AnimationConfig.curve,
-            child: TarotCardView(
-              key: ValueKey('active_open_$activeSlot'),
-              card: activeCard,
-              isFaceUp: true,
-              isReversed: activeDrawn.reversed,
-              flipFromBackOnMount: false,
-              backImageProvider: widget.backImageProvider,
-              frontCacheWidth: activeFrontCacheW,
-              backCacheWidth: activeFrontCacheW,
-              elevation: 0.65,
-            ),
-          );
+        : (DebugFlags.noFadeCard
+              // TODO(remove): Ganti kartu aktif besar instan saat NO_FADE_CARD=true.
+              ? activeOpenCard
+              : AnimatedSwitcher(
+                  duration: AnimationConfig.cardCrossFadeDuration,
+                  switchInCurve: AnimationConfig.curve,
+                  switchOutCurve: AnimationConfig.curve,
+                  child: activeOpenCard,
+                ));
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -534,8 +541,8 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
                           meaning: widget.meaningResolver?.call(displayedCard),
                           maxHeight: topAreaHeight,
                           scrollController: widget.meaningScrollController,
-                          contentAlpha: t,
-                          contentOffsetX: offsetX,
+                          contentAlpha: DebugFlags.noFadeSplit ? 1.0 : t,
+                          contentOffsetX: DebugFlags.noFadeSplit ? 0.0 : offsetX,
                         );
                       },
                     ),
@@ -617,27 +624,37 @@ class _MiniStripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final liftY = isActive ? -AnimationConfig.miniCardActiveLiftPx : 0.0;
+    final miniCardChild = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: TarotCardView(
+        card: card,
+        isFaceUp: isFaceUp,
+        isReversed: isReversed,
+        isHighlighted: isActive,
+        backImageProvider: backImageProvider,
+        frontCacheWidth: cacheWidth,
+        backCacheWidth: cacheWidth,
+        elevation: isActive ? 0.45 : 0.15,
+        onTap: onTap,
+        onFlipComplete: onFlipComplete,
+      ),
+    );
+
+    // TODO(remove): _MiniStripCard tidak memiliki Opacity; bypass AnimatedContainer lift saat NO_FADE_MINI=true.
+    if (DebugFlags.noFadeMini) {
+      return Container(
+        transform: Matrix4.translationValues(0.0, liftY, 0.0),
+        width: width,
+        child: miniCardChild,
+      );
+    }
 
     return AnimatedContainer(
       duration: AnimationConfig.hoverDuration,
       curve: AnimationConfig.curve,
       transform: Matrix4.translationValues(0.0, liftY, 0.0),
       width: width,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: TarotCardView(
-          card: card,
-          isFaceUp: isFaceUp,
-          isReversed: isReversed,
-          isHighlighted: isActive,
-          backImageProvider: backImageProvider,
-          frontCacheWidth: cacheWidth,
-          backCacheWidth: cacheWidth,
-          elevation: isActive ? 0.45 : 0.15,
-          onTap: onTap,
-          onFlipComplete: onFlipComplete,
-        ),
-      ),
+      child: miniCardChild,
     );
   }
 }
@@ -675,6 +692,33 @@ class _FocusedCardSlot extends StatelessWidget {
         ? '(${AppConstants.reversedLabelForLanguage(language).toUpperCase()})'
         : null;
 
+    final captionAlign = Align(
+      alignment: Alignment.topCenter,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            displayName.toUpperCase(),
+            style: AppTheme.cardCaptionStyle,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            softWrap: true,
+          ),
+          if (reversedTag != null) ...[
+            const SizedBox(height: AppTheme.cardCaptionOrientationGap),
+            Text(
+              reversedTag,
+              style: AppTheme.cardCaptionReversedStyle,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+            ),
+          ],
+        ],
+      ),
+    );
+
     return SizedBox(
       width: cardWidth,
       child: Column(
@@ -699,37 +743,15 @@ class _FocusedCardSlot extends StatelessWidget {
           const SizedBox(height: AppTheme.spaceSm),
           SizedBox(
             height: AppTheme.cardCaptionBlockHeight,
-            child: AnimatedOpacity(
-              opacity: showCaption ? 1.0 : 0.0,
-              duration: AnimationConfig.captionFadeDuration,
-              curve: AnimationConfig.curve,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      displayName.toUpperCase(),
-                      style: AppTheme.cardCaptionStyle,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      softWrap: true,
-                    ),
-                    if (reversedTag != null) ...[
-                      const SizedBox(height: AppTheme.cardCaptionOrientationGap),
-                      Text(
-                        reversedTag,
-                        style: AppTheme.cardCaptionReversedStyle,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        softWrap: false,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+            child: DebugFlags.noFadeSplit
+                // TODO(remove): Bypass AnimatedOpacity caption saat NO_FADE_SPLIT=true.
+                ? (showCaption ? captionAlign : const SizedBox.shrink())
+                : AnimatedOpacity(
+                    opacity: showCaption ? 1.0 : 0.0,
+                    duration: AnimationConfig.captionFadeDuration,
+                    curve: AnimationConfig.curve,
+                    child: captionAlign,
+                  ),
           ),
         ],
       ),
