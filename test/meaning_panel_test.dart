@@ -163,10 +163,37 @@ void main() {
         );
         expect(tester.takeException(), isNull);
 
-        // Klik kartu mini 0 yang SUDAH terbuka -> berpindah via cross-fade 200 ms tanpa flip ulang.
+        // Klik kartu mini 0 yang SUDAH terbuka -> langsung berganti lewat skala+geser 160 ms tanpa Opacity/FadeTransition.
         await tester.tap(find.byKey(const Key('mini_card_0')));
         await tester.pump();
-        await tester.pump(AnimationConfig.cardCrossFadeDuration);
+        await tester.pump(const Duration(milliseconds: 80));
+
+        final openActiveCards = find.byWidgetPredicate(
+          (w) =>
+              w is TarotCardView &&
+              w.key is ValueKey<String> &&
+              (w.key as ValueKey<String>).value.startsWith('active_open_'),
+        );
+        expect(openActiveCards, findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('active_open_0')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(FocusedCardsView),
+            matching: find.ancestor(
+              of: openActiveCards,
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Opacity || w is AnimatedOpacity || w is FadeTransition,
+              ),
+            ),
+          ),
+          findsNothing,
+        );
+
+        await tester.pump(AnimationConfig.cardSwitchDuration);
         await tester.pumpAndSettle();
 
         expect(find.text('KARTU 1 / 3'), findsOneWidget);

@@ -57,6 +57,10 @@ Future<void> _trySettle(
 }
 
 const bool _autoExit = bool.fromEnvironment('UI_LOG_EXIT', defaultValue: false);
+const bool _allowReversed = bool.fromEnvironment(
+  'ALLOW_REVERSED',
+  defaultValue: false,
+);
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -73,7 +77,7 @@ void main() {
   });
 
   testWidgets(
-    'Meaning transition full Windows flow without fade changes',
+    'Meaning transition full Windows flow (allowReversed=$_allowReversed)',
     (tester) async {
       // Atur setting awal lewat service sebelum aplikasi dimulai.
       final prefs = await SharedPreferences.getInstance();
@@ -81,7 +85,7 @@ void main() {
       await settingsService.save(
         const AppSettings(
           showMeaning: false,
-          allowReversed: false,
+          allowReversed: _allowReversed,
           cardCount: 7,
           cleanMode: false,
           showCardName: true,

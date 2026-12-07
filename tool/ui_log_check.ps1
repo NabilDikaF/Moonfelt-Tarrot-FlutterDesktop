@@ -12,11 +12,16 @@ $runnerSubdir = if ($Profile) { 'Profile' } else { 'Debug' }
 $exePath = Join-Path $repoRoot "build\windows\x64\runner\$runnerSubdir\arcana_table.exe"
 
 $configs = @(
-  @{ Label = 'tanpa flag'; Flag = $null; LogFile = 'default.log' },
-  @{ Label = 'NO_FADE_CARD'; Flag = 'NO_FADE_CARD'; LogFile = 'NO_FADE_CARD.log' },
-  @{ Label = 'NO_FADE_SPLIT'; Flag = 'NO_FADE_SPLIT'; LogFile = 'NO_FADE_SPLIT.log' },
-  @{ Label = 'NO_FADE_MINI'; Flag = 'NO_FADE_MINI'; LogFile = 'NO_FADE_MINI.log' },
-  @{ Label = 'NO_FADE_ALL'; Flag = 'NO_FADE_ALL'; LogFile = 'NO_FADE_ALL.log' }
+  @{
+    Label   = 'allowReversed=false'
+    Defines = @('ALLOW_REVERSED=false')
+    LogFile = 'reversed_false.log'
+  },
+  @{
+    Label   = 'allowReversed=true'
+    Defines = @('ALLOW_REVERSED=true')
+    LogFile = 'reversed_true.log'
+  }
 )
 
 $rows = @()
@@ -38,8 +43,8 @@ try {
       'integration_test/meaning_transition_test.dart',
       '--dart-define=UI_LOG_EXIT=true'
     )
-    if ($null -ne $cfg.Flag) {
-      $buildArgs += "--dart-define=$($cfg.Flag)=true"
+    foreach ($def in $cfg.Defines) {
+      $buildArgs += "--dart-define=$def"
     }
 
     $buildLines = & flutter @buildArgs 2>&1 | ForEach-Object { "$_" }
@@ -94,11 +99,14 @@ try {
     if (-not $finished) {
       $status = 'gagal (timeout)'
       $hasFailure = $true
-    } elseif ($proc.ExitCode -eq 0 -and $passedMarker) {
-      $status = 'lulus'
-    } else {
+    } elseif ($proc.ExitCode -ne 0 -or -not $passedMarker) {
       $status = "gagal ($($proc.ExitCode))"
       $hasFailure = $true
+    } elseif ($logCount -gt 0) {
+      $status = 'gagal (log > 0)'
+      $hasFailure = $true
+    } else {
+      $status = 'lulus'
     }
 
     $rows += [pscustomobject]@{

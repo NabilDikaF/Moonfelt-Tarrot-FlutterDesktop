@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../config/animation_config.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
-import '../config/debug_flags.dart';
 import '../models/card_meaning.dart';
 import '../models/drawn_card.dart';
 import '../models/tarot_card.dart';
@@ -175,8 +174,7 @@ class _FocusedCardsViewState extends State<FocusedCardsView>
                 offset: Offset(0, offsetY),
                 child: Transform.scale(scale: scale, child: child),
               );
-              // TODO(remove): Bypass Opacity saat NO_FADE_SPLIT=true untuk lokalisasi log Impeller.
-              if (!DebugFlags.noFadeSplit && !shouldShowSplit && t < 1.0) {
+              if (!shouldShowSplit && t < 1.0) {
                 return Opacity(opacity: t, child: transformed);
               }
               return transformed;
@@ -491,15 +489,24 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
             onFlipMidpoint: () => _handleActiveMidpoint(activeSlot),
             onFlipComplete: () => _handleActiveFlipComplete(activeSlot),
           )
-        : (DebugFlags.noFadeCard
-              // TODO(remove): Ganti kartu aktif besar instan saat NO_FADE_CARD=true.
-              ? activeOpenCard
-              : AnimatedSwitcher(
-                  duration: AnimationConfig.cardCrossFadeDuration,
-                  switchInCurve: AnimationConfig.curve,
-                  switchOutCurve: AnimationConfig.curve,
-                  child: activeOpenCard,
-                ));
+        : TweenAnimationBuilder<double>(
+            key: ValueKey('active_open_motion_$activeSlot'),
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            duration: AnimationConfig.cardSwitchDuration,
+            curve: AnimationConfig.curve,
+            child: activeOpenCard,
+            builder: (context, t, child) {
+              // Hindari InheritedOpacity Impeller di atas gambar + Transform.rotate kartu.
+              final scale =
+                  AnimationConfig.cardSwitchStartScale +
+                  (1.0 - AnimationConfig.cardSwitchStartScale) * t;
+              final offsetY = (1.0 - t) * AnimationConfig.cardSwitchOffsetY;
+              return Transform.translate(
+                offset: Offset(0.0, offsetY),
+                child: Transform.scale(scale: scale, child: child),
+              );
+            },
+          );
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -541,8 +548,8 @@ class _SplitMeaningLayoutState extends State<_SplitMeaningLayout>
                           meaning: widget.meaningResolver?.call(displayedCard),
                           maxHeight: topAreaHeight,
                           scrollController: widget.meaningScrollController,
-                          contentAlpha: DebugFlags.noFadeSplit ? 1.0 : t,
-                          contentOffsetX: DebugFlags.noFadeSplit ? 0.0 : offsetX,
+                          contentAlpha: t,
+                          contentOffsetX: offsetX,
                         );
                       },
                     ),
@@ -640,15 +647,6 @@ class _MiniStripCard extends StatelessWidget {
       ),
     );
 
-    // TODO(remove): _MiniStripCard tidak memiliki Opacity; bypass AnimatedContainer lift saat NO_FADE_MINI=true.
-    if (DebugFlags.noFadeMini) {
-      return Container(
-        transform: Matrix4.translationValues(0.0, liftY, 0.0),
-        width: width,
-        child: miniCardChild,
-      );
-    }
-
     return AnimatedContainer(
       duration: AnimationConfig.hoverDuration,
       curve: AnimationConfig.curve,
@@ -743,15 +741,12 @@ class _FocusedCardSlot extends StatelessWidget {
           const SizedBox(height: AppTheme.spaceSm),
           SizedBox(
             height: AppTheme.cardCaptionBlockHeight,
-            child: DebugFlags.noFadeSplit
-                // TODO(remove): Bypass AnimatedOpacity caption saat NO_FADE_SPLIT=true.
-                ? (showCaption ? captionAlign : const SizedBox.shrink())
-                : AnimatedOpacity(
-                    opacity: showCaption ? 1.0 : 0.0,
-                    duration: AnimationConfig.captionFadeDuration,
-                    curve: AnimationConfig.curve,
-                    child: captionAlign,
-                  ),
+            child: AnimatedOpacity(
+              opacity: showCaption ? 1.0 : 0.0,
+              duration: AnimationConfig.captionFadeDuration,
+              curve: AnimationConfig.curve,
+              child: captionAlign,
+            ),
           ),
         ],
       ),

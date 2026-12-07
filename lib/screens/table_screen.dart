@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../config/animation_config.dart';
 import '../config/app_constants.dart';
 import '../config/app_theme.dart';
-import '../config/debug_flags.dart';
 import '../logic/reading_controller.dart';
 import '../models/app_settings.dart';
 import '../providers/app_providers.dart';
@@ -673,11 +672,6 @@ class _TableScreenState extends ConsumerState<TableScreen>
                               ref.read(readingProvider.notifier).onShuffleComplete();
                             },
                           )
-                        else if (DebugFlags.noFadeSplit)
-                          // TODO(remove): Hilangkan AnimatedOpacity pembungkus grid + SlotBar saat NO_FADE_SPLIT=true.
-                          (isFocusOrReveal
-                              ? const SizedBox.shrink()
-                              : tableGridColumn)
                         else
                           IgnorePointer(
                             ignoring: isFocusOrReveal,
@@ -783,29 +777,21 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                 width: 176,
                                 child: Align(
                                   alignment: Alignment.centerLeft,
-                                  child: DebugFlags.noFadeAll
-                                      // TODO(remove): Bypass AnimatedOpacity header saat NO_FADE_ALL=true.
-                                      ? (effectiveCleanHidden
-                                            ? const SizedBox.shrink()
-                                            : AppBackButton(
-                                                key: const Key('table_back_button'),
-                                                onPressed: _handleBackRequest,
-                                              ))
-                                      : IgnorePointer(
-                                          ignoring: effectiveCleanHidden,
-                                          child: AnimatedOpacity(
-                                            key: const Key('table_back_opacity'),
-                                            opacity:
-                                                effectiveCleanHidden ? 0.0 : 1.0,
-                                            duration:
-                                                AnimationConfig.captionFadeDuration,
-                                            curve: AnimationConfig.curve,
-                                            child: AppBackButton(
-                                              key: const Key('table_back_button'),
-                                              onPressed: _handleBackRequest,
-                                            ),
-                                          ),
-                                        ),
+                                  child: IgnorePointer(
+                                    ignoring: effectiveCleanHidden,
+                                    child: AnimatedOpacity(
+                                      key: const Key('table_back_opacity'),
+                                      opacity:
+                                          effectiveCleanHidden ? 0.0 : 1.0,
+                                      duration:
+                                          AnimationConfig.captionFadeDuration,
+                                      curve: AnimationConfig.curve,
+                                      child: AppBackButton(
+                                        key: const Key('table_back_button'),
+                                        onPressed: _handleBackRequest,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                               Expanded(
@@ -819,32 +805,22 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         )
-                                      : (DebugFlags.noFadeSplit
-                                            // TODO(remove): Bypass AnimatedOpacity petunjuk pilih saat NO_FADE_SPLIT=true.
-                                            ? ((!effectiveCleanHidden &&
-                                                      pickingHint != null)
-                                                  ? Text(
-                                                      pickingHint,
-                                                      style: AppTheme
-                                                          .pickingHintStyle,
-                                                    )
-                                                  : const SizedBox.shrink())
-                                            : AnimatedOpacity(
-                                                key: const Key(
-                                                  'picking_hint_opacity',
-                                                ),
-                                                opacity: (!effectiveCleanHidden &&
-                                                        pickingHint != null)
-                                                    ? 1.0
-                                                    : 0.0,
-                                                duration: AnimationConfig
-                                                    .captionFadeDuration,
-                                                curve: AnimationConfig.curve,
-                                                child: Text(
-                                                  pickingHint ?? '',
-                                                  style: AppTheme.pickingHintStyle,
-                                                ),
-                                              )),
+                                      : AnimatedOpacity(
+                                          key: const Key(
+                                            'picking_hint_opacity',
+                                          ),
+                                          opacity: (!effectiveCleanHidden &&
+                                                  pickingHint != null)
+                                              ? 1.0
+                                              : 0.0,
+                                          duration: AnimationConfig
+                                              .captionFadeDuration,
+                                          curve: AnimationConfig.curve,
+                                          child: Text(
+                                            pickingHint ?? '',
+                                            style: AppTheme.pickingHintStyle,
+                                          ),
+                                        ),
                                 ),
                               ),
                               SizedBox(
@@ -854,76 +830,48 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      DebugFlags.noFadeAll
-                                          // TODO(remove): Bypass AnimatedOpacity header saat NO_FADE_ALL=true.
-                                          ? (effectiveCleanHidden
-                                                ? const SizedBox.shrink()
-                                                : MeaningToggleButton(
-                                                    key: const Key(
-                                                      'meaning_toggle_button',
-                                                    ),
-                                                    isMeaningVisible:
-                                                        settings.showMeaning,
-                                                    onPressed:
-                                                        _handleToggleMeaning,
-                                                  ))
-                                          : IgnorePointer(
-                                              ignoring: effectiveCleanHidden,
-                                              child: AnimatedOpacity(
-                                                key: const Key(
-                                                  'meaning_toggle_opacity',
-                                                ),
-                                                opacity: effectiveCleanHidden
-                                                    ? 0.0
-                                                    : 1.0,
-                                                duration: AnimationConfig
-                                                    .captionFadeDuration,
-                                                curve: AnimationConfig.curve,
-                                                child: MeaningToggleButton(
-                                                  key: const Key(
-                                                    'meaning_toggle_button',
-                                                  ),
-                                                  isMeaningVisible:
-                                                      settings.showMeaning,
-                                                  onPressed: _handleToggleMeaning,
-                                                ),
-                                              ),
+                                      IgnorePointer(
+                                        ignoring: effectiveCleanHidden,
+                                        child: AnimatedOpacity(
+                                          key: const Key(
+                                            'meaning_toggle_opacity',
+                                          ),
+                                          opacity:
+                                              effectiveCleanHidden ? 0.0 : 1.0,
+                                          duration: AnimationConfig
+                                              .captionFadeDuration,
+                                          curve: AnimationConfig.curve,
+                                          child: MeaningToggleButton(
+                                            key: const Key(
+                                              'meaning_toggle_button',
                                             ),
+                                            isMeaningVisible:
+                                                settings.showMeaning,
+                                            onPressed: _handleToggleMeaning,
+                                          ),
+                                        ),
+                                      ),
                                       const SizedBox(width: 10),
-                                      DebugFlags.noFadeAll
-                                          // TODO(remove): Bypass AnimatedOpacity header saat NO_FADE_ALL=true.
-                                          ? (effectiveCleanHidden
-                                                ? const SizedBox.shrink()
-                                                : CircularReshuffleButton(
-                                                    key: const Key(
-                                                      'reshuffle_button',
-                                                    ),
-                                                    enabled: readingState
-                                                        .canReshuffle,
-                                                    onPressed: _handleReshuffle,
-                                                  ))
-                                          : IgnorePointer(
-                                              ignoring: effectiveCleanHidden,
-                                              child: AnimatedOpacity(
-                                                key: const Key(
-                                                  'reshuffle_opacity',
-                                                ),
-                                                opacity: effectiveCleanHidden
-                                                    ? 0.0
-                                                    : 1.0,
-                                                duration: AnimationConfig
-                                                    .captionFadeDuration,
-                                                curve: AnimationConfig.curve,
-                                                child: CircularReshuffleButton(
-                                                  key: const Key(
-                                                    'reshuffle_button',
-                                                  ),
-                                                  enabled:
-                                                      readingState.canReshuffle,
-                                                  onPressed: _handleReshuffle,
-                                                ),
-                                              ),
+                                      IgnorePointer(
+                                        ignoring: effectiveCleanHidden,
+                                        child: AnimatedOpacity(
+                                          key: const Key(
+                                            'reshuffle_opacity',
+                                          ),
+                                          opacity:
+                                              effectiveCleanHidden ? 0.0 : 1.0,
+                                          duration: AnimationConfig
+                                              .captionFadeDuration,
+                                          curve: AnimationConfig.curve,
+                                          child: CircularReshuffleButton(
+                                            key: const Key(
+                                              'reshuffle_button',
                                             ),
+                                            enabled: readingState.canReshuffle,
+                                            onPressed: _handleReshuffle,
+                                          ),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
