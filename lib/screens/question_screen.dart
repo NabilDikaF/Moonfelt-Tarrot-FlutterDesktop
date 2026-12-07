@@ -28,16 +28,19 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
   }
 
   void _backToMenu() {
+    playUiClick(ref);
     ref.read(readingProvider.notifier).setPendingQuestion('');
     ref.read(activeScreenProvider.notifier).goTo(AppScreen.menu);
   }
 
   void _startReading() {
+    playUiClick(ref);
     ref.read(readingProvider.notifier).setPendingQuestion(_controller.text);
     ref.read(activeScreenProvider.notifier).goTo(AppScreen.table);
   }
 
   void _skipQuestion() {
+    playUiClick(ref);
     ref.read(readingProvider.notifier).setPendingQuestion('');
     ref.read(activeScreenProvider.notifier).goTo(AppScreen.table);
   }

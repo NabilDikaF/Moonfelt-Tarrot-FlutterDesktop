@@ -76,6 +76,7 @@ class MainMenuScreen extends ConsumerWidget {
                                 size: AppButtonSize.large,
                                 width: 240,
                                 onPressed: () {
+                                  playUiClick(ref);
                                   ref
                                       .read(activeScreenProvider.notifier)
                                       .goTo(AppScreen.question);
@@ -89,6 +90,7 @@ class MainMenuScreen extends ConsumerWidget {
                                 width: 240,
                                 alignment: Alignment.centerLeft,
                                 onPressed: () {
+                                  playUiClick(ref);
                                   ref
                                       .read(activeScreenProvider.notifier)
                                       .goTo(AppScreen.settings);
@@ -102,6 +104,7 @@ class MainMenuScreen extends ConsumerWidget {
                                 width: 240,
                                 alignment: Alignment.centerLeft,
                                 onPressed: () {
+                                  playUiClick(ref);
                                   ref.read(windowServiceProvider).close();
                                 },
                               ),

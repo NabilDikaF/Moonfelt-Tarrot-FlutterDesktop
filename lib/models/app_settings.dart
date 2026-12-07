@@ -10,6 +10,8 @@ class AppSettings {
     this.allowReversed = AppConstants.defaultAllowReversed,
     this.cleanMode = AppConstants.defaultCleanMode,
     this.cleanModeDelaySec = AppConstants.defaultCleanModeDelaySec,
+    this.sfxEnabled = AppConstants.defaultSfxEnabled,
+    this.sfxVolume = AppConstants.defaultSfxVolume,
   });
 
   final bool showMeaning;
@@ -19,6 +21,8 @@ class AppSettings {
   final bool allowReversed;
   final bool cleanMode;
   final int cleanModeDelaySec;
+  final bool sfxEnabled;
+  final double sfxVolume;
 
   static int clampCardCount(int count) {
     if (count < AppConstants.minCardCount) return AppConstants.minCardCount;
@@ -43,6 +47,13 @@ class AppSettings {
     return seconds;
   }
 
+  static double clampSfxVolume(double value) {
+    if (!value.isFinite) return AppConstants.defaultSfxVolume;
+    if (value < AppConstants.minSfxVolume) return AppConstants.minSfxVolume;
+    if (value > AppConstants.maxSfxVolume) return AppConstants.maxSfxVolume;
+    return value;
+  }
+
   AppSettings copyWith({
     bool? showMeaning,
     int? cardCount,
@@ -51,6 +62,8 @@ class AppSettings {
     bool? allowReversed,
     bool? cleanMode,
     int? cleanModeDelaySec,
+    bool? sfxEnabled,
+    double? sfxVolume,
   }) {
     return AppSettings(
       showMeaning: showMeaning ?? this.showMeaning,
@@ -62,6 +75,8 @@ class AppSettings {
       cleanModeDelaySec: clampCleanModeDelaySec(
         cleanModeDelaySec ?? this.cleanModeDelaySec,
       ),
+      sfxEnabled: sfxEnabled ?? this.sfxEnabled,
+      sfxVolume: clampSfxVolume(sfxVolume ?? this.sfxVolume),
     );
   }
 
@@ -76,7 +91,9 @@ class AppSettings {
           showCardName == other.showCardName &&
           allowReversed == other.allowReversed &&
           cleanMode == other.cleanMode &&
-          cleanModeDelaySec == other.cleanModeDelaySec;
+          cleanModeDelaySec == other.cleanModeDelaySec &&
+          sfxEnabled == other.sfxEnabled &&
+          sfxVolume == other.sfxVolume;
 
   @override
   int get hashCode => Object.hash(
@@ -87,5 +104,7 @@ class AppSettings {
         allowReversed,
         cleanMode,
         cleanModeDelaySec,
+        sfxEnabled,
+        sfxVolume,
       );
 }

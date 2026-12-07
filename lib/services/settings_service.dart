@@ -17,6 +17,8 @@ class SettingsService {
   static const String keyAllowReversed = 'allowReversed';
   static const String keyCleanMode = 'cleanMode';
   static const String keyCleanModeDelaySec = 'cleanModeDelaySec';
+  static const String keySfxEnabled = 'sfxEnabled';
+  static const String keySfxVolume = 'sfxVolume';
 
   final Future<SharedPreferences> Function() _prefsFactory;
 
@@ -30,6 +32,8 @@ class SettingsService {
       final rawAllowReversed = prefs.get(keyAllowReversed);
       final rawCleanMode = prefs.get(keyCleanMode);
       final rawCleanDelay = prefs.get(keyCleanModeDelaySec);
+      final rawSfxEnabled = prefs.get(keySfxEnabled);
+      final rawSfxVolume = prefs.get(keySfxVolume);
 
       final showMeaning = rawShowMeaning is bool ? rawShowMeaning : false;
       final cardCount = rawCardCount is int &&
@@ -53,6 +57,15 @@ class SettingsService {
               rawCleanDelay <= AppConstants.maxCleanModeDelaySec
           ? rawCleanDelay
           : AppConstants.defaultCleanModeDelaySec;
+      final sfxEnabled = rawSfxEnabled is bool
+          ? rawSfxEnabled
+          : AppConstants.defaultSfxEnabled;
+      final sfxVolume = rawSfxVolume is num &&
+              rawSfxVolume.toDouble().isFinite &&
+              rawSfxVolume >= AppConstants.minSfxVolume &&
+              rawSfxVolume <= AppConstants.maxSfxVolume
+          ? rawSfxVolume.toDouble()
+          : AppConstants.defaultSfxVolume;
 
       return AppSettings(
         showMeaning: showMeaning,
@@ -62,6 +75,8 @@ class SettingsService {
         allowReversed: allowReversed,
         cleanMode: cleanMode,
         cleanModeDelaySec: cleanModeDelaySec,
+        sfxEnabled: sfxEnabled,
+        sfxVolume: sfxVolume,
       );
     } catch (error) {
       debugPrint('SettingsService load fallback to defaults: $error');
@@ -87,6 +102,11 @@ class SettingsService {
       await prefs.setInt(
         keyCleanModeDelaySec,
         AppSettings.clampCleanModeDelaySec(settings.cleanModeDelaySec),
+      );
+      await prefs.setBool(keySfxEnabled, settings.sfxEnabled);
+      await prefs.setDouble(
+        keySfxVolume,
+        AppSettings.clampSfxVolume(settings.sfxVolume),
       );
     } catch (error) {
       debugPrint('SettingsService save warning: $error');

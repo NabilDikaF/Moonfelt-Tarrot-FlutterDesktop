@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  audioplayers: 6.8.1
   flutter_riverpod: 3.5.0
   material_ui: 1.12.0
   shared_preferences: 2.5.6
@@ -24,6 +25,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/audio/shuffle.wav
+    - assets/audio/deal.wav
+    - assets/audio/flip.wav
+    - assets/audio/pick.wav
+    - assets/audio/click.wav
     - assets/cards/back.webp
     - assets/cards/front/
     - assets/data/cards.json
