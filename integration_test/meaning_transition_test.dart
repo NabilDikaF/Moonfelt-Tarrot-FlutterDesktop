@@ -1,17 +1,37 @@
 import 'dart:io' as io;
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arcana_table/main.dart' as app;
+import 'package:arcana_table/app.dart';
+import 'package:arcana_table/logic/deck_service.dart';
 import 'package:arcana_table/models/app_settings.dart';
+import 'package:arcana_table/providers/app_providers.dart';
 import 'package:arcana_table/services/settings_service.dart';
+import 'package:arcana_table/services/window_service.dart';
 import 'package:arcana_table/widgets/app_button.dart';
 import 'package:arcana_table/widgets/deal_animation_overlay.dart';
 import 'package:arcana_table/widgets/shuffle_animation.dart';
+
+// Hanya dipakai di integration test saat allowReversed=true agar pasti ada kartu terbalik.
+class _TestReversedRandom implements math.Random {
+  final math.Random _inner = math.Random(202603);
+  int _boolCalls = 0;
+
+  @override
+  bool nextBool() => (_boolCalls++).isEven;
+
+  @override
+  double nextDouble() => _inner.nextDouble();
+
+  @override
+  int nextInt(int max) => _inner.nextInt(max);
+}
 
 Future<void> _pumpFramesFor(
   WidgetTester tester,
@@ -93,7 +113,25 @@ void main() {
         ),
       );
 
-      await app.main();
+      final windowService = WindowService();
+      await windowService.initialize();
+      addTearDown(windowService.dispose);
+      final initialSettings = await settingsService.load();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            windowServiceProvider.overrideWithValue(windowService),
+            settingsServiceProvider.overrideWithValue(settingsService),
+            initialSettingsProvider.overrideWithValue(initialSettings),
+            if (_allowReversed)
+              deckServiceProvider.overrideWithValue(
+                DeckService(random: _TestReversedRandom()),
+              ),
+          ],
+          child: const ArcanaTableApp(),
+        ),
+      );
 
       // MainMenuScreen memakai MenuOrnament.repeat() -> hindari pumpAndSettle.
       final playButton = find.byKey(const Key('menu_play_button'));
@@ -192,13 +230,37 @@ void main() {
       expect(find.byKey(const Key('active_meaning_panel')), findsOneWidget);
       expect(find.byKey(const Key('split_mini_strip')), findsOneWidget);
 
-      // Klik tiap kartu mini bergantian.
+      // Klik tiap kartu mini bergantian dan pastikan alur kartu terbalik terlewati sesuai mode.
+      var sawReversedChip = false;
+      var sawReversedFront = false;
       for (var i = 0; i < 7; i++) {
         final miniCard = find.byKey(ValueKey('mini_card_$i'));
         expect(miniCard, findsOneWidget);
         await tester.tap(miniCard);
         await _pumpFramesFor(tester, const Duration(milliseconds: 350));
         expect(find.byKey(const Key('active_meaning_panel')), findsOneWidget);
+        if (find.byKey(const Key('meaning_reversed_chip')).evaluate().isNotEmpty) {
+          sawReversedChip = true;
+        }
+        if (find
+            .byWidgetPredicate(
+              (w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key as ValueKey<String>).value.startsWith(
+                    'reversed_front_',
+                  ),
+            )
+            .evaluate()
+            .isNotEmpty) {
+          sawReversedFront = true;
+        }
+      }
+      if (_allowReversed) {
+        expect(sawReversedChip, isTrue);
+        expect(sawReversedFront, isTrue);
+      } else {
+        expect(sawReversedChip, isFalse);
+        expect(sawReversedFront, isFalse);
       }
 
       // Tekan ikon mata sampai OFF lalu ON lagi.
