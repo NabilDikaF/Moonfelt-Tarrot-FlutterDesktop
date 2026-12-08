@@ -1,4 +1,4 @@
-# ASSETS.md — Daftar Aset dan Status Lisensi (Arcana Table)
+# ASSETS.md — Daftar Aset dan Status Lisensi (Moonfelt)
 
 ## Kartu Tarot (78 Gambar Depan)
 

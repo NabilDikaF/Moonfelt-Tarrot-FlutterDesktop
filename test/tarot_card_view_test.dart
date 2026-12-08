@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:arcana_table/config/animation_config.dart';
-import 'package:arcana_table/models/tarot_card.dart';
-import 'package:arcana_table/widgets/tarot_card_view.dart';
+import 'package:moonfelt/config/animation_config.dart';
+import 'package:moonfelt/models/tarot_card.dart';
+import 'package:moonfelt/widgets/tarot_card_view.dart';
 
 void main() {
   const sampleCard = TarotCard(

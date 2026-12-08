@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arcana_table/config/app_constants.dart';
-import 'package:arcana_table/logic/meaning_repository.dart';
-import 'package:arcana_table/models/tarot_card.dart';
+import 'package:moonfelt/config/app_constants.dart';
+import 'package:moonfelt/logic/meaning_repository.dart';
+import 'package:moonfelt/models/tarot_card.dart';
 
 void main() {
   const sampleCard = TarotCard(

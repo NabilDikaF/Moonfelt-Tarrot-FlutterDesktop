@@ -4,13 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:arcana_table/config/app_theme.dart';
-import 'package:arcana_table/models/card_meaning.dart';
-import 'package:arcana_table/models/drawn_card.dart';
-import 'package:arcana_table/models/tarot_card.dart';
-import 'package:arcana_table/widgets/focused_cards_view.dart';
-import 'package:arcana_table/widgets/meaning_panel.dart';
-import 'package:arcana_table/widgets/tarot_card_view.dart';
+import 'package:moonfelt/config/app_theme.dart';
+import 'package:moonfelt/models/card_meaning.dart';
+import 'package:moonfelt/models/drawn_card.dart';
+import 'package:moonfelt/models/tarot_card.dart';
+import 'package:moonfelt/widgets/focused_cards_view.dart';
+import 'package:moonfelt/widgets/meaning_panel.dart';
+import 'package:moonfelt/widgets/tarot_card_view.dart';
 
 void main() {
   setUpAll(() async {

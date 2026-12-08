@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:arcana_table/widgets/app_button.dart';
-import 'package:arcana_table/widgets/app_choice_chips.dart';
-import 'package:arcana_table/widgets/app_toggle.dart';
-import 'package:arcana_table/widgets/glass_panel.dart';
+import 'package:moonfelt/widgets/app_button.dart';
+import 'package:moonfelt/widgets/app_choice_chips.dart';
+import 'package:moonfelt/widgets/app_toggle.dart';
+import 'package:moonfelt/widgets/glass_panel.dart';
 
 void main() {
   group('Custom Midnight Velvet widgets (V2)', () {

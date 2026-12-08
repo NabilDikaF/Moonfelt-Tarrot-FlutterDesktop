@@ -20,7 +20,7 @@ Future<void> main() async {
         settingsServiceProvider.overrideWithValue(settingsService),
         initialSettingsProvider.overrideWithValue(initialSettings),
       ],
-      child: const ArcanaTableApp(),
+      child: const MoonfeltApp(),
     ),
   );
 }

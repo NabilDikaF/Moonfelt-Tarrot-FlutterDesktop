@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arcana_table/config/app_constants.dart';
-import 'package:arcana_table/logic/card_repository.dart';
+import 'package:moonfelt/config/app_constants.dart';
+import 'package:moonfelt/logic/card_repository.dart';
 
 void main() {
   group('meanings_id.json full 78-card validation (2.1a + 2.1b)', () {

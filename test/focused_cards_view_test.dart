@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:arcana_table/config/animation_config.dart';
-import 'package:arcana_table/logic/card_repository.dart';
-import 'package:arcana_table/models/drawn_card.dart';
-import 'package:arcana_table/widgets/focused_cards_view.dart';
-import 'package:arcana_table/widgets/tarot_card_view.dart';
+import 'package:moonfelt/config/animation_config.dart';
+import 'package:moonfelt/logic/card_repository.dart';
+import 'package:moonfelt/models/drawn_card.dart';
+import 'package:moonfelt/widgets/focused_cards_view.dart';
+import 'package:moonfelt/widgets/tarot_card_view.dart';
 
 void main() {
   final cards = CardRepository.buildFallbackDeck();

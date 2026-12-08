@@ -10,8 +10,8 @@ import 'screens/question_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/table_screen.dart';
 
-class ArcanaTableApp extends ConsumerWidget {
-  const ArcanaTableApp({super.key});
+class MoonfeltApp extends ConsumerWidget {
+  const MoonfeltApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

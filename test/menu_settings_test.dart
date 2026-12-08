@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arcana_table/app.dart';
-import 'package:arcana_table/config/animation_config.dart';
-import 'package:arcana_table/logic/card_repository.dart';
-import 'package:arcana_table/providers/app_providers.dart';
-import 'package:arcana_table/services/settings_service.dart';
-import 'package:arcana_table/services/window_service.dart';
-import 'package:arcana_table/widgets/app_toggle.dart';
+import 'package:moonfelt/app.dart';
+import 'package:moonfelt/config/animation_config.dart';
+import 'package:moonfelt/logic/card_repository.dart';
+import 'package:moonfelt/providers/app_providers.dart';
+import 'package:moonfelt/services/settings_service.dart';
+import 'package:moonfelt/services/window_service.dart';
+import 'package:moonfelt/widgets/app_toggle.dart';
 
 class _FakeWindowService extends WindowService {
   int toggleCount = 0;
@@ -34,7 +34,7 @@ void main() {
         if (windowService != null)
           windowServiceProvider.overrideWithValue(windowService),
       ],
-      child: const ArcanaTableApp(),
+      child: const MoonfeltApp(),
     );
   }
 
@@ -44,7 +44,7 @@ void main() {
       await tester.pumpWidget(createTestApp());
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('ARCANA TABLE'), findsOneWidget);
+      expect(find.text('MOONFELT'), findsOneWidget);
       expect(find.text('Play'), findsOneWidget);
       expect(find.text('Setting'), findsOneWidget);
       expect(find.text('Exit'), findsOneWidget);

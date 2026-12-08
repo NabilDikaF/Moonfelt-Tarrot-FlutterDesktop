@@ -7,22 +7,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arcana_table/app.dart';
-import 'package:arcana_table/config/animation_config.dart';
-import 'package:arcana_table/config/app_constants.dart';
-import 'package:arcana_table/config/app_theme.dart';
-import 'package:arcana_table/logic/card_repository.dart';
-import 'package:arcana_table/logic/meaning_repository.dart';
-import 'package:arcana_table/models/app_settings.dart';
-import 'package:arcana_table/models/card_meaning.dart';
-import 'package:arcana_table/models/drawn_card.dart';
-import 'package:arcana_table/models/tarot_card.dart';
-import 'package:arcana_table/providers/app_providers.dart';
-import 'package:arcana_table/services/settings_service.dart';
-import 'package:arcana_table/widgets/focused_cards_view.dart';
-import 'package:arcana_table/widgets/meaning_panel.dart';
-import 'package:arcana_table/widgets/meaning_toggle_button.dart';
-import 'package:arcana_table/widgets/tarot_card_view.dart';
+import 'package:moonfelt/app.dart';
+import 'package:moonfelt/config/animation_config.dart';
+import 'package:moonfelt/config/app_constants.dart';
+import 'package:moonfelt/config/app_theme.dart';
+import 'package:moonfelt/logic/card_repository.dart';
+import 'package:moonfelt/logic/meaning_repository.dart';
+import 'package:moonfelt/models/app_settings.dart';
+import 'package:moonfelt/models/card_meaning.dart';
+import 'package:moonfelt/models/drawn_card.dart';
+import 'package:moonfelt/models/tarot_card.dart';
+import 'package:moonfelt/providers/app_providers.dart';
+import 'package:moonfelt/services/settings_service.dart';
+import 'package:moonfelt/widgets/focused_cards_view.dart';
+import 'package:moonfelt/widgets/meaning_panel.dart';
+import 'package:moonfelt/widgets/meaning_toggle_button.dart';
+import 'package:moonfelt/widgets/tarot_card_view.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -476,7 +476,7 @@ void main() {
             await tester.pumpWidget(
               UncontrolledProviderScope(
                 container: container,
-                child: const ArcanaTableApp(),
+                child: const MoonfeltApp(),
               ),
             );
             await tester.pump(const Duration(milliseconds: 200));
@@ -537,7 +537,7 @@ void main() {
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: container,
-            child: const ArcanaTableApp(),
+            child: const MoonfeltApp(),
           ),
         );
         await tester.pump(const Duration(milliseconds: 200));
