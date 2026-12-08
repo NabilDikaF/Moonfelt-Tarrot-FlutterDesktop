@@ -21,7 +21,7 @@ void main() {
       expect(settings.allowReversed, isFalse);
       expect(settings.cleanMode, isFalse);
       expect(settings.cleanModeDelaySec, 5);
-      expect(settings.sfxEnabled, isFalse);
+      expect(settings.sfxEnabled, isTrue);
       expect(settings.sfxVolume, 0.5);
     });
 
@@ -38,7 +38,7 @@ void main() {
           allowReversed: true,
           cleanMode: true,
           cleanModeDelaySec: 12,
-          sfxEnabled: true,
+          sfxEnabled: false,
           sfxVolume: 0.8,
         ),
       );
@@ -52,7 +52,7 @@ void main() {
       expect(reloaded.allowReversed, isTrue);
       expect(reloaded.cleanMode, isTrue);
       expect(reloaded.cleanModeDelaySec, 12);
-      expect(reloaded.sfxEnabled, isTrue);
+      expect(reloaded.sfxEnabled, isFalse);
       expect(reloaded.sfxVolume, 0.8);
     });
 
@@ -79,7 +79,7 @@ void main() {
       expect(settings.allowReversed, isFalse);
       expect(settings.cleanMode, isFalse);
       expect(settings.cleanModeDelaySec, 5);
-      expect(settings.sfxEnabled, isFalse);
+      expect(settings.sfxEnabled, isTrue);
       expect(settings.sfxVolume, 0.5);
     });
 
