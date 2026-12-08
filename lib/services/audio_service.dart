@@ -14,13 +14,18 @@ abstract class SfxPlayerBackend {
 class _AudioPlayersBackend implements SfxPlayerBackend {
   AudioPlayer? _player;
 
-  AudioPlayer _ensurePlayer() {
-    return _player ??= AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+  Future<AudioPlayer> _ensurePlayer() async {
+    final existing = _player;
+    if (existing != null) return existing;
+    final created = AudioPlayer();
+    await created.setReleaseMode(AudioService.playerReleaseMode);
+    _player = created;
+    return created;
   }
 
   @override
   Future<void> playAsset(String assetPath, double volume) async {
-    final player = _ensurePlayer();
+    final player = await _ensurePlayer();
     await player.stop();
     await player.setVolume(volume);
     await player.play(AssetSource(assetPath));
@@ -43,9 +48,11 @@ class _AudioPlayersBackend implements SfxPlayerBackend {
 }
 
 /// Layanan efek suara (SFX) dengan pemutar terpisah untuk suara panjang dan pendek.
-/// Kedua pemutar dibuat secara malas; jika `enabled == false` (default),
-/// tidak ada instance player yang dibuat.
+/// Kedua pemutar dibuat secara malas saat suara diputar oleh aksi pengguna
+/// (`ReleaseMode.stop`, tidak pernah loop, tanpa putar otomatis saat aplikasi dibuka).
 class AudioService {
+  static const ReleaseMode playerReleaseMode = ReleaseMode.stop;
+
   AudioService({
     SfxPlayerBackend? longBackend,
     SfxPlayerBackend? shortBackend,

@@ -13,7 +13,7 @@ abstract final class AppConstants {
   static const int defaultCleanModeDelaySec = 5;
   static const int minCleanModeDelaySec = 2;
   static const int maxCleanModeDelaySec = 30;
-  static const bool defaultSfxEnabled = false;
+  static const bool defaultSfxEnabled = true;
   static const double defaultSfxVolume = 0.5;
   static const double minSfxVolume = 0.0;
   static const double maxSfxVolume = 1.0;

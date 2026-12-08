@@ -67,7 +67,7 @@ void main() {
 
       final toggles = find.byType(AppToggle);
       expect(toggles, findsNWidgets(5));
-      // Nyalakan toggle showMeaning (0), Kartu Terbalik (2), dan Mode Bersih (3); biarkan Efek Suara (4) default OFF.
+      // Nyalakan toggle showMeaning (0), Kartu Terbalik (2), dan Mode Bersih (3); biarkan Efek Suara (4) default ON.
       await tester.tap(toggles.first);
       await tester.pumpAndSettle();
       await tester.tap(toggles.at(2));
@@ -93,7 +93,7 @@ void main() {
       expect(saved.allowReversed, isTrue);
       expect(saved.cleanMode, isTrue);
       expect(saved.cleanModeDelaySec, 6);
-      expect(saved.sfxEnabled, isFalse);
+      expect(saved.sfxEnabled, isTrue);
       expect(saved.sfxVolume, 0.5);
 
       // Esc kembali ke menu utama.
@@ -131,6 +131,7 @@ void main() {
         'Jeda Mode Bersih',
         '5 dtk',
         'Efek Suara',
+        'Suara kocok, sebar, buka kartu, pilih kartu, dan klik tombol',
         'Volume Suara',
         '50%',
         'Tekan Esc untuk kembali ke menu utama.',
@@ -149,6 +150,10 @@ void main() {
         expect(rect.top, greaterThanOrEqualTo(0.0));
         expect(rect.bottom, lessThanOrEqualTo(720.0));
       }
+      expect(
+        find.textContaining(RegExp('musik', caseSensitive: false)),
+        findsNothing,
+      );
 
       final firstDy = tester.getRect(find.text('1')).center.dy;
       var prevRight = double.negativeInfinity;

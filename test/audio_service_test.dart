@@ -1,6 +1,8 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:arcana_table/app.dart';
@@ -10,6 +12,7 @@ import 'package:arcana_table/logic/card_repository.dart';
 import 'package:arcana_table/models/app_settings.dart';
 import 'package:arcana_table/providers/app_providers.dart';
 import 'package:arcana_table/services/audio_service.dart';
+import 'package:arcana_table/widgets/app_toggle.dart';
 import 'package:arcana_table/widgets/meaning_toggle_button.dart';
 
 class _FakeSfxBackend implements SfxPlayerBackend {
@@ -119,6 +122,21 @@ void main() {
       expect(shortBackend.played.length, 3);
       expect(shortBackend.stopCalls, 1);
       expect(shortBackend.disposeCalls, 1);
+    });
+
+    test('uses ReleaseMode.stop (never loop), defaults SFX ON at 50%, and triggers nothing on init', () {
+      final longBackend = _FakeSfxBackend();
+      final shortBackend = _FakeSfxBackend();
+      AudioService(longBackend: longBackend, shortBackend: shortBackend);
+
+      expect(AudioService.playerReleaseMode, ReleaseMode.stop);
+      expect(AudioService.playerReleaseMode, isNot(ReleaseMode.loop));
+      expect(AppConstants.defaultSfxEnabled, isTrue);
+      expect(AppConstants.defaultSfxVolume, 0.5);
+      expect(const AppSettings().sfxEnabled, isTrue);
+      expect(const AppSettings().sfxVolume, 0.5);
+      expect(longBackend.played, isEmpty);
+      expect(shortBackend.played, isEmpty);
     });
   });
 
@@ -252,6 +270,69 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pump();
         expect(longBackend.stopCalls, 4);
+      },
+    );
+
+    testWidgets(
+      'plays nothing on startup with default SFX ON, respects switch OFF, and follows volume slider',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        final longBackend = _FakeSfxBackend();
+        final shortBackend = _FakeSfxBackend();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              deckLoadProvider.overrideWith(
+                (_) async =>
+                    CardLoadResult(cards: CardRepository.buildFallbackDeck()),
+              ),
+              audioServiceProvider.overrideWithValue(
+                AudioService(
+                  longBackend: longBackend,
+                  shortBackend: shortBackend,
+                ),
+              ),
+            ],
+            child: const ArcanaTableApp(),
+          ),
+        );
+        // Biarkan frame idle berjalan di menu utama: tidak boleh ada autoplay.
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(longBackend.played, isEmpty);
+        expect(shortBackend.played, isEmpty);
+
+        // Klik Setting -> memutar 1 klik pada volume default 0.5.
+        await tester.tap(find.text('Setting'));
+        await tester.pumpAndSettle();
+        expect(shortBackend.played, hasLength(1));
+        expect(shortBackend.played.single.volume, 0.5);
+
+        // Naikkan volume lewat slider -> klik berikutnya memakai volume baru.
+        final sliderFinder = find.byKey(const Key('sfx_volume_slider'));
+        await tester.ensureVisible(sliderFinder);
+        await tester.pump();
+        final slider = tester.widget<Slider>(sliderFinder);
+        slider.onChanged?.call(0.8);
+        await tester.pump();
+
+        // Matikan sakelar Efek Suara (index ke-4) -> memanggil stop dan tidak memutar klik.
+        final sfxToggle = find.byType(AppToggle).at(4);
+        await tester.ensureVisible(sfxToggle);
+        await tester.tap(sfxToggle);
+        await tester.pumpAndSettle();
+        expect(longBackend.stopCalls, 1);
+        expect(shortBackend.stopCalls, 1);
+        expect(shortBackend.played, hasLength(1));
+
+        // Nyalakan kembali sakelar Efek Suara -> memutar klik pada volume 0.8.
+        await tester.tap(sfxToggle);
+        await tester.pumpAndSettle();
+        expect(shortBackend.played, hasLength(2));
+        expect(shortBackend.played.last.volume, 0.8);
       },
     );
   });
