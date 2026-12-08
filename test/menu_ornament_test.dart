@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:arcana_table/widgets/menu_ornament.dart';
+import 'package:moonfelt/widgets/menu_ornament.dart';
 
 void main() {
   group('MenuOrnament', () {

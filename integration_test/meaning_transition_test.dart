@@ -8,15 +8,15 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arcana_table/app.dart';
-import 'package:arcana_table/logic/deck_service.dart';
-import 'package:arcana_table/models/app_settings.dart';
-import 'package:arcana_table/providers/app_providers.dart';
-import 'package:arcana_table/services/settings_service.dart';
-import 'package:arcana_table/services/window_service.dart';
-import 'package:arcana_table/widgets/app_button.dart';
-import 'package:arcana_table/widgets/deal_animation_overlay.dart';
-import 'package:arcana_table/widgets/shuffle_animation.dart';
+import 'package:moonfelt/app.dart';
+import 'package:moonfelt/logic/deck_service.dart';
+import 'package:moonfelt/models/app_settings.dart';
+import 'package:moonfelt/providers/app_providers.dart';
+import 'package:moonfelt/services/settings_service.dart';
+import 'package:moonfelt/services/window_service.dart';
+import 'package:moonfelt/widgets/app_button.dart';
+import 'package:moonfelt/widgets/deal_animation_overlay.dart';
+import 'package:moonfelt/widgets/shuffle_animation.dart';
 
 // Hanya dipakai di integration test saat allowReversed=true agar pasti ada kartu terbalik.
 class _TestReversedRandom implements math.Random {
@@ -129,7 +129,7 @@ void main() {
                 DeckService(random: _TestReversedRandom()),
               ),
           ],
-          child: const ArcanaTableApp(),
+          child: const MoonfeltApp(),
         ),
       );
 

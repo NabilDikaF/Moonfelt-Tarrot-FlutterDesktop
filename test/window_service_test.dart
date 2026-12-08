@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arcana_table/services/window_service.dart';
+import 'package:moonfelt/services/window_service.dart';
 
 void main() {
   const minRatio = 16.0 / 10.0;

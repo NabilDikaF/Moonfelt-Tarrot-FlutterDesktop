@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:arcana_table/widgets/slot_bar.dart';
+import 'package:moonfelt/widgets/slot_bar.dart';
 
 void main() {
   group('SlotBar', () {

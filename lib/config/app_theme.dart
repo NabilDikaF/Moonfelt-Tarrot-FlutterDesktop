@@ -2,7 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Token visual "Midnight Velvet" terpusat untuk Arcana Table.
+/// Token visual "Midnight Velvet" terpusat untuk Moonfelt.
 /// Semua warna, tipografi, radius, bayangan, dan jarak harus diambil dari kelas ini.
 abstract final class AppTheme {
   static const String displayFont = 'Cinzel';

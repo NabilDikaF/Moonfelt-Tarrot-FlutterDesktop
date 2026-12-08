@@ -2,11 +2,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:arcana_table/config/app_constants.dart';
-import 'package:arcana_table/logic/card_repository.dart';
-import 'package:arcana_table/logic/deck_service.dart';
-import 'package:arcana_table/models/drawn_card.dart';
-import 'package:arcana_table/widgets/card_grid.dart';
+import 'package:moonfelt/config/app_constants.dart';
+import 'package:moonfelt/logic/card_repository.dart';
+import 'package:moonfelt/logic/deck_service.dart';
+import 'package:moonfelt/models/drawn_card.dart';
+import 'package:moonfelt/widgets/card_grid.dart';
 
 void main() {
   late List<DrawnCard> deck78;

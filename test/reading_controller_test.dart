@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arcana_table/logic/card_repository.dart';
-import 'package:arcana_table/logic/deck_service.dart';
-import 'package:arcana_table/logic/reading_controller.dart';
+import 'package:moonfelt/logic/card_repository.dart';
+import 'package:moonfelt/logic/deck_service.dart';
+import 'package:moonfelt/logic/reading_controller.dart';
 
 void main() {
   final baseDeck = CardRepository.buildFallbackDeck();

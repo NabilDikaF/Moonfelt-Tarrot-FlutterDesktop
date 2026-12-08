@@ -3,11 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:arcana_table/config/animation_config.dart';
-import 'package:arcana_table/logic/card_repository.dart';
-import 'package:arcana_table/logic/deck_service.dart';
-import 'package:arcana_table/models/drawn_card.dart';
-import 'package:arcana_table/widgets/deal_animation_overlay.dart';
+import 'package:moonfelt/config/animation_config.dart';
+import 'package:moonfelt/logic/card_repository.dart';
+import 'package:moonfelt/logic/deck_service.dart';
+import 'package:moonfelt/models/drawn_card.dart';
+import 'package:moonfelt/widgets/deal_animation_overlay.dart';
 
 void main() {
   late List<DrawnCard> deck78;

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:arcana_table/models/app_settings.dart';
-import 'package:arcana_table/services/settings_service.dart';
+import 'package:moonfelt/models/app_settings.dart';
+import 'package:moonfelt/services/settings_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

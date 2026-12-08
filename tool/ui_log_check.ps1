@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
 $buildFlag = if ($Profile) { '--profile' } else { '--debug' }
 $runnerSubdir = if ($Profile) { 'Profile' } else { 'Debug' }
-$exePath = Join-Path $repoRoot "build\windows\x64\runner\$runnerSubdir\arcana_table.exe"
+$exePath = Join-Path $repoRoot "build\windows\x64\runner\$runnerSubdir\moonfelt.exe"
 
 $configs = @(
   @{

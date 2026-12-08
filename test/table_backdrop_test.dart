@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:arcana_table/widgets/table_backdrop.dart';
+import 'package:moonfelt/widgets/table_backdrop.dart';
 
 void main() {
   group('TableBackdrop', () {

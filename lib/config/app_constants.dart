@@ -1,6 +1,6 @@
 /// Konstanta aplikasi non-animasi: batas window, aturan deck, dan path aset.
 abstract final class AppConstants {
-  static const String appTitle = 'Arcana Table';
+  static const String appTitle = 'Moonfelt';
 
   static const int totalCards = 78;
   static const int minCardCount = 1;

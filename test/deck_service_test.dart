@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:arcana_table/config/app_constants.dart';
-import 'package:arcana_table/logic/card_repository.dart';
-import 'package:arcana_table/logic/deck_service.dart';
-import 'package:arcana_table/models/tarot_card.dart';
+import 'package:moonfelt/config/app_constants.dart';
+import 'package:moonfelt/logic/card_repository.dart';
+import 'package:moonfelt/logic/deck_service.dart';
+import 'package:moonfelt/models/tarot_card.dart';
 
 void main() {
   late List<TarotCard> deck78;
