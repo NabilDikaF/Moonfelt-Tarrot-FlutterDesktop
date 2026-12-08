@@ -103,8 +103,12 @@ abstract final class AnimationConfig {
   static const int captionFadeDurationMs = 280;
   static const int splitTransitionDurationMs = 500;
   static const int meaningPanelRevealDurationMs = 200;
+  static const int meaningPanelFadeOutDurationMs = 90;
+  static const int meaningPanelFadeInDurationMs = 140;
   static const double meaningPanelSlideOffsetX = 16.0;
-  static const int cardCrossFadeDurationMs = 200;
+  static const int cardSwitchDurationMs = 160;
+  static const double cardSwitchStartScale = 0.97;
+  static const double cardSwitchOffsetY = 6.0;
   static const double miniCardActiveLiftPx = 6.0;
   static const int toggleDurationMs = 180;
   static const int slotGlowDurationMs = 320;
@@ -140,8 +144,12 @@ abstract final class AnimationConfig {
       const Duration(milliseconds: splitTransitionDurationMs);
   static Duration get meaningPanelRevealDuration =>
       const Duration(milliseconds: meaningPanelRevealDurationMs);
-  static Duration get cardCrossFadeDuration =>
-      const Duration(milliseconds: cardCrossFadeDurationMs);
+  static Duration get meaningPanelFadeOutDuration =>
+      const Duration(milliseconds: meaningPanelFadeOutDurationMs);
+  static Duration get meaningPanelFadeInDuration =>
+      const Duration(milliseconds: meaningPanelFadeInDurationMs);
+  static Duration get cardSwitchDuration =>
+      const Duration(milliseconds: cardSwitchDurationMs);
   static Duration get toggleDuration =>
       const Duration(milliseconds: toggleDurationMs);
   static Duration get slotGlowDuration =>

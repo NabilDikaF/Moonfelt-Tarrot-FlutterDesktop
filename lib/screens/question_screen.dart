@@ -151,6 +151,7 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
                                     ),
                                     const SizedBox(width: AppTheme.spaceMd),
                                     AppButton(
+                                      key: const Key('question_skip_button'),
                                       label: 'Lewati',
                                       variant: AppButtonVariant.subtle,
                                       size: AppButtonSize.medium,

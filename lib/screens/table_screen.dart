@@ -603,6 +603,62 @@ class _TableScreenState extends ConsumerState<TableScreen>
                           )
                         : null;
 
+                    final Widget tableGridColumn = Column(
+                      children: [
+                        // Ruang header responsif agar tombol kocok ulang & teks petunjuk tidak menutupi grid.
+                        SizedBox(height: headerHeight),
+                        Expanded(
+                          child: ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (bounds) {
+                              const fadeHeight = AppTheme.gridBottomFadeHeight;
+                              final stopStart = bounds.height > fadeHeight
+                                  ? (bounds.height - fadeHeight) / bounds.height
+                                  : 0.85;
+                              return LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: const [
+                                  AppTheme.maskOpaque,
+                                  AppTheme.maskOpaque,
+                                  AppTheme.transparent,
+                                ],
+                                stops: [0.0, stopStart, 1.0],
+                              ).createShader(bounds);
+                            },
+                            child: CardGrid(
+                              key: ValueKey(
+                                'grid_${readingState.readingGeneration}',
+                              ),
+                              deck: readingState.deck,
+                              tableTilts: readingState.tableTilts,
+                              pickedPositions: readingState.pickedPositions,
+                              scrollController: _gridScrollController,
+                              backImageProvider: _sharedBackProvider,
+                              isInputLocked: readingState.isInputLocked,
+                              isDealing:
+                                  readingState.phase == ReadingPhase.dealing,
+                              hiddenPositionsDuringDeal:
+                                  readingState.phase == ReadingPhase.dealing
+                                  ? _hiddenDuringDeal
+                                  : const {},
+                              onCardTap: _handleCardTap,
+                            ),
+                          ),
+                        ),
+                        SlotBar(
+                          targetCount: readingState.targetCount,
+                          pickedCount: readingState.pickedCards.length,
+                          slotKeys: _slotKeys,
+                          incomingSlotIndices: incomingSlots,
+                          isInputLocked: readingState.isInputLocked,
+                          backImageProvider: _sharedBackProvider,
+                          hideChrome: effectiveCleanHidden,
+                          onPickRandom: _handlePickRandom,
+                        ),
+                      ],
+                    );
+
                     return Stack(
                       key: _stackKey,
                       children: [
@@ -623,61 +679,7 @@ class _TableScreenState extends ConsumerState<TableScreen>
                               opacity: isFocusOrReveal ? 0.0 : 1.0,
                               duration: AnimationConfig.focusDuration,
                               curve: AnimationConfig.curve,
-                              child: Column(
-                                children: [
-                                  // Ruang header responsif agar tombol kocok ulang & teks petunjuk tidak menutupi grid.
-                                  SizedBox(height: headerHeight),
-                                  Expanded(
-                                    child: ShaderMask(
-                                      blendMode: BlendMode.dstIn,
-                                      shaderCallback: (bounds) {
-                                        const fadeHeight = AppTheme.gridBottomFadeHeight;
-                                        final stopStart = bounds.height > fadeHeight
-                                            ? (bounds.height - fadeHeight) / bounds.height
-                                            : 0.85;
-                                        return LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: const [
-                                            AppTheme.maskOpaque,
-                                            AppTheme.maskOpaque,
-                                            AppTheme.transparent,
-                                          ],
-                                          stops: [0.0, stopStart, 1.0],
-                                        ).createShader(bounds);
-                                      },
-                                      child: CardGrid(
-                                        key: ValueKey(
-                                          'grid_${readingState.readingGeneration}',
-                                        ),
-                                        deck: readingState.deck,
-                                        tableTilts: readingState.tableTilts,
-                                        pickedPositions: readingState.pickedPositions,
-                                        scrollController: _gridScrollController,
-                                        backImageProvider: _sharedBackProvider,
-                                        isInputLocked: readingState.isInputLocked,
-                                        isDealing:
-                                            readingState.phase == ReadingPhase.dealing,
-                                        hiddenPositionsDuringDeal:
-                                            readingState.phase == ReadingPhase.dealing
-                                            ? _hiddenDuringDeal
-                                            : const {},
-                                        onCardTap: _handleCardTap,
-                                      ),
-                                    ),
-                                  ),
-                                  SlotBar(
-                                    targetCount: readingState.targetCount,
-                                    pickedCount: readingState.pickedCards.length,
-                                    slotKeys: _slotKeys,
-                                    incomingSlotIndices: incomingSlots,
-                                    isInputLocked: readingState.isInputLocked,
-                                    backImageProvider: _sharedBackProvider,
-                                    hideChrome: effectiveCleanHidden,
-                                    onPickRandom: _handlePickRandom,
-                                  ),
-                                ],
-                              ),
+                              child: tableGridColumn,
                             ),
                           ),
                         if (readingState.phase == ReadingPhase.dealing)
@@ -779,7 +781,8 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                     ignoring: effectiveCleanHidden,
                                     child: AnimatedOpacity(
                                       key: const Key('table_back_opacity'),
-                                      opacity: effectiveCleanHidden ? 0.0 : 1.0,
+                                      opacity:
+                                          effectiveCleanHidden ? 0.0 : 1.0,
                                       duration:
                                           AnimationConfig.captionFadeDuration,
                                       curve: AnimationConfig.curve,
@@ -803,13 +806,15 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                           overflow: TextOverflow.ellipsis,
                                         )
                                       : AnimatedOpacity(
-                                          key: const Key('picking_hint_opacity'),
+                                          key: const Key(
+                                            'picking_hint_opacity',
+                                          ),
                                           opacity: (!effectiveCleanHidden &&
                                                   pickingHint != null)
                                               ? 1.0
                                               : 0.0,
-                                          duration:
-                                              AnimationConfig.captionFadeDuration,
+                                          duration: AnimationConfig
+                                              .captionFadeDuration,
                                           curve: AnimationConfig.curve,
                                           child: Text(
                                             pickingHint ?? '',
@@ -828,13 +833,18 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                       IgnorePointer(
                                         ignoring: effectiveCleanHidden,
                                         child: AnimatedOpacity(
-                                          key: const Key('meaning_toggle_opacity'),
+                                          key: const Key(
+                                            'meaning_toggle_opacity',
+                                          ),
                                           opacity:
                                               effectiveCleanHidden ? 0.0 : 1.0,
-                                          duration:
-                                              AnimationConfig.captionFadeDuration,
+                                          duration: AnimationConfig
+                                              .captionFadeDuration,
                                           curve: AnimationConfig.curve,
                                           child: MeaningToggleButton(
+                                            key: const Key(
+                                              'meaning_toggle_button',
+                                            ),
                                             isMeaningVisible:
                                                 settings.showMeaning,
                                             onPressed: _handleToggleMeaning,
@@ -845,13 +855,18 @@ class _TableScreenState extends ConsumerState<TableScreen>
                                       IgnorePointer(
                                         ignoring: effectiveCleanHidden,
                                         child: AnimatedOpacity(
-                                          key: const Key('reshuffle_opacity'),
+                                          key: const Key(
+                                            'reshuffle_opacity',
+                                          ),
                                           opacity:
                                               effectiveCleanHidden ? 0.0 : 1.0,
-                                          duration:
-                                              AnimationConfig.captionFadeDuration,
+                                          duration: AnimationConfig
+                                              .captionFadeDuration,
                                           curve: AnimationConfig.curve,
                                           child: CircularReshuffleButton(
+                                            key: const Key(
+                                              'reshuffle_button',
+                                            ),
                                             enabled: readingState.canReshuffle,
                                             onPressed: _handleReshuffle,
                                           ),

@@ -103,6 +103,7 @@ class SlotBar extends StatelessWidget {
                 duration: AnimationConfig.captionFadeDuration,
                 curve: AnimationConfig.curve,
                 child: AppButton(
+                  key: const Key('slotbar_pick_random_button'),
                   label: 'Pilih Acak',
                   variant: AppButtonVariant.subtle,
                   size: AppButtonSize.small,

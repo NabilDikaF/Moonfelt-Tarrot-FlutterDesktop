@@ -54,3 +54,6 @@ ANTIGRAVITY.md
 
 # Design source assets (kept local, untracked in git)
 design/
+
+# Automated UI integration test logs
+/logs/

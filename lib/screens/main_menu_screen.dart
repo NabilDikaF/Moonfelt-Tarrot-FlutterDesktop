@@ -70,6 +70,7 @@ class MainMenuScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: AppTheme.spaceXl),
                               AppButton(
+                                key: const Key('menu_play_button'),
                                 label: 'Play',
                                 variant: AppButtonVariant.primary,
                                 size: AppButtonSize.large,
