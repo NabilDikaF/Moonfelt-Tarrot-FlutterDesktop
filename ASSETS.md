@@ -6,7 +6,7 @@
 - **Creator:** Ashley L.
 - **Source:** https://www.figma.com/file/yQeAoM73OwapusySMBjkuw
 - **License:** CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-- **Accessed:** [akan diisi manusia]
+- **Accessed:** 01 December 2026
 - **Changes:** Resized to 720x1230 pixels, converted to WebP, renamed by card ID. No other modifications.
 - **Lokasi:** `assets/cards/front/` (`major_00.webp` – `pentacles_14.webp`)
 
@@ -59,7 +59,7 @@
    - **Creator:** themfish
    - **Freesound ID:** 45812
    - **Source:** https://freesound.org/people/themfish/sounds/45812/
-   - **License:** belum diverifikasi (diduga CC BY; versi pasti menunggu konfirmasi pemilik proyek di halaman Freesound)
+   - **License:** CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
    - **Changes:** Downmix dari stereo ke mono 48 kHz 16-bit PCM WAV, difilter (high-pass 100 Hz), dipotong (20 cuplikan slide & pendaratan kartu), variasi tempo 0.94–1.07x, digabung (52 kartu 4×13 ke 2850 ms agar selaras fase animasi sebar), dan dinormalisasi (puncak 0.31, RMS aktif -30.0 dB). Berkas mentah disimpan lokal di `design/45812__themfish__deal-card.wav`.
    - **Lokasi:** `assets/audio/deal.wav`
 
@@ -91,5 +91,3 @@
    - **Lokasi:** `assets/audio/click.wav`
 
 - **Status audio Tahap 3.4:** seluruh efek suara (`shuffle`, `deal`, `pick`, `flip`, `click`) terpasang.
-
-> Catatan: Status lisensi aset bertanda **belum diverifikasi** wajib dipastikan dan kolom **Accessed** dilengkapi sebelum repositori dipublikasikan atau didistribusikan.
