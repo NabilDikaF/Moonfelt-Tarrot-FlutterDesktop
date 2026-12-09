@@ -55,3 +55,6 @@ design/
 
 # Automated UI integration test logs
 /logs/
+
+# Release distribution outputs
+/dist/
