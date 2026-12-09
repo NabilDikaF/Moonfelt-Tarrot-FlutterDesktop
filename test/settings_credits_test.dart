@@ -11,6 +11,7 @@ import 'package:moonfelt/config/app_constants.dart';
 import 'package:moonfelt/config/app_theme.dart';
 import 'package:moonfelt/logic/card_repository.dart';
 import 'package:moonfelt/providers/app_providers.dart';
+import 'package:moonfelt/services/license_service.dart';
 import 'package:moonfelt/widgets/glass_panel.dart';
 
 void main() {
@@ -128,6 +129,11 @@ void main() {
 
           expect(find.text('Tekan Esc untuk menutup'), findsOneWidget);
 
+          final ossBtn = find.byKey(const Key('credits_oss_licenses_button'));
+          expect(ossBtn, findsOneWidget);
+          expect(find.text('Lisensi sumber terbuka'), findsOneWidget);
+          expect(tester.getRect(ossBtn).bottom, lessThanOrEqualTo(size.height));
+
           final closeBtn = find.byKey(const Key('credits_close_button'));
           final closeRect = tester.getRect(closeBtn);
           expect(closeRect.bottom, lessThanOrEqualTo(size.height));
@@ -200,5 +206,73 @@ void main() {
         },
       );
     }
+
+    testWidgets(
+      'opens Indonesian LicensePage with registered Cinzel & Plus Jakarta Sans SIL OFL entries and preserves Esc closing Kredit overlay',
+      (tester) async {
+        resetBundledFontLicenseRegistrationForTest();
+        SharedPreferences.setMockInitialValues({});
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(createTestApp());
+        await tester.pump(const Duration(milliseconds: 200));
+
+        await tester.tap(find.text('Setting'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('settings_credits_button')));
+        await tester.pump();
+        expect(find.byKey(const Key('credits_overlay')), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('credits_oss_licenses_button')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        // Biarkan LicenseRegistry membaca aset OFL & _PackageLicensePage scheduleTask selesai.
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+        );
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+
+        expect(find.byType(LicensePage), findsOneWidget);
+        expect(find.text('Lisensi'), findsOneWidget);
+        expect(find.text(AppConstants.appTitle), findsOneWidget);
+        expect(find.text('Cinzel (Font)'), findsWidgets);
+        expect(find.text('Plus Jakarta Sans (Font)'), findsOneWidget);
+        expect(find.textContaining('Cinzel Project Authors'), findsWidgets);
+        expect(find.textContaining('SIL OPEN FONT LICENSE'), findsWidgets);
+
+        // Pilih Plus Jakarta Sans di daftar paket dan cek teks OFL-nya tampil.
+        await tester.tap(find.text('Plus Jakarta Sans (Font)'));
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(find.textContaining('Plus Jakarta Sans Project Authors'), findsWidgets);
+        expect(find.textContaining('SIL OPEN FONT LICENSE'), findsWidgets);
+        expect(tester.takeException(), isNull);
+
+        // Kembali dari LicensePage -> panel Kredit masih terbuka.
+        await tester.tap(find.byType(BackButton).first);
+        await tester.pumpAndSettle();
+        expect(find.byType(LicensePage), findsNothing);
+        expect(find.byKey(const Key('credits_overlay')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // Esc setelah kembali dari halaman lisensi tetap menutup panel Kredit tanpa keluar dari Setting.
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pump();
+        expect(find.byKey(const Key('credits_overlay')), findsNothing);
+        expect(find.text('SETTING'), findsOneWidget);
+
+        // Esc kedua baru kembali ke menu utama.
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(find.text('Play'), findsOneWidget);
+      },
+    );
   });
 }

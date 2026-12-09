@@ -36,6 +36,8 @@ flutter:
     - assets/data/meanings_id.json
     - assets/data/meanings_en.json
     - assets/table/table.webp
+    - assets/fonts/OFL-Cinzel.txt
+    - assets/fonts/OFL-PlusJakartaSans.txt
   fonts:
     - family: Cinzel
       fonts:
