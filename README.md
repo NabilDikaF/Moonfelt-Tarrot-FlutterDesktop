@@ -6,13 +6,17 @@
 
 A game-styled offline Windows tarot reading table designed for VTubers, livestreamers, and solo readers. Unlike automated fortune-telling apps, Moonfelt keeps card interpretations **OFF by default**, giving readers an authentic physical-feeling card table while keeping bilingual meanings one click away.
 
-> [!NOTE]
-> *Screenshots and demo GIF will be added after final manual release verification. All README visual media live under `screenshots/`.*
->
-> - Demo GIF: `screenshots/demo.gif` *(placeholder)*
-> - Main Menu: `screenshots/main_menu.png` *(placeholder)*
-> - Card Table Grid: `screenshots/table_grid.png` *(placeholder)*
-> - Focus & Meaning Split View: `screenshots/focus_meaning.png` *(placeholder)*
+![Moonfelt demo](screenshots/Demo.gif)
+
+### Screenshots
+
+| Main Menu | Card Table Grid |
+| :---: | :---: |
+| ![Main Menu](screenshots/Main-Menu.png) | ![Card Table Grid](screenshots/Table-Grid.png) |
+
+| Focus & Meaning Split View |
+| :---: |
+| ![Focus and Meaning Split View](screenshots/Meaning.png) |
 
 ---
 
