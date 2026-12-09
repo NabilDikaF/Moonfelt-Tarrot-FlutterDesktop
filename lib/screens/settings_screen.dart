@@ -6,6 +6,7 @@ import '../config/app_constants.dart';
 import '../config/app_theme.dart';
 import '../providers/app_providers.dart';
 import '../models/app_settings.dart';
+import '../services/license_service.dart';
 import '../widgets/app_back_button.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_choice_chips.dart';
@@ -51,6 +52,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() {
       _showCredits = false;
     });
+    if (mounted && !_focusNode.hasFocus) {
+      _focusNode.requestFocus();
+    }
+  }
+
+  Future<void> _openOpenSourceLicenses() async {
+    playUiClick(ref);
+    registerBundledFontLicenses();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => const LicensePage(
+          applicationName: AppConstants.appTitle,
+          applicationLegalese: AppConstants.appLicenseLegalese,
+        ),
+      ),
+    );
     if (mounted && !_focusNode.hasFocus) {
       _focusNode.requestFocus();
     }
@@ -310,6 +327,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     if (_showCredits)
                       _CreditsOverlay(
                         maxDialogHeight: outerConstraints.maxHeight * 0.84,
+                        onOpenLicenses: _openOpenSourceLicenses,
                         onClose: _closeCredits,
                       ),
                   ],
@@ -676,10 +694,12 @@ class _FooterTextButtonState extends State<_FooterTextButton> {
 class _CreditsOverlay extends StatelessWidget {
   const _CreditsOverlay({
     required this.maxDialogHeight,
+    required this.onOpenLicenses,
     required this.onClose,
   });
 
   final double maxDialogHeight;
+  final VoidCallback onOpenLicenses;
   final VoidCallback onClose;
 
   @override
@@ -768,6 +788,12 @@ class _CreditsOverlay extends StatelessWidget {
                               style: AppTheme.captionStyle,
                             ),
                           ),
+                          _FooterTextButton(
+                            key: const Key('credits_oss_licenses_button'),
+                            label: 'Lisensi sumber terbuka',
+                            onTap: onOpenLicenses,
+                          ),
+                          const SizedBox(width: AppTheme.spaceMd),
                           AppButton(
                             key: const Key('credits_close_button'),
                             label: 'Tutup',

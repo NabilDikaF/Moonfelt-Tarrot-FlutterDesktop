@@ -35,6 +35,11 @@ abstract final class AppConstants {
   static const String meaningsEnAsset = 'assets/data/meanings_en.json';
   static const String cardBackAsset = 'assets/cards/back.webp';
   static const String tableBackgroundAsset = 'assets/table/table.webp';
+  static const String cinzelLicenseAsset = 'assets/fonts/OFL-Cinzel.txt';
+  static const String plusJakartaSansLicenseAsset =
+      'assets/fonts/OFL-PlusJakartaSans.txt';
+  static const String appLicenseLegalese =
+      '© 2026 NabilDikaF — Kode sumber berlisensi MIT; lisensi aset lihat panel Kredit dan ASSETS.md.';
 
   // `audioplayers` `AssetSource` otomatis menambahkan awalan `assets/`.
   static const String shuffleSfxAsset = 'audio/shuffle.wav';

@@ -21,6 +21,9 @@ class MoonfeltApp extends ConsumerWidget {
       title: AppConstants.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
+      locale: const Locale('id'),
+      supportedLocales: const [Locale('id'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: FocusScope(
         autofocus: true,
         onKeyEvent: (_, event) {
